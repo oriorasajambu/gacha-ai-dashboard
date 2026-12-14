@@ -152,6 +152,14 @@ evals, no reported numbers from elsewhere.
 - Chart tooltips use Plot's pointer `tip` (it answers a tap too), never a bare SVG `title`. Tables sit
   in a `.table-scroll` box so a phone scrolls the table, not the page. Run details open in a side
   panel (`Drawer`, a modal `<dialog>`).
+- Colours come from the GachaGameKMP redesign mockups and live only as tokens at the top of
+  `app/src/styles.css`: gold `--accent` for actions and the current page, cyan `--data` for chart
+  points, focus and selection, `--warn` and `--error` for limits and regressions. Charts use the
+  tokens (`var(--data)`, `SERIES`), never a hex value. `tests/theme.test.tsx` holds every text
+  colour to 4.5:1 and every chart colour to 3:1 in both themes.
+- The theme follows the system until the reader picks Dark or Light (`ThemeToggle`, stored in
+  localStorage). Fonts are Inter and Chakra Petch, both OFL, bundled from npm so the public site
+  loads nothing from a third party.
 - The Pages site publishes `runs/` without `.ledger.json`, and `needs_fixing/index.json` without
   the rejected files.
 - Page logic lives in `app/src/model/` as plain functions with Node tests; React components only
