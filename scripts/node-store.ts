@@ -54,6 +54,10 @@ export class NodeStore implements DataStore {
     }
   }
 
+  readRows(p: string): Promise<Record<string, unknown>[]> {
+    return readParquet(this.path(p));
+  }
+
   async writeTable(p: string, table: Table): Promise<void> {
     const full = this.path(p);
     await mkdir(dirname(full), { recursive: true });

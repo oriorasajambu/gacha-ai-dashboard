@@ -6,6 +6,7 @@
 
 import { shortHash } from '../ingest/hash.ts';
 import type { IndexEntry, PolicyRef } from '../ingest/types.ts';
+import type { Regression } from './regression.ts';
 import { bootstrapWinRate, cellMean, RESAMPLES, type CellTally, type Interval } from './winrate.ts';
 
 export const SUMMARIES_PATH = 'runs/summaries.json';
@@ -41,6 +42,11 @@ export interface GroupSummary {
   /** Pooled speed against the rules policy on the same machine; null when the run was not timed. */
   speed: { machine: string; ratio_per_fight: number | null; ratio_per_action: number | null; baseline: PolicyRef | null } | null;
   resamples: number;
+  /**
+   * Against the previous group of the same party policy under the same comparability key; null for the
+   * first of its line or when the two share no cell. Missing from summaries written before phase 3.
+   */
+  regression?: Regression | null;
 }
 
 export interface Summaries {

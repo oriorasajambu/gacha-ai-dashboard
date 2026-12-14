@@ -1,6 +1,7 @@
 // npm run summarize -- --data DIR
 //
-// Rebuilds runs/summaries.json from the stored Parquet: one summary per run group, from its newest run.
+// Rebuilds runs/summaries.json from the stored Parquet: one summary per run group, from its newest run,
+// with every regression flag worked out again.
 // Ingest keeps the file current by itself; this is for when the stats library changes, so every
 // published number is recomputed the same way.
 
@@ -8,6 +9,7 @@ import { join } from 'node:path';
 import { INDEX_PATH } from '../ingest/core.ts';
 import type { IndexEntry, RunIndex } from '../ingest/types.ts';
 import { groupId, newer, SUMMARIES_PATH, summarize, type GroupSummary, type Summaries } from '../stats/summary.ts';
+import { flagRegressions } from '../stats/regression.ts';
 import { fail, isMain, parseArgs, str } from './cli.ts';
 import { NodeStore, readParquet } from './node-store.ts';
 
@@ -26,7 +28,9 @@ export async function rebuildSummaries(dataDir: string, now = new Date().toISOSt
     summaries.push(await summarize(newest, await readParquet(join(store.dir, newest.file)), members.length));
   }
   summaries.sort((x, y) => x.group_id.localeCompare(y.group_id));
-  const out: Summaries = { schema: 'gacha-ai-bench/summaries/v1', generated_at: now, groups: summaries };
+  const files = new Map(runs.map((e) => [e.run_id, e.file]));
+  const groupsOut = await flagRegressions(summaries, (g) => store.readRows(files.get(g.run_id)!));
+  const out: Summaries = { schema: 'gacha-ai-bench/summaries/v1', generated_at: now, groups: groupsOut };
   await store.writeText(SUMMARIES_PATH, `${JSON.stringify(out, null, 2)}\n`);
   return out;
 }

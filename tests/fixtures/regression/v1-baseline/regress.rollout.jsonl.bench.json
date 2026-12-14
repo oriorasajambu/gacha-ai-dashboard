@@ -1,0 +1,37 @@
+{
+  "stamp": "gacha-ai-bench/stamp/v1",
+  "mode": "rollout",
+  "output": "regress.rollout.jsonl",
+  "args": [
+    "rollout",
+    "--jobs",
+    "sweep-work/regress.jobs.jsonl",
+    "--out",
+    "sweep-out/regress.rollout.jsonl"
+  ],
+  "game": {
+    "commit": null,
+    "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+    "content_version": 182
+  },
+  "created_at": "2026-12-01T10:00:00.000Z",
+  "origin": {
+    "kind": "hand",
+    "machine": "fixture"
+  },
+  "cell_set": "rollout-mini",
+  "rollout": {
+    "arms": {
+      "utility.aaaa000000000001~hybrid.4": {
+        "party": {
+          "id": "utility",
+          "version": "aaaa000000000001"
+        },
+        "enemy": {
+          "id": "hybrid",
+          "version": "4"
+        }
+      }
+    }
+  }
+}

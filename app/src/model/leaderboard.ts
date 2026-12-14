@@ -159,7 +159,8 @@ export function sortRows(rows: LeaderRow[], key: SortKey, descending: boolean): 
   });
 }
 
-function labels(groups: readonly GroupSummary[], catalog: Catalog): Map<string, string> {
+/** Each group's name on a board: the policy and version, plus what tells it apart from a twin. */
+export function groupLabels(groups: readonly GroupSummary[], catalog: Catalog): Map<string, string> {
   const base = (g: GroupSummary) => `${policyName(catalog, g.party_policy.id)} ${g.party_policy.version}`;
   const counts = new Map<string, Set<string>>();
   for (const g of groups) counts.set(base(g), (counts.get(base(g)) ?? new Set()).add(g.group_id));
@@ -178,7 +179,7 @@ function labels(groups: readonly GroupSummary[], catalog: Catalog): Map<string, 
 
 export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filters): Board {
   const onBoard = groups.filter((g) => cellSetKey(g) === f.cellSet && g.enemy_policy.id === f.enemy);
-  const names = labels(onBoard, catalog);
+  const names = groupLabels(onBoard, catalog);
   const families = [...new Set(onBoard.flatMap((g) => Object.keys(g.by_family)))].sort();
   const hashes = new Map<string, DataHashOption>();
   for (const g of onBoard) {

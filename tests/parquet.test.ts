@@ -55,6 +55,18 @@ describe('the data directory', () => {
     expect(rebuilt).toEqual(written);
   });
 
+  it('flags the same regressions when the earlier version is read back from Parquet', async () => {
+    const { dir, store } = await tempStore();
+    const registry = await testRegistry();
+    // The planted version lands after the baseline, so ingest reads the baseline from its Parquet.
+    await ingest(await fixtureDrop('regression/v1-baseline'), { store, registry, now: '2026-12-01T12:00:00.000Z' });
+    await ingest(await fixtureDrop('regression/v2-planted'), { store, registry, now: '2026-12-08T12:00:00.000Z' });
+    const written = JSON.parse(await readFile(join(dir, SUMMARIES_PATH), 'utf8'));
+    expect(written.groups.filter((g: { regression: { flagged: boolean } | null }) => g.regression?.flagged)).toHaveLength(1);
+    const rebuilt = await rebuildSummaries(dir, written.generated_at);
+    expect(rebuilt).toEqual(written);
+  });
+
   it('writes the same Parquet from the browser writer\'s SQL as from the Node appender', async () => {
     const { dir } = await tempStore();
     const runs = await rolloutRuns();

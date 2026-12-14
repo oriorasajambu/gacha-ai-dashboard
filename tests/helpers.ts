@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { convert, parseStamp, type OutputFiles } from '../converters/index.ts';
 import type { Table } from '../ingest/columns.ts';
 import type { RunV1 } from '../ingest/types.ts';
-import type { DataStore, InputFile } from '../ingest/core.ts';
+import { rowObjects, type DataStore, type InputFile } from '../ingest/core.ts';
 import { loadRegistry, type Registry } from '../ingest/registry.ts';
 import { readDrop } from '../scripts/ingest.ts';
 import { ROOT } from '../scripts/cli.ts';
@@ -34,6 +34,12 @@ export class MemoryStore implements DataStore {
 
   async writeTable(p: string, table: Table) {
     this.tables.set(p, table);
+  }
+
+  async readRows(p: string) {
+    const table = this.tables.get(p);
+    if (!table) throw new Error(`${p} is not stored`);
+    return rowObjects(table);
   }
 
   async remove(p: string) {

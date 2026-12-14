@@ -5,8 +5,8 @@ import { PlotFigure } from '../components/PlotFigure.tsx';
 import { useWidth } from '../components/useWidth.ts';
 import type { CellDetail } from '../data/duck.ts';
 import { policyName, type Catalog } from '../model/catalog.ts';
-import type { LeaderRow } from '../model/leaderboard.ts';
-import { base, count, fixed, pct, ratio, shortHash } from '../model/format.ts';
+import { cellSetKey, type LeaderRow } from '../model/leaderboard.ts';
+import { base, count, fixed, pct, points, ratio, shortHash } from '../model/format.ts';
 
 export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; index: RunIndex; catalog: Catalog; onClose: () => void }) {
   const g = row.group;
@@ -64,6 +64,20 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
           {g.speed
             ? `${ratio(g.speed.ratio_per_fight)} per fight${g.speed.ratio_per_action != null ? `, ${ratio(g.speed.ratio_per_action)} per action` : ''} against ${g.speed.baseline ? `${policyName(catalog, g.speed.baseline.id)} ${g.speed.baseline.version}` : 'the rules'} on ${g.speed.machine}`
             : 'not timed'}
+        </dd>
+        <dt>Previous version</dt>
+        <dd>
+          {g.regression ? (
+            <>
+              {g.regression.flagged && <span className="tag bad">Regression</span>}
+              {points(g.regression.difference.estimate)} ({points(g.regression.difference.low)} to {points(g.regression.difference.high)}),{' '}
+              <a href={`#/compare?${new URLSearchParams({ set: cellSetKey(g), enemy: g.enemy_policy.id, a: g.group_id, b: g.regression.against })}`}>head-to-head</a>
+            </>
+          ) : (
+            <span className="muted">{g.regression === undefined ? 'not checked yet' : 'none on this cell set, enemy and game data'}</span>
+          )}
+          {' · '}
+          <a href={`#/history?${new URLSearchParams({ set: cellSetKey(g), enemy: g.enemy_policy.id, policy: g.party_policy.id })}`}>run history</a>
         </dd>
         {entry && (
           <>

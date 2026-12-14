@@ -12,7 +12,10 @@ import { LeaderboardPage } from '../app/src/pages/Leaderboard.tsx';
 import { SpeedPage } from '../app/src/pages/Speed.tsx';
 import { TopBar } from '../app/src/components/TopBar.tsx';
 import { cellSetOptions, enemyOptions } from '../app/src/model/leaderboard.ts';
-import { SUMMARIES_PATH } from '../stats/summary.ts';
+import { SUMMARIES_PATH, type GroupSummary } from '../stats/summary.ts';
+import { ComparePage, ComparisonView } from '../app/src/pages/Compare.tsx';
+import { HistoryPage } from '../app/src/pages/History.tsx';
+import { compare, pair, type Side } from '../stats/paired.ts';
 import { fixtureDrop, MemoryStore, testRegistry } from './helpers.ts';
 
 let shared: Promise<Site> | undefined;
@@ -83,4 +86,67 @@ describe('the pages', () => {
     expect(html).toContain('Rollout fixture');
     expect(html).toContain('Hybrid enemy (version 4)');
   });
+
+  it('render run history with the regression flagged and the key change noted', async () => {
+    const site = await regressionSite();
+    const html = renderToStaticMarkup(
+      <HistoryPage site={site} catalog={site.registry!} filters={filtersFor(site, 'rollout-mini')} policy="utility" onPolicy={noop} compareHref={(g, b) => `#/compare?a=${g.group_id}&b=${b}`} />,
+    );
+    expect(html).toContain('1 run group is flagged');
+    expect(html).toContain('Regression');
+    expect(html).toContain('Dashed lines mark a change');
+    expect(html).toContain('−75.0 points');
+    expect(html).toContain('first of its line');
+  });
+
+  it('render head-to-head with a warning for mismatched game data, and block another cell set', async () => {
+    const site = await regressionSite();
+    const groups = site.summaries!.groups;
+    const v3 = groups.filter((g) => g.party_policy.version === 'aaaa000000000003');
+    const filters = filtersFor(site, 'rollout-mini');
+    const warned = renderToStaticMarkup(<ComparePage site={site} catalog={site.registry!} filters={filters} a={v3[0]!.group_id} b={v3[1]!.group_id} onPick={noop} />);
+    expect(warned).toContain('The game data differs');
+    expect(warned).toContain('Pairing the fights');
+    const other: GroupSummary = { ...v3[0]!, group_id: 'other-set', cell_set: { ...v3[0]!.cell_set, id: 'ladder' } };
+    const blockedSite: Site = { ...site, summaries: { ...site.summaries!, groups: [...groups, other] } };
+    const blocked = renderToStaticMarkup(<ComparePage site={blockedSite} catalog={site.registry!} filters={filters} a={v3[0]!.group_id} b="other-set" onPick={noop} />);
+    expect(blocked).toContain('different cell sets');
+    expect(blocked).not.toContain('Pairing the fights');
+  });
+
+  it('render a comparison with its verdict, agreement table and disagreeing cells', () => {
+    const fights = (wins: number[]): Side => ({
+      rows: 'fights',
+      fights: wins.flatMap((w, c) => Array.from({ length: 4 }, (_, i) => ({ cell_id: `c${c}`, family: 'VICTORY', seed: String(i), success: i < w, outcome: i < w ? 'win' : 'loss_timeout' }))),
+    });
+    const c = compare(pair(fights([4, 4, 3]), fights([0, 1, 0])), 'view')!;
+    const groups = { a: { rows: 'fights' }, b: { rows: 'fights' } } as unknown as { a: GroupSummary; b: GroupSummary };
+    const html = renderToStaticMarkup(<ComparisonView c={c} unpaired={{ a: 0, b: 0 }} a={groups.a} b={groups.b} la="New" lb="Old" />);
+    expect(html).toContain('New wins more than Old.');
+    expect(html).toContain('Fight by fight');
+    expect(html).toContain('0 wiped out, 4 timed out');
+    expect(html).toContain('99% lower bound');
+  });
+
+  it('say a count-run comparison has no agreement table instead of showing zeros', () => {
+    const counts = (s: number): Side => ({ rows: 'cells', cells: [{ cell_id: 'f', family: 'VICTORY', fights: 10, successes: s }] });
+    const c = compare(pair(counts(8), counts(2)), 'counts')!;
+    const g = { rows: 'cells' } as unknown as GroupSummary;
+    const html = renderToStaticMarkup(<ComparisonView c={c} unpaired={{ a: 0, b: 0 }} a={g} b={g} la="A" lb="B" />);
+    expect(html).toContain('Both run groups keep only per-cell counts');
+    expect(html).not.toContain('Fight by fight');
+    expect(html).toContain('n/a');
+  });
 });
+
+let regression: Promise<Site> | undefined;
+const regressionSite = () => (regression ??= loadRegressionSite());
+
+async function loadRegressionSite(): Promise<Site> {
+  const store = new MemoryStore();
+  const registry = await testRegistry();
+  for (const [dir, now] of [['v1-baseline', '2026-12-01'], ['v2-planted', '2026-12-08'], ['v3-steady', '2026-12-10'], ['v3-new-game', '2026-12-11']]) {
+    await ingest(await fixtureDrop(`regression/${dir}`), { store, registry, now: `${now}T12:00:00.000Z` });
+  }
+  return { index: JSON.parse(store.texts.get(INDEX_PATH)!), summaries: JSON.parse(store.texts.get(SUMMARIES_PATH)!), fixing: null, registry, registryError: null, local: null };
+}

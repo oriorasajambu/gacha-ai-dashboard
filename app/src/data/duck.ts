@@ -14,6 +14,8 @@ import mvpWasm from '@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url';
 import { CELL_COLUMNS, FIGHT_COLUMNS, type Column, type Table } from '../../../ingest/columns.ts';
 import { createTableSql, insertSql } from '../../../ingest/sql.ts';
 import type { IndexEntry, RunIndex } from '../../../ingest/types.ts';
+import type { Side } from '../../../stats/paired.ts';
+import { sideOf } from '../../../stats/regression.ts';
 
 let instance: Promise<duckdb.AsyncDuckDB> | undefined;
 
@@ -193,4 +195,16 @@ export async function runCells(entry: IndexEntry): Promise<CellDetail[]> {
                  mean_rounds, mean_survivors
           FROM read_parquet(${file}) ORDER BY cell_id`);
   return rows as unknown as CellDetail[];
+}
+
+/** One run's rows as head-to-head pairs them: each fight's cell, seed and outcome, or a count run's cells. */
+export async function runSide(entry: IndexEntry): Promise<Side> {
+  const db = await getDb();
+  await db.registerFileURL(entry.file, new URL(entry.file, location.href).href, duckdb.DuckDBDataProtocol.HTTP, false);
+  const file = quote(entry.file);
+  const rows =
+    entry.rows === 'fights'
+      ? await query(db, `SELECT cell_id, family, seed, success, outcome, error_code FROM read_parquet(${file})`)
+      : await query(db, `SELECT cell_id, family, fights, successes FROM read_parquet(${file})`);
+  return sideOf(entry.rows, rows);
 }

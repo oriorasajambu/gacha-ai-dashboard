@@ -8,6 +8,7 @@
 
 import { convert, ConvertError, parseStamp, STAMP_SUFFIX, StampError, type OutputFiles } from '../converters/index.ts';
 import { SUMMARIES_PATH, groupId, newer, summarize, type GroupSummary, type Summaries } from '../stats/summary.ts';
+import { flagRegressions } from '../stats/regression.ts';
 import { tableOf, type Table } from './columns.ts';
 import type { Registry } from './registry.ts';
 import type { IndexEntry, Ledger, RunIndex, RunV1 } from './types.ts';
@@ -213,6 +214,8 @@ export interface DataStore {
   remove(path: string): Promise<void>;
   /** Every file path under a directory, recursively, relative to the store's root. */
   list(dir: string): Promise<string[]>;
+  /** A stored Parquet file's rows, for the regression check against an earlier run. */
+  readRows(path: string): Promise<Record<string, unknown>[]>;
 }
 
 /** One rejected group as the needs-fixing page lists it. */
@@ -267,6 +270,7 @@ export function rowObjects(table: Table): Record<string, unknown>[] {
 /**
  * Brings runs/summaries.json up to date for the groups this ingest touched. A group's summary follows
  * its newest run; when the run just stored is older than one already there, only the run count moves.
+ * The regression flags of every line a touched group belongs to are worked out again.
  */
 async function updateSummaries(store: DataStore, runs: IndexEntry[], accepted: Accepted[], now: string): Promise<void> {
   const text = await store.readText(SUMMARIES_PATH);
@@ -288,7 +292,16 @@ async function updateSummaries(store: DataStore, runs: IndexEntry[], accepted: A
       if (old) byGroup.set(id, { ...old, runs: group.length });
     }
   }
-  const groups = [...byGroup.values()].sort((x, y) => x.group_id.localeCompare(y.group_id));
+  // The runs just accepted are still in memory; any other group's rows are read back from its Parquet.
+  const fresh = new Map(accepted.map((a) => [a.run.run_id, a.table]));
+  const files = new Map(runs.map((e) => [e.run_id, e.file]));
+  const rowsOf = async (g: GroupSummary) => {
+    const table = fresh.get(g.run_id);
+    return table ? rowObjects(table) : store.readRows(files.get(g.run_id)!);
+  };
+  const touched = new Set(await Promise.all(accepted.map((a) => groupId(a.entry))));
+  const sorted = [...byGroup.values()].sort((x, y) => x.group_id.localeCompare(y.group_id));
+  const groups = await flagRegressions(sorted, rowsOf, touched);
   await store.writeText(SUMMARIES_PATH, `${JSON.stringify({ schema: 'gacha-ai-bench/summaries/v1', generated_at: now, groups } satisfies Summaries, null, 2)}\n`);
 }
 
