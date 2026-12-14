@@ -48,7 +48,7 @@ export function HistoryPage({ site, catalog, filters, policy: wantPolicy, onPoli
         <p className="note">Dashed lines mark a change in the game data, the cell set's version or the enemy's version. A jump across one may come from that change, so no regression is looked for across it.</p>
       )}
       <PlotFigure label="Win rate of each run group over time, with its 95% interval" deps={[view, width]} make={() => historyChart(view.points, view.markers, width)} />
-      <table className="board compact">
+      <div className="table-scroll"><table className="board compact">
         <thead>
           <tr>
             <th>Run date</th><th>Version</th><th className="num">Win rate</th><th>Game data</th><th>Enemy</th><th>Against the version before</th>
@@ -79,7 +79,7 @@ export function HistoryPage({ site, catalog, filters, policy: wantPolicy, onPoli
             );
           })}
         </tbody>
-      </table>
+      </table></div>
 
       <h3>Rating over time</h3>
       {rated.points.length === 0 ? (

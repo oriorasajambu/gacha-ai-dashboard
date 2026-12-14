@@ -2,7 +2,8 @@ import * as Plot from '@observablehq/plot';
 import { useEffect, useState } from 'react';
 import type { RunIndex } from '../../../ingest/types.ts';
 import { PlotFigure } from '../components/PlotFigure.tsx';
-import { useWidth } from '../components/useWidth.ts';
+import { useElementWidth } from '../components/useWidth.ts';
+import { Skeleton } from '../components/Skeleton.tsx';
 import type { CellDetail } from '../data/duck.ts';
 import { policyName, type Catalog } from '../model/catalog.ts';
 import { cellSetKey, type LeaderRow } from '../model/leaderboard.ts';
@@ -13,7 +14,7 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
   const entry = index.runs.find((r) => r.run_id === g.run_id);
   const [cells, setCells] = useState<CellDetail[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const width = useWidth();
+  const [ref, width] = useElementWidth<HTMLElement>();
 
   useEffect(() => {
     setCells(null);
@@ -37,10 +38,10 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
 
   const counts = g.rows === 'cells';
   return (
-    <section className="detail">
+    <section className="detail" ref={ref}>
       <header>
         <h2>{row.label}</h2>
-        <button type="button" onClick={onClose}>Close</button>
+        <button type="button" onClick={onClose} aria-label={`Close ${row.label}`}>Close</button>
       </header>
       <dl className="facts">
         <dt>Win rate</dt>
@@ -88,7 +89,7 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
       </dl>
 
       {Object.keys(g.by_family).length > 1 && (
-        <table className="board compact">
+        <div className="table-scroll"><table className="board compact">
           <thead>
             <tr><th>Family</th><th>Win rate</th><th>Cells</th><th>Fights</th></tr>
           </thead>
@@ -102,13 +103,13 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       <h3>By cell</h3>
       {!entry && <p className="warning">This run is not in the run index, so its cells cannot be read.</p>}
       {error && <p className="error">The run's file could not be read: {error}</p>}
-      {entry && !cells && !error && <p className="muted">Reading the run's file…</p>}
+      {entry && !cells && !error && <Skeleton label="Reading the run's file…" rows={5} />}
       {cells && (
         <>
           <PlotFigure
@@ -122,7 +123,7 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
                 y: { domain: [0, 1], label: 'Success rate', tickFormat: (d: number) => `${Math.round(d * 100)}%`, grid: true },
                 marks: [
                   Plot.dot(cells, {
-                    x: 'cell_id', y: (c: CellDetail) => c.successes / c.fights, fill: 'family', r: 3,
+                    x: 'cell_id', y: (c: CellDetail) => c.successes / c.fights, fill: 'family', r: 3, tip: true,
                     title: (c: CellDetail) => `${c.cell_id} (${c.family})\n${c.successes} of ${c.fights}`,
                   }),
                 ],
@@ -135,7 +136,7 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
               and the error rate, are not known for it.
             </p>
           )}
-          <table className="board compact">
+          <div className="table-scroll"><table className="board compact">
             <thead>
               <tr>
                 <th>Cell</th><th>Family</th><th>Fights</th><th>Successes</th>
@@ -163,7 +164,7 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </>
       )}
     </section>

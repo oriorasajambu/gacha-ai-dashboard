@@ -4,6 +4,7 @@ import { pairSeed, type Comparison, type PairedCell, type Pairing } from '../../
 import { PlotFigure } from '../components/PlotFigure.tsx';
 import { differenceChart } from '../components/charts.ts';
 import { useWidth } from '../components/useWidth.ts';
+import { Skeleton } from '../components/Skeleton.tsx';
 import type { Site } from '../data/site.ts';
 import type { CompareReply, CompareRequest } from '../compare/compare.worker.ts';
 import { policyName, type Catalog } from '../model/catalog.ts';
@@ -88,7 +89,7 @@ export function ComparePage({ site, catalog, filters, a: wantA, b: wantB, onPick
             {listed.map((o) => <option key={o.group_id} value={o.group_id}>{o.label}</option>)}
           </select>
         </label>
-        <button type="button" className="link" onClick={() => aId && bId && onPick(bId, aId)}>Swap</button>
+        <button type="button" className="link" onClick={() => aId && bId && onPick(bId, aId)} aria-label="Swap A and B">Swap</button>
         <label>
           B
           <select value={bId ?? ''} onChange={(e) => onPick(aId ?? '', e.target.value)}>
@@ -104,7 +105,7 @@ export function ComparePage({ site, catalog, filters, a: wantA, b: wantB, onPick
       {!blocked && ga && gb && (
         <>
           {error && <p className="error">The comparison failed: {error}</p>}
-          {!result && !error && <p className="muted">Pairing the fights…</p>}
+          {!result && !error && <Skeleton label="Pairing the fights… The first comparison also loads the query engine, so it takes a little longer." rows={3} />}
           {result && !result.comparison && <p className="warning">The two groups share no cell, so there is nothing to pair.</p>}
           {result?.comparison && <ComparisonView c={result.comparison} unpaired={result.unpaired} a={ga} b={gb} la={labelOf(ga)} lb={labelOf(gb)} gap={ratingGap(site.ratings, ga, gb, catalog)} />}
         </>
@@ -168,7 +169,7 @@ export function ComparisonView({ c, unpaired, a, b, la, lb, gap = null }: { c: C
       {c.disagreeing.length === 0 ? (
         <p className="muted">None: on every shared cell the two are within 20 points.</p>
       ) : (
-        <table className="board compact">
+        <div className="table-scroll"><table className="board compact">
           <thead>
             <tr>
               <th>Cell</th><th>Family</th><th className="num">{la}</th><th className="num">{lb}</th><th className="num">Gap</th>
@@ -180,7 +181,7 @@ export function ComparisonView({ c, unpaired, a, b, la, lb, gap = null }: { c: C
           <tbody>
             {c.disagreeing.map((d) => <DisagreeRow key={d.cell_id} d={d} />)}
           </tbody>
-        </table>
+        </table></div>
       )}
     </>
   );

@@ -147,6 +147,11 @@ evals, no reported numbers from elsewhere.
 - The Pages site is public, which Rio agreed to on 14 December 2026. Publish nothing beyond the
   benchmark data: no tokens, no game source, no fight logs.
 - Local mode (`npm run dash`) binds to 127.0.0.1 only.
+- The summary strip above the leaderboard (`app/src/model/overview.ts`) reads the board's own rows and
+  shows estimates only; it never claims one policy beats another. That stays on head-to-head.
+- Chart tooltips use Plot's pointer `tip` (it answers a tap too), never a bare SVG `title`. Tables sit
+  in a `.table-scroll` box so a phone scrolls the table, not the page. Run details open in a side
+  panel (`Drawer`, a modal `<dialog>`).
 - The Pages site publishes `runs/` without `.ledger.json`, and `needs_fixing/index.json` without
   the rejected files.
 - Page logic lives in `app/src/model/` as plain functions with Node tests; React components only
