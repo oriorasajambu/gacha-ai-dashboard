@@ -55,7 +55,7 @@ export function RatingsPage({ site, catalog, filters, scope: wantScope, onScope 
       {rated.length > 0 && (
         <PlotFigure label="Rating of each policy with its 95% range; anchors are squares" deps={[view, width]} make={() => ratingChart(rated, width)} />
       )}
-      <table className="board">
+      <div className="table-scroll"><table className="board">
         <thead>
           <tr>
             <th>Policy</th>
@@ -78,7 +78,7 @@ export function RatingsPage({ site, catalog, filters, scope: wantScope, onScope 
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <p className="muted small">Fitted {new Date(s.as_of).toLocaleString()} on game data {shortHash(s.data_hash)}. Unanchored means no chain of fights ties the policy to an anchor; it stays unrated however many fights it has. The threshold is {count(MIN_ANCHOR_FIGHTS)}.</p>
     </>
   );

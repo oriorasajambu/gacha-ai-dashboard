@@ -87,7 +87,25 @@ describe('the pages', () => {
     const f = filtersFor(site, 'rollout-mini');
     const html = renderToStaticMarkup(<TopBar sets={cellSetOptions(groups, site.registry!)} enemies={enemyOptions(groups, f.cellSet, site.registry!)} filters={f} onPick={noop} />);
     expect(html).toContain('Rollout fixture');
-    expect(html).toContain('Hybrid enemy (version 4)');
+    // Plain names in the pickers; the version stays in the tooltip.
+    expect(html).toContain('>Hybrid enemy</button>');
+    expect(html).toContain('title="Hybrid enemy, version 4');
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).not.toContain('61f59f46)');
+  });
+
+  it('put a summary strip above the leaderboard, with core columns first and sorting by keyboard', async () => {
+    const site = await fixtureSite();
+    const html = renderToStaticMarkup(<LeaderboardPage site={site} catalog={site.registry!} filters={filtersFor(site, 'rollout-mini')} setFilters={noop} />);
+    expect(html).toContain('Top of this board');
+    expect(html).toContain('Fluxion 6 vs Axion 1');
+    expect(html).toContain('Compare them fight by fight');
+    expect(html).toContain('Over the 2× speed limit');
+    expect(html).toContain('More columns (5)');
+    expect(html).not.toContain('>Coverage<');
+    expect(html).toContain('<button type="button" class="sort">Speed');
+    expect(html).toContain('aria-haspopup="dialog"');
+    expect(html).toContain('class="table-scroll"');
   });
 
   it('render run history with the regression flagged and the key change noted', async () => {
@@ -144,7 +162,7 @@ describe('the pages', () => {
     expect(board).toContain('Ratings are pinned to');
     expect(board).toContain('unanchored');
     // Nothing on the fixture board is rated, so it falls back to sorting by win rate.
-    expect(board).toMatch(/aria-sort="descending">Win rate/);
+    expect(board).toMatch(/aria-sort="descending"><button type="button" class="sort">Win rate/);
   });
 
   it('put the rating gap beside the head-to-head headline, or say why there is none', () => {

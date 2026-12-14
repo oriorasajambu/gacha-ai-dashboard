@@ -10,8 +10,9 @@ import { DropPage } from './pages/Drop.tsx';
 import { ComparePage } from './pages/Compare.tsx';
 import { HistoryPage } from './pages/History.tsx';
 import { RatingsPage } from './pages/Ratings.tsx';
+import { Skeleton } from './components/Skeleton.tsx';
+import { PAGE_NAMES, pageTitle, SITE_NAME, type Page } from './model/labels.ts';
 
-type Page = 'leaderboard' | 'ratings' | 'speed' | 'compare' | 'history' | 'fixing' | 'drop';
 const PAGES: readonly Page[] = ['ratings', 'speed', 'compare', 'history', 'fixing', 'drop'];
 /** The pages the cell-set and enemy pickers apply to. */
 const BOARD_PAGES: readonly Page[] = ['leaderboard', 'ratings', 'speed', 'compare', 'history'];
@@ -39,16 +40,24 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [route, setRoute] = useState(readRoute);
   const [filters, setFilters] = useState<Filters>({ ...DEFAULT_FILTERS, cellSet: '', enemy: '' });
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const reload = useCallback(() => {
     loadSite().then(setSite, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
   useEffect(reload, [reload]);
   useEffect(() => {
-    const onHash = () => setRoute(readRoute());
+    const onHash = () => {
+      setRoute(readRoute());
+      setMenuOpen(false);
+    };
     addEventListener('hashchange', onHash);
     return () => removeEventListener('hashchange', onHash);
   }, []);
+
+  useEffect(() => {
+    document.title = pageTitle(route.page);
+  }, [route.page]);
 
   const catalog: Catalog = site?.registry ?? EMPTY_CATALOG;
   const groups = useMemo(() => site?.summaries?.groups ?? [], [site]);
@@ -81,26 +90,32 @@ export function App() {
   };
 
   const fixingCount = site?.fixing?.entries.length ?? 0;
+  const fixingLabel = fixingCount ? `${PAGE_NAMES.fixing} (${fixingCount})` : PAGE_NAMES.fixing;
+  // Visitors to the public site don't fix files, so the maintenance pages sit in the menu only in local
+  // mode; on the public site Needs fixing is linked from the footer.
   const nav: [Page, string][] = [
-    ['leaderboard', 'Leaderboard'],
-    ['ratings', 'Ratings'],
-    ['speed', 'Win rate vs speed'],
-    ['compare', 'Head-to-head'],
-    ['history', 'Run history'],
-    ['fixing', fixingCount ? `Needs fixing (${fixingCount})` : 'Needs fixing'],
-    ...(site?.local ? ([['drop', 'Drop files']] as [Page, string][]) : []),
+    ['leaderboard', PAGE_NAMES.leaderboard],
+    ['ratings', PAGE_NAMES.ratings],
+    ['speed', PAGE_NAMES.speed],
+    ['compare', PAGE_NAMES.compare],
+    ['history', PAGE_NAMES.history],
+    ...(site?.local ? ([['fixing', fixingLabel], ['drop', PAGE_NAMES.drop]] as [Page, string][]) : []),
   ];
 
   return (
     <>
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <header className="site-header">
         <div className="title">
-          <h1>Battle AI benchmark</h1>
+          <h1><a href="#/" className="home">{SITE_NAME}</a></h1>
           <span className="subtitle">GachaGameKMP's party and enemy policies{site?.local ? ' · local mode' : ''}</span>
         </div>
-        <nav>
+        <button type="button" className="menu-button" aria-expanded={menuOpen} aria-controls="site-nav" onClick={() => setMenuOpen((o) => !o)}>
+          <span aria-hidden="true">☰</span> {PAGE_NAMES[route.page]}
+        </button>
+        <nav id="site-nav" aria-label="Pages" className={menuOpen ? 'open' : undefined}>
           {nav.map(([page, label]) => (
-            <a key={page} href={href(page, filters)} className={route.page === page ? 'active' : undefined}>
+            <a key={page} href={href(page, filters)} className={route.page === page ? 'active' : undefined} aria-current={route.page === page ? 'page' : undefined}>
               {label}
             </a>
           ))}
@@ -109,11 +124,18 @@ export function App() {
       {BOARD_PAGES.includes(route.page) && sets.length > 0 && (
         <TopBar sets={sets} enemies={enemyOptions(groups, filters.cellSet, catalog)} filters={filters} onPick={pick} />
       )}
-      <main>
-        {error && <p className="error">The site could not load its data: {error}</p>}
+      <main id="main" tabIndex={-1}>
+        {error && (
+          <p className="error">
+            The site could not load its data: {error}{' '}
+            <button type="button" className="link" onClick={() => { setError(null); reload(); }}>Try again</button>
+          </p>
+        )}
         {site?.registryError && <p className="warning">The registry did not load ({site.registryError}), so policies show by id.</p>}
-        {!site && !error && <p className="muted">Loading…</p>}
-        {site && route.page === 'leaderboard' && <LeaderboardPage site={site} catalog={catalog} filters={filters} setFilters={setFilters} />}
+        {!site && !error && <Skeleton label="Loading the benchmark results…" />}
+        {site && route.page === 'leaderboard' && (
+          <LeaderboardPage site={site} catalog={catalog} filters={filters} setFilters={setFilters} hrefTo={(page, extra = {}) => href(page, filters, extra)} />
+        )}
         {site && route.page === 'ratings' && (
           <RatingsPage site={site} catalog={catalog} filters={filters} scope={route.params.get('game')} onScope={(game) => go('ratings', { game })} />
         )}
@@ -135,8 +157,16 @@ export function App() {
         {site && route.page === 'drop' && (site.local ? <DropPage local={site.local} onIngested={reload} /> : <p>The drop zone only runs in local mode (<code>npm run dash</code>).</p>)}
       </main>
       <footer>
-        Every interval is 95%. Win rate is the mean over cells of each cell's success rate. Data:{' '}
-        {site?.summaries ? `${site.summaries.groups.length} run groups, summarized ${new Date(site.summaries.generated_at).toLocaleString()}` : 'none yet'}.
+        <p>
+          Every interval is 95%. Win rate is the mean over cells of each cell's success rate. Data:{' '}
+          {site?.summaries ? `${site.summaries.groups.length} run groups, summarized ${new Date(site.summaries.generated_at).toLocaleString()}` : 'none yet'}.
+        </p>
+        {site && !site.local && (
+          <p>
+            <a href={href('fixing', null)} aria-current={route.page === 'fixing' ? 'page' : undefined}>{fixingLabel}</a>
+            {fixingCount > 0 && <span className="tag"> {fixingCount} to fix</span>}
+          </p>
+        )}
       </footer>
     </>
   );

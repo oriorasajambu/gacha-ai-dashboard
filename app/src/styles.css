@@ -117,3 +117,97 @@ table.agreement th { color: var(--muted); font-weight: 600; }
 .anchors { font-size: 0.9rem; margin: 0.25rem 0 0.75rem; }
 .rating-gap { margin-top: 0.25rem; }
 .small { font-size: 0.85rem; }
+
+/* ---- Layout and access (UI/UX pass) ---- */
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: absolute; left: 0.5rem; top: -3rem; z-index: 10; padding: 0.4rem 0.7rem; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.skip-link:focus { top: 0.5rem; }
+main:focus { outline: none; }
+
+.site-header h1 a.home { color: inherit; text-decoration: none; }
+.site-header nav a { padding: 0.35rem 0 0.2rem; }
+.site-header nav a:hover { color: var(--fg); }
+.menu-button { display: none; }
+
+/* Summary strip above the leaderboard. */
+.overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin: 0.25rem 0 1.1rem; }
+.stat { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.75rem 0.9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); min-width: 0; }
+.stat-label { color: var(--muted); font-size: 0.82rem; }
+.stat-value { font-size: 1.25rem; font-weight: 650; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.stat-sub { font-size: 0.85rem; color: var(--muted); }
+.stat-warn { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+.stat-warn .stat-value { color: var(--warn); }
+.stat-bad { border-color: color-mix(in srgb, var(--error) 45%, var(--line)); }
+
+/* Tables scroll inside their own box, with the policy column pinned, instead of pushing the page sideways. */
+.table-scroll { overflow-x: auto; max-width: 100%; margin-bottom: 0.5rem; -webkit-overflow-scrolling: touch; }
+.table-scroll > table { margin-bottom: 0; }
+.table-tools { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0.2rem 0 0.3rem; flex-wrap: wrap; }
+table.board .policy-cell { position: sticky; left: 0; z-index: 1; background: var(--bg); color: var(--fg); font-weight: 400; text-align: left; }
+table.board tbody tr:hover .policy-cell, table.board tbody tr.selected .policy-cell { background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
+table.board thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--bg); }
+table.board th button.sort { all: unset; cursor: pointer; font-weight: 600; color: var(--muted); }
+table.board th button.sort:hover { color: var(--fg); }
+table.board th button.sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.row-open { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--fg); cursor: pointer; display: inline-flex; gap: 0.35rem; align-items: center; }
+button.row-open .chevron { color: var(--accent); font-size: 1.1em; transition: transform 0.15s; }
+button.row-open:hover .chevron, button.row-open[aria-expanded='true'] .chevron { transform: translateX(2px); }
+
+/* Segmented enemy picker. */
+.segmented { display: inline-flex; align-items: center; gap: 0; flex-wrap: wrap; }
+.segmented-label { margin-right: 0.4rem; }
+.segmented button { border-radius: 0; margin-left: -1px; }
+.segmented button:first-of-type { border-radius: 6px 0 0 6px; margin-left: 0; }
+.segmented button:last-of-type { border-radius: 0 6px 6px 0; }
+.segmented button:only-of-type { border-radius: 6px; }
+.segmented button.on { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); border-color: var(--accent); color: var(--fg); position: relative; z-index: 1; }
+
+/* Side panel for a run's details. */
+dialog.drawer { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(620px, 100vw); max-width: 100vw; padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--panel); color: var(--fg); box-shadow: -8px 0 30px rgb(0 0 0 / 0.18); }
+dialog.drawer::backdrop { background: rgb(0 0 0 / 0.35); }
+dialog.drawer[open] { animation: drawer-in 0.18s ease-out; }
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.drawer-body { height: 100%; overflow-y: auto; }
+.drawer .detail { margin: 0; border: 0; border-radius: 0; padding: 1rem 1.2rem 2rem; }
+.drawer .detail header { position: sticky; top: 0; z-index: 2; background: var(--panel); padding: 0.4rem 0; border-bottom: 1px solid var(--line); margin-bottom: 0.5rem; gap: 1rem; }
+
+/* Loading shapes. */
+.skeleton { margin: 0.5rem 0 1rem; }
+.sk-block { border-radius: 6px; background: linear-gradient(90deg, var(--line) 0%, color-mix(in srgb, var(--line) 45%, transparent) 50%, var(--line) 100%); background-size: 200% 100%; animation: sk-shine 1.3s linear infinite; }
+.sk-chart { height: 180px; margin-bottom: 1rem; }
+.sk-row { height: 1.1rem; margin: 0.55rem 0; }
+@keyframes sk-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Plot's pointer tip follows the theme. */
+.plot svg { --plot-background: var(--panel); }
+
+footer p { margin: 0.2rem 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-block, dialog.drawer[open], button.row-open .chevron { animation: none; transition: none; }
+}
+
+/* Phones. */
+@media (max-width: 720px) {
+  :root { font-size: 14px; }
+  .site-header { padding: 0.7rem 1rem; align-items: center; }
+  .site-header .subtitle { display: block; margin-left: 0; font-size: 0.85rem; }
+  .menu-button { display: inline-flex; gap: 0.4rem; align-items: center; }
+  .site-header nav { display: none; flex-basis: 100%; flex-direction: column; gap: 0; }
+  .site-header nav.open { display: flex; }
+  .site-header nav a { padding: 0.6rem 0.2rem; border-bottom: 1px solid var(--line); }
+  .site-header nav a.active { border-bottom: 1px solid var(--line); border-left: 3px solid var(--accent); padding-left: 0.5rem; }
+  .top-bar { padding: 0.6rem 1rem; }
+  .top-bar label, .pickers label { flex-wrap: wrap; }
+  .top-bar select, .pickers select, .filters select { max-width: 100%; }
+  main { padding: 0.8rem 1rem 1.5rem; }
+  footer { padding: 0.8rem 1rem 1.5rem; }
+  .filters input[type='search'] { flex: 1 1 100%; }
+  .overview { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .stat { padding: 0.6rem 0.7rem; }
+  .stat-value { font-size: 1.05rem; }
+  dl.facts { grid-template-columns: 1fr; gap: 0 0; }
+  dl.facts dd { margin-bottom: 0.4rem; }
+}

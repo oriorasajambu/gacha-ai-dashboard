@@ -1,4 +1,7 @@
 import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { Drawer } from '../components/Drawer.tsx';
+import { isCoreColumn } from '../model/labels.ts';
+import { overview, type Overview } from '../model/overview.ts';
 import type { Tuning } from '../../../ingest/registry.ts';
 import { PlotFigure } from '../components/PlotFigure.tsx';
 import { winRateChart } from '../components/charts.ts';
@@ -25,14 +28,39 @@ const COLUMNS: { key: SortKey | null; label: string; title?: string }[] = [
   { key: null, label: 'Game data' },
 ];
 
-export function LeaderboardPage({ site, catalog, filters, setFilters }: { site: Site; catalog: Catalog; filters: Filters; setFilters: Dispatch<SetStateAction<Filters>> }) {
+const COLUMNS_KEY = 'gacha-ai-dashboard.columns';
+const readAllColumns = () => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(COLUMNS_KEY) === 'all';
+  } catch {
+    return false;
+  }
+};
+
+/** Builds a link to another page; App passes one that keeps the board's cell set and enemy. */
+export type HrefTo = (page: 'compare' | 'speed' | 'history', extra?: Record<string, string>) => string;
+const plainHref: HrefTo = (page, extra = {}) => `#/${page}${Object.keys(extra).length ? `?${new URLSearchParams(extra)}` : ''}`;
+
+export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = plainHref }: { site: Site; catalog: Catalog; filters: Filters; setFilters: Dispatch<SetStateAction<Filters>>; hrefTo?: HrefTo }) {
   const [split, setSplit] = useState(false);
+  const [allColumns, setAllColumns] = useState(readAllColumns);
   const [selected, setSelected] = useState<string | null>(null);
   const width = useWidth();
   const groups = site.summaries?.groups ?? [];
   const view = useMemo(() => board(groups, catalog, filters, site.ratings), [groups, catalog, filters, site.ratings]);
   const anchors = boardAnchors(catalog, filters.cellSet.split('@')[0]!);
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
+  const toggleColumns = () => {
+    setAllColumns((on) => {
+      try {
+        localStorage.setItem(COLUMNS_KEY, on ? 'core' : 'all');
+      } catch {
+        // Private browsing can refuse storage; the choice then lasts for this visit only.
+      }
+      return !on;
+    });
+  };
+  const columns = COLUMNS.filter((c) => allColumns || isCoreColumn(c.label));
 
   if (groups.length === 0) {
     return <p className="muted">No runs are stored yet. Run a sweep, or drop balance-cli output in local mode.</p>;
@@ -44,8 +72,9 @@ export function LeaderboardPage({ site, catalog, filters, setFilters }: { site: 
 
   return (
     <>
+      <OverviewStrip o={overview(view.rows)} hrefTo={hrefTo} />
       <div className="filters">
-        <input type="search" placeholder="Search policies" value={filters.search} onChange={(e) => set({ search: e.target.value })} />
+        <input type="search" placeholder="Search policies" aria-label="Search policies" value={filters.search} onChange={(e) => set({ search: e.target.value })} />
         <label>
           Tuning
           <select value={filters.tuning} onChange={(e) => set({ tuning: e.target.value as Tuning | 'all' })}>
@@ -109,39 +138,61 @@ export function LeaderboardPage({ site, catalog, filters, setFilters }: { site: 
       ) : (
         <>
           <PlotFigure label="Win rate of each policy with its 95% interval" deps={[view.rows, split && filters.family === 'all', width]} make={() => winRateChart(view.rows, split && filters.family === 'all', width)} />
-          <table className="board">
-            <thead>
-              <tr>
-                {COLUMNS.map((c) => (
-                  <th key={c.label} title={c.title} className={c.key ? 'sortable' : undefined} onClick={c.key ? () => sortBy(c.key!) : undefined} aria-sort={c.key === view.sort ? (sortDescending ? 'descending' : 'ascending') : undefined}>
-                    {c.label}
-                    {c.key === view.sort ? (sortDescending ? ' ▼' : ' ▲') : ''}
-                  </th>
+          <div className="table-tools">
+            <span className="muted small">Select a policy for its run details.</span>
+            <button type="button" className="link" aria-pressed={allColumns} onClick={toggleColumns}>
+              {allColumns ? 'Fewer columns' : `More columns (${COLUMNS.length - columns.length})`}
+            </button>
+          </div>
+          <div className="table-scroll" role="region" tabIndex={0} aria-label="Leaderboard table, scrolls sideways">
+            <table className="board">
+              <thead>
+                <tr>
+                  {columns.map((c) => (
+                    <th key={c.label} title={c.title} className={c.key ? 'sortable' : undefined} aria-sort={c.key === view.sort ? (sortDescending ? 'descending' : 'ascending') : undefined}>
+                      {c.key ? (
+                        <button type="button" className="sort" onClick={() => sortBy(c.key!)}>
+                          {c.label}
+                          <span aria-hidden="true">{c.key === view.sort ? (sortDescending ? ' ▼' : ' ▲') : ''}</span>
+                        </button>
+                      ) : (
+                        c.label
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {view.rows.map((r) => (
+                  <BoardRow key={r.group.group_id} row={r} show={(label) => columns.some((c) => c.label === label)} selected={r.group.group_id === selected} onSelect={() => setSelected(r.group.group_id === selected ? null : r.group.group_id)} />
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {view.rows.map((r) => (
-                <BoardRow key={r.group.group_id} row={r} selected={r.group.group_id === selected} onSelect={() => setSelected(r.group.group_id === selected ? null : r.group.group_id)} />
-              ))}
-            </tbody>
-          </table>
+              </tbody>
+            </table>
+          </div>
           {view.hidden > 0 && <p className="muted">{view.hidden} row{view.hidden === 1 ? '' : 's'} hidden by the filters.</p>}
         </>
       )}
 
-      {detail && site.index && <RunDetail row={detail} index={site.index} catalog={catalog} onClose={() => setSelected(null)} />}
+      {detail && site.index && (
+        <Drawer title={`Run details: ${detail.label}`} onClose={() => setSelected(null)}>
+          <RunDetail row={detail} index={site.index} catalog={catalog} onClose={() => setSelected(null)} />
+        </Drawer>
+      )}
     </>
   );
 }
 
-function BoardRow({ row: r, selected, onSelect }: { row: LeaderRow; selected: boolean; onSelect: () => void }) {
+function BoardRow({ row: r, show, selected, onSelect }: { row: LeaderRow; show: (label: string) => boolean; selected: boolean; onSelect: () => void }) {
   const g = r.group;
   const speed = g.speed?.ratio_per_fight ?? null;
   return (
-    <tr className={selected ? 'selected' : undefined} onClick={onSelect} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onSelect()}>
-      <td>
-        <strong>{r.label}</strong>
+    // The row answers a mouse click anywhere on it; the policy's button is the way in for a keyboard.
+    <tr className={selected ? 'selected' : undefined} onClick={onSelect}>
+      <th scope="row" className="policy-cell">
+        <button type="button" className="row-open" aria-haspopup="dialog" aria-expanded={selected} onClick={(e) => { e.stopPropagation(); onSelect(); }}>
+          {r.label}
+          <span className="chevron" aria-hidden="true">›</span>
+        </button>
         {g.runs > 1 && <span className="muted" title="The newest run of the group is shown"> · {g.runs} runs</span>}
         {' '}
         {g.regression?.flagged && (
@@ -149,20 +200,72 @@ function BoardRow({ row: r, selected, onSelect }: { row: LeaderRow; selected: bo
             Regression
           </span>
         )}
-      </td>
-      <RatingCell row={r} />
-      <td className="num" title={base(r.fights, r.cells)}>
-        {pct(r.estimate)} <span className="muted">({pct(r.low)} to {pct(r.high)})</span>
-      </td>
-      <td className="num">{count(r.cells)}</td>
-      <td className="num">{count(r.fights)}</td>
-      <td className="num">{pct(g.coverage, 0)}</td>
-      <td className="num">{g.error_rate === null ? <span className="muted" title="A count run keeps no single fights">n/a</span> : pct(g.error_rate)}</td>
-      <td className="num">{fixed(g.mean_rounds)}</td>
-      <td className="num">{fixed(g.mean_survivors, 2)}</td>
-      <td className={`num${speed !== null && speed > 2 ? ' over' : ''}`}>{speed === null ? <span className="muted">–</span> : ratio(speed)}</td>
-      <td className="muted" title={g.data_hash}>{g.content_version ?? shortHash(g.data_hash)}</td>
+      </th>
+      {show('Rating') && <RatingCell row={r} />}
+      {show('Win rate') && (
+        <td className="num" title={base(r.fights, r.cells)}>
+          {pct(r.estimate)} <span className="muted">({pct(r.low)} to {pct(r.high)})</span>
+        </td>
+      )}
+      {show('Cells') && <td className="num">{count(r.cells)}</td>}
+      {show('Fights') && <td className="num">{count(r.fights)}</td>}
+      {show('Coverage') && <td className="num">{pct(g.coverage, 0)}</td>}
+      {show('Errors') && <td className="num">{g.error_rate === null ? <span className="muted" title="A count run keeps no single fights">n/a</span> : pct(g.error_rate)}</td>}
+      {show('Rounds') && <td className="num">{fixed(g.mean_rounds)}</td>}
+      {show('Survivors') && <td className="num">{fixed(g.mean_survivors, 2)}</td>}
+      {show('Speed') && (
+        <td className={`num${speed !== null && speed > 2 ? ' over' : ''}`} title={speed !== null && speed > 2 ? 'Over the 2× limit' : undefined}>
+          {speed === null ? <span className="muted">–</span> : ratio(speed)}
+        </td>
+      )}
+      {show('Game data') && <td className="muted" title={g.data_hash}>{g.content_version ?? shortHash(g.data_hash)}</td>}
     </tr>
+  );
+}
+
+function OverviewStrip({ o, hrefTo }: { o: Overview; hrefTo: HrefTo }) {
+  if (!o.best && !o.focus) return null;
+  const range = (s: { low: number; high: number }) => `${pct(s.low, 0)} to ${pct(s.high, 0)}`;
+  return (
+    <section className="overview" aria-label="Summary of this board">
+      {o.best && (
+        <div className="stat">
+          <span className="stat-label">Top of this board</span>
+          <span className="stat-value">{o.best.label}</span>
+          <span className="stat-sub">
+            {o.best.by === 'rating' ? `Rating ${elo(o.best.rating)}, ` : ''}
+            win rate {pct(o.best.estimate)} ({range(o.best)})
+          </span>
+        </div>
+      )}
+      {o.focus && (
+        <div className="stat">
+          <span className="stat-label">{o.focus.a.label} vs {o.focus.b.label}</span>
+          <span className="stat-value">
+            {pct(o.focus.a.estimate, 0)} <span className="muted">vs</span> {pct(o.focus.b.estimate, 0)}
+          </span>
+          <span className="stat-sub">
+            <a href={hrefTo('compare', { a: o.focus.a.group_id, b: o.focus.b.group_id })}>Compare them fight by fight</a>
+          </span>
+        </div>
+      )}
+      {o.speed.timed > 0 && (
+        <div className={`stat${o.speed.over > 0 ? ' stat-warn' : ''}`}>
+          <span className="stat-label">Over the {o.speed.limit}× speed limit</span>
+          <span className="stat-value">
+            {o.speed.over} <span className="muted">of {o.speed.timed}</span>
+          </span>
+          <span className="stat-sub"><a href={hrefTo('speed')}>See win rate against speed</a></span>
+        </div>
+      )}
+      {o.lastRun && (
+        <div className={`stat${o.regressions > 0 ? ' stat-bad' : ''}`}>
+          <span className="stat-label">Newest run</span>
+          <span className="stat-value">{new Date(o.lastRun).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+          <span className="stat-sub">{o.regressions > 0 ? `${o.regressions} regression${o.regressions === 1 ? '' : 's'} flagged` : 'No regressions flagged'}</span>
+        </div>
+      )}
+    </section>
   );
 }
 
