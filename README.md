@@ -13,7 +13,9 @@ Phase 1, the data foundation ([#2](https://github.com/oriorasajambu/gacha-ai-das
 is built: the schema, the registry, the converters, the one ingest step, the sweep and the scripts
 around them. Phase 2 ([#3](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/3)) adds the
 stats library, the site with its leaderboard, local mode with the drop zone, and the Pages deploy.
-Head-to-head and run history come in phase 3, ratings in phase 4. The plan is the epic,
+Phase 3 ([#4](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/4)) adds the paired
+statistics, head-to-head, run history and the regression flags written at ingest. Ratings come in
+phase 4. The plan is the epic,
 [#1](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/1); its four phases are its
 sub-issues.
 
@@ -64,10 +66,10 @@ a warning; different cell sets or enemy policies are never on one board.
 | `registry/` | `cellsets.yaml` (cell sets, seed roots, anchors, the sweep's pairs) and `policies.yaml` (every policy, its versions, artifact hashes and how `balance-cli` plays it) |
 | `converters/` | `rollout`, `utility-ai` and `hero-ai` output to schema v1, driven by a `.bench.json` stamp |
 | `ingest/` | The one ingest step: grouping, the checks, Parquet columns, the index, ledger, summaries and needs-fixing list. No Node imports, so the browser's drop zone runs the same code |
-| `stats/` | Seeded randomness, the per-cell win rate and its two-level bootstrap, and the run group summary |
+| `stats/` | Seeded randomness, the per-cell win rate and its two-level bootstrap, the run group summary, the paired head-to-head statistics and the regression flags |
 | `app/` | The site: React and TypeScript on Vite. `app/src/model/` holds the pages' logic as plain functions, tested in Node |
 | `scripts/` | `sweep`, `ingest`, `stamp`, `summarize`, `dash` and `publish-data.sh` |
-| `tests/` | Vitest, with fixtures copied from GachaGameKMP (`tests/fixtures/README.md` says where from). `tests/fixtures/leaderboard/` is Gate 2's hand-checked leaderboard |
+| `tests/` | Vitest, with fixtures copied from GachaGameKMP (`tests/fixtures/README.md` says where from). `tests/fixtures/leaderboard/` is Gate 2's hand-checked leaderboard, `tests/fixtures/regression/` Gate 3's planted regression |
 | `.github/workflows/` | `test`, `sweep` (by hand for now), `ingest` (hand drops under `drop/`) and `pages` (the site) |
 | `runs/`, `needs_fixing/` | On the `data` branch only |
 

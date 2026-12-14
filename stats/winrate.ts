@@ -37,7 +37,7 @@ export function cellMeanRate(cells: readonly CellTally[]): number | null {
 }
 
 /** Successes among n fights drawn with replacement from a cell whose success rate is p. */
-function resampleCell(n: number, p: number, rng: Rng): number {
+export function resampleCell(n: number, p: number, rng: Rng): number {
   if (p === 0 || p === 1) return p * n;
   let k = 0;
   for (let i = 0; i < n; i++) if (rng.next() < p) k++;

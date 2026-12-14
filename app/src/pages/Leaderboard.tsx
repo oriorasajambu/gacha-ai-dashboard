@@ -118,6 +118,12 @@ function BoardRow({ row: r, selected, onSelect }: { row: LeaderRow; selected: bo
       <td>
         <strong>{r.label}</strong>
         {g.runs > 1 && <span className="muted" title="The newest run of the group is shown"> · {g.runs} runs</span>}
+        {' '}
+        {g.regression?.flagged && (
+          <span className="tag bad" title="Worse than this policy's version before it on the same cells, seeds, enemy and game data: the whole 95% interval of the difference is below zero">
+            Regression
+          </span>
+        )}
       </td>
       <td className="num" title={base(r.fights, r.cells)}>
         {pct(r.estimate)} <span className="muted">({pct(r.low)} to {pct(r.high)})</span>

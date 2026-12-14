@@ -1,10 +1,12 @@
-// The two charts. Win rates are always a point with a whisker on one shared axis, never a bar: a bar's
+// The charts. Win rates are always a point with a whisker on one shared axis, never a bar: a bar's
 // length reads as an amount, and a rate's interval matters more than its distance from zero.
 
 import * as Plot from '@observablehq/plot';
 import type { LeaderRow } from '../model/leaderboard.ts';
 import { familyPoints } from '../model/leaderboard.ts';
 import { SPEED_LIMIT, type SpeedPoint } from '../model/speed.ts';
+import type { HistoryPoint, KeyChange } from '../model/history.ts';
+import type { Comparison } from '../../../stats/paired.ts';
 import { base, pct } from '../model/format.ts';
 
 const ROW = 26;
@@ -68,6 +70,59 @@ export function speedChart(points: readonly SpeedPoint[], metric: 'fight' | 'act
         title: (p: SpeedPoint) => `${p.label}\n${pct(p.estimate)} (${pct(p.low)} to ${pct(p.high)})\n${p.ratio.toFixed(2)}× per ${metric} on ${p.machine}`,
       }),
       Plot.text(points, { x: 'ratio', y: 'estimate', text: 'label', dy: -10, fontSize: 11 }),
+    ],
+  });
+}
+
+const pp = (d: number) => `${d > 0 ? '+' : ''}${Math.round(d * 100)}`;
+
+/** The paired difference as a point with its 95% whisker, the 99% lower bound as a tick, and zero marked. */
+export function differenceChart(c: Comparison, a: string, b: string, width: number): Element {
+  const reach = Math.min(1, Math.max(0.1, Math.abs(c.difference.low), Math.abs(c.difference.high), Math.abs(c.lower_99)) * 1.25);
+  const row = [{ ...c.difference, lower: c.lower_99, label: `${a} minus ${b}` }];
+  return Plot.plot({
+    width,
+    height: 110,
+    marginLeft: 20,
+    marginRight: 20,
+    x: { domain: [-reach, reach], grid: true, label: 'Difference in win rate, points (95% interval; tick: 99% lower bound)', tickFormat: pp },
+    y: { axis: null, domain: [row[0]!.label] },
+    marks: [
+      Plot.ruleX([0], { stroke: 'currentColor', strokeOpacity: 0.8 }),
+      Plot.ruleY(row, { y: 'label', x1: 'low', x2: 'high', stroke: 'currentColor', strokeOpacity: 0.6, strokeWidth: 2 }),
+      Plot.tickX(row, { y: 'label', x: 'lower', stroke: 'var(--warn)', strokeWidth: 2 }),
+      Plot.dot(row, {
+        y: 'label', x: 'estimate', fill: 'var(--accent)', r: 5,
+        title: () => `${pct(c.difference.estimate)} (${pct(c.difference.low)} to ${pct(c.difference.high)}); 99% lower bound ${pct(c.lower_99)}`,
+      }),
+    ],
+  });
+}
+
+/** One policy's run groups over time, a marker wherever the comparability key changed, regressions in red. */
+export function historyChart(points: readonly HistoryPoint[], markers: readonly KeyChange[], width: number): Element {
+  const shown = points.filter((p) => p.estimate !== null);
+  // A marker sits between the two groups it separates, so it is not read as belonging to either.
+  const lines = markers.map((m) => ({
+    date: new Date((points[m.index - 1]!.date.getTime() + points[m.index]!.date.getTime()) / 2),
+    text: m.changes.join('; '),
+  }));
+  return Plot.plot({
+    width,
+    height: 360,
+    marginLeft: 50,
+    marginTop: 30,
+    x: { type: 'time', label: 'Run date', grid: false },
+    y: { domain: [0, 1], grid: true, label: 'Win rate (95% interval)', tickFormat: (d: number) => `${Math.round(d * 100)}%` },
+    marks: [
+      Plot.ruleX(lines, { x: 'date', stroke: 'var(--warn)', strokeDasharray: '4,3' }),
+      Plot.text(lines, { x: 'date', y: 1, text: 'text', dy: -14, fill: 'var(--warn)', fontSize: 11, lineWidth: 18 }),
+      Plot.ruleX(shown, { x: 'date', y1: 'low', y2: 'high', stroke: 'currentColor', strokeOpacity: 0.5, strokeWidth: 2 }),
+      Plot.dot(shown, {
+        x: 'date', y: 'estimate', r: 5,
+        fill: (p: HistoryPoint) => (p.flagged ? 'var(--error)' : 'var(--accent)'),
+        title: (p: HistoryPoint) => `${p.label}${p.flagged ? ' (regression)' : ''}\n${pct(p.estimate)} (${pct(p.low)} to ${pct(p.high)})\n${base(p.group.fights, p.group.cells)}`,
+      }),
     ],
   });
 }

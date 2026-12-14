@@ -8,10 +8,16 @@ import type { DataStore } from '../../../ingest/core.ts';
 export class FsStore implements DataStore {
   private readonly root: FileSystemDirectoryHandle;
   private readonly parquet: (table: Table) => Promise<Uint8Array>;
+  private readonly rows: (bytes: Uint8Array) => Promise<Record<string, unknown>[]>;
 
-  constructor(root: FileSystemDirectoryHandle, parquet: (table: Table) => Promise<Uint8Array>) {
+  constructor(
+    root: FileSystemDirectoryHandle,
+    parquet: (table: Table) => Promise<Uint8Array>,
+    rows: (bytes: Uint8Array) => Promise<Record<string, unknown>[]>,
+  ) {
     this.root = root;
     this.parquet = parquet;
+    this.rows = rows;
   }
 
   /** Splits a store path, refusing anything that could leave the picked folder. */
@@ -46,6 +52,14 @@ export class FsStore implements DataStore {
       if ((e as DOMException).name === 'NotFoundError') return undefined;
       throw e;
     }
+  }
+
+  async readRows(path: string): Promise<Record<string, unknown>[]> {
+    const parts = this.parts(path);
+    const dir = await this.dir(parts.slice(0, -1), false);
+    if (!dir) throw new Error(`${path} is not in the data folder`);
+    const file = await (await dir.getFileHandle(parts.at(-1)!)).getFile();
+    return this.rows(new Uint8Array(await file.arrayBuffer()));
   }
 
   private async write(path: string, data: string | Uint8Array): Promise<void> {

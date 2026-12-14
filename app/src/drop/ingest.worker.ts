@@ -4,7 +4,7 @@
 import type { Table } from '../../../ingest/columns.ts';
 import { ingest, type IngestResult, type InputFile } from '../../../ingest/core.ts';
 import { copyParquetSql, createTableSql, insertSql } from '../../../ingest/sql.ts';
-import { getDb } from '../data/duck.ts';
+import { getDb, query } from '../data/duck.ts';
 import { readRegistry } from '../data/site.ts';
 import { FsStore } from './fs-store.ts';
 
@@ -37,13 +37,25 @@ async function toParquet(table: Table): Promise<Uint8Array> {
   }
 }
 
+/** Reads a stored run back, for the regression check against the previous version. */
+async function fromParquet(bytes: Uint8Array): Promise<Record<string, unknown>[]> {
+  const db = await getDb();
+  const file = `read_${++serial}.parquet`;
+  await db.registerFileBuffer(file, bytes);
+  try {
+    return await query(db, `SELECT * FROM read_parquet('${file}')`);
+  } finally {
+    await db.dropFile(file).catch(() => undefined);
+  }
+}
+
 const reply = (message: IngestReply) => (self as unknown as { postMessage(m: IngestReply): void }).postMessage(message);
 
 self.onmessage = async (event: MessageEvent<IngestRequest>) => {
   try {
     const { files, dir, replace, base } = event.data;
     const registry = await readRegistry(base);
-    const result = await ingest(files, { store: new FsStore(dir, toParquet), registry, replace });
+    const result = await ingest(files, { store: new FsStore(dir, toParquet, fromParquet), registry, replace });
     reply({ ok: true, result });
   } catch (e) {
     reply({ ok: false, error: e instanceof Error ? e.message : String(e) });

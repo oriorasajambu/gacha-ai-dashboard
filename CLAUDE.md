@@ -6,7 +6,8 @@ Working notes for this repository: the benchmark dashboard for the battle AI of
 short list of things that are easy to get wrong.
 
 Phase 1 (the data foundation) is merged; phase 2 (the stats library, the site and local mode) is
-the current work. See the epic and README's Status.
+in review, and phase 3 (head-to-head, run history and regression flags) is stacked on it. See the
+epic and README's Status.
 
 ## What is benchmarked
 
@@ -100,6 +101,20 @@ evals, no reported numbers from elsewhere.
   interval. `npm run summarize` rebuilds the file from Parquet when `stats/` changes.
 - A count run (hero AI) bootstraps like a fight run: drawing a cell's n fights with replacement
   only depends on how many succeeded. Seed pairing only matters in head-to-head.
+- Head-to-head (`stats/paired.ts`) pairs fights by cell and seed; a seed played twice pairs its
+  occurrences in order. If either side is a count run it pairs by cell and says so. The difference
+  is the mean over shared cells of each cell's A minus B. Its bootstrap resamples cells, then the
+  fight pairs within each cell (binomially per side for count cells), seeded with `pairSeed(a, b)`
+  so the page and ingest give the same numbers.
+- The 99% lower bound is one-sided (the 0.01 quantile), as GachaGameKMP's
+  `python_port/game_sim/research/gates.py` uses it (z = 2.326). Its older judge scripts use 2.576;
+  don't copy those.
+- Regression flags: a line is one party policy id against one enemy (id and version) on one cell
+  set version and game data hash (`chainKey`). Each group is compared with the one before it in
+  that line by `created_at`, and flagged when the 95% interval of new minus old is below zero.
+  Ingest recomputes the lines its new runs touch (reading older rows through `DataStore.readRows`);
+  `npm run summarize` recomputes every line. A summary written before phase 3 has no `regression`
+  field, which the site shows as "not checked yet".
 
 ### Site
 
@@ -150,6 +165,9 @@ Edge).
 - The stats library is tested against hand-checked fixtures before any page uses it.
 - Gate 2: `tests/fixtures/leaderboard/expected.json` holds leaderboard rows worked out by hand from
   the fixtures (its README shows the working); `tests/leaderboard.test.ts` must match it.
+- Gate 3: `tests/fixtures/regression/` holds four drops of one policy on `rollout-mini`, one of
+  them a planted regression and one on new game data (its README gives the outcomes);
+  `tests/regression.test.ts` must flag the planted one and only it.
 - No browser runs in CI or in this sandbox; `tests/pages.test.tsx` renders the pages to HTML in
   Node.
 - Seeded randomness only in tests, so a bootstrap result is reproducible.

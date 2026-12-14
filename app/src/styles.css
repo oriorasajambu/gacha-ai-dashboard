@@ -103,3 +103,13 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 .drop-zone.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .file-list { max-height: 14rem; overflow-y: auto; font-size: 0.9rem; }
 .result { margin-top: 1rem; }
+
+.pickers { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; margin-bottom: 0.8rem; }
+.pickers select { max-width: 22rem; }
+.matches { color: var(--muted); font-size: 0.9rem; margin: 0.3rem 0 0.8rem; }
+.headline { margin: 0.5rem 0 1rem; }
+.headline .verdict { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.3rem; }
+.tag.bad { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error); }
+table.agreement { border-collapse: collapse; margin: 0.4rem 0 1rem; font-variant-numeric: tabular-nums; }
+table.agreement th, table.agreement td { padding: 0.3rem 0.8rem; border: 1px solid var(--line); text-align: right; }
+table.agreement th { color: var(--muted); font-weight: 600; }
