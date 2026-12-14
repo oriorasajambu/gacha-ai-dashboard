@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalJson, sha256Hex, shortHash } from '../ingest/hash.ts';
+import { createHash } from 'node:crypto';
+import { vi } from 'vitest';
+import { canonicalJson, sha256, sha256Hex, shortHash } from '../ingest/hash.ts';
 import { runIdFor } from '../ingest/run-id.ts';
 import { rolloutSeed } from '../ingest/seeds.ts';
 
@@ -11,6 +13,28 @@ describe('hashing', () => {
   it('hashes with SHA-256', async () => {
     expect(await sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
     expect(await shortHash({ a: 1 })).toHaveLength(16);
+  });
+});
+
+describe('hashing without WebCrypto (a page on plain http)', () => {
+  it('matches node:crypto on every padding length and on a long input', () => {
+    const lengths = [...Array.from({ length: 130 }, (_, i) => i), 1000, 65_537, 300_000];
+    for (const n of lengths) {
+      const bytes = Uint8Array.from({ length: n }, (_, i) => (i * 131 + n) & 0xff);
+      expect(Buffer.from(sha256(bytes)).toString('hex')).toBe(createHash('sha256').update(bytes).digest('hex'));
+    }
+  });
+
+  it('gives the same hashes when crypto.subtle is missing', async () => {
+    const value = { cells: ['a', 'b'], trials: 4, seed_root: '7' };
+    const withSubtle = await shortHash(value);
+    vi.stubGlobal('crypto', {});
+    try {
+      expect(await shortHash(value)).toBe(withSubtle);
+      expect(await sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 
