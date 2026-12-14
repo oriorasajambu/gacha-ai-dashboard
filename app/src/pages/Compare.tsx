@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { GroupSummary } from '../../../stats/summary.ts';
-import { pairSeed, type Comparison, type PairedCell, type Pairing } from '../../../stats/paired.ts';
+import { DISAGREE_GAP, pairSeed, type CellDifference, type Comparison, type PairedCell, type Pairing } from '../../../stats/paired.ts';
 import { PlotFigure } from '../components/PlotFigure.tsx';
-import { differenceChart } from '../components/charts.ts';
+import { cellDifferenceChart, differenceChart } from '../components/charts.ts';
 import { useWidth } from '../components/useWidth.ts';
 import { Skeleton } from '../components/Skeleton.tsx';
 import type { Site } from '../data/site.ts';
@@ -13,7 +13,7 @@ import { comparability, countRunNote, defaultPair, pickOptions, verdictText } fr
 import { base, count, pct, points, pValue } from '../model/format.ts';
 import type { Filters } from '../model/leaderboard.ts';
 
-type Result = { comparison: Comparison | null; unpaired: Pairing['unpaired'] };
+type Result = { comparison: Comparison | null; unpaired: Pairing['unpaired']; cells: CellDifference[] };
 
 /** Loads both groups' rows and pairs them in a worker; DuckDB-Wasm loads only when this page does. */
 async function runComparison(site: Site, a: GroupSummary, b: GroupSummary): Promise<Result> {
@@ -107,14 +107,14 @@ export function ComparePage({ site, catalog, filters, a: wantA, b: wantB, onPick
           {error && <p className="error">The comparison failed: {error}</p>}
           {!result && !error && <Skeleton label="Pairing the fights… The first comparison also loads the query engine, so it takes a little longer." rows={3} />}
           {result && !result.comparison && <p className="warning">The two groups share no cell, so there is nothing to pair.</p>}
-          {result?.comparison && <ComparisonView c={result.comparison} unpaired={result.unpaired} a={ga} b={gb} la={labelOf(ga)} lb={labelOf(gb)} gap={ratingGap(site.ratings, ga, gb, catalog)} />}
+          {result?.comparison && <ComparisonView c={result.comparison} unpaired={result.unpaired} cells={result.cells} a={ga} b={gb} la={labelOf(ga)} lb={labelOf(gb)} gap={ratingGap(site.ratings, ga, gb, catalog)} />}
         </>
       )}
     </>
   );
 }
 
-export function ComparisonView({ c, unpaired, a, b, la, lb, gap = null }: { c: Comparison; unpaired: Pairing['unpaired']; a: GroupSummary; b: GroupSummary; la: string; lb: string; gap?: RatingGap | null }) {
+export function ComparisonView({ c, unpaired, cells = [], a, b, la, lb, gap = null }: { c: Comparison; unpaired: Pairing['unpaired']; cells?: readonly CellDifference[]; a: GroupSummary; b: GroupSummary; la: string; lb: string; gap?: RatingGap | null }) {
   const width = useWidth();
   const note = countRunNote(c, a.rows === 'cells', b.rows === 'cells');
   const basis = c.by === 'fight'
@@ -163,6 +163,17 @@ export function ComparisonView({ c, unpaired, a, b, la, lb, gap = null }: { c: C
         </>
       ) : (
         note && <p className="note">{note}</p>
+      )}
+
+      {cells.length > 0 && (
+        <>
+          <h3>Every shared cell</h3>
+          <p className="muted small">
+            {la} minus {lb} on each cell alone, with its 95% interval; the dashed lines mark the {Math.round(DISAGREE_GAP * 100)}-point gap that lists a
+            cell below. No cell is judged on its own: the verdict above is the one that counts.
+          </p>
+          <PlotFigure label="Difference in success rate on each shared cell, with its 95% interval" deps={[cells, la, lb, width]} make={() => cellDifferenceChart(cells, la, lb, DISAGREE_GAP, width)} />
+        </>
       )}
 
       <h3>Cells where they disagree by 20 points or more</h3>

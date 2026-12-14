@@ -277,3 +277,35 @@ export function compare(pairing: Pairing, seed: string, options: { resamples?: n
 
 /** The seed for a pair, so ingest's regression check and the head-to-head page draw the same numbers. */
 export const pairSeed = (a: string, b: string) => `${a}/${b}`;
+
+export interface CellDifference {
+  cell_id: string;
+  family: string;
+  rate_a: number;
+  rate_b: number;
+  /** rate_a minus rate_b on this cell alone, with its 95% interval. */
+  difference: Interval;
+}
+
+/**
+ * Each shared cell's own difference with its 95% interval: the cell's fight pairs drawn again (or each
+ * side's fights, for a cell paired by cell), seeded `<seed>/cell/<cell id>` so the page draws the same
+ * numbers every time. No verdict is given per cell; the headline verdict stays the pooled one.
+ */
+export function cellDifferences(pairing: Pairing, seed: string, resamples = RESAMPLES): CellDifference[] {
+  return pairing.cells
+    .filter((c) => c.a.fights > 0 && c.b.fights > 0)
+    .map((c) => {
+      const rng = seededRng(`${seed}/cell/${c.cell_id}`);
+      const draws = new Float64Array(resamples);
+      for (let r = 0; r < resamples; r++) draws[r] = drawDifference(c, rng);
+      draws.sort();
+      return {
+        cell_id: c.cell_id,
+        family: c.family,
+        rate_a: c.rate_a,
+        rate_b: c.rate_b,
+        difference: { estimate: c.difference, low: quantile(draws, 0.025), high: quantile(draws, 0.975) },
+      };
+    });
+}

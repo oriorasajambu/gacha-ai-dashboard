@@ -1,10 +1,11 @@
-import * as Plot from '@observablehq/plot';
 import { useEffect, useState } from 'react';
 import type { RunIndex } from '../../../ingest/types.ts';
 import { PlotFigure } from '../components/PlotFigure.tsx';
 import { useElementWidth } from '../components/useWidth.ts';
 import { Skeleton } from '../components/Skeleton.tsx';
 import type { CellDetail } from '../data/duck.ts';
+import { cellRateChart, roundsChart, survivorsChart } from '../components/charts.ts';
+import { medianRounds, outcomesPresent, roundBins, roundLimit, survivorCounts, type FightShape } from '../model/fights.ts';
 import { policyName, type Catalog } from '../model/catalog.ts';
 import { cellSetKey, type LeaderRow } from '../model/leaderboard.ts';
 import { base, count, fixed, pct, points, ratio, shortHash } from '../model/format.ts';
@@ -13,11 +14,13 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
   const g = row.group;
   const entry = index.runs.find((r) => r.run_id === g.run_id);
   const [cells, setCells] = useState<CellDetail[] | null>(null);
+  const [shapes, setShapes] = useState<FightShape[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ref, width] = useElementWidth<HTMLElement>();
 
   useEffect(() => {
     setCells(null);
+    setShapes(null);
     setError(null);
     if (!entry) return;
     let live = true;
@@ -25,10 +28,14 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
     import('../data/duck.ts')
       .then(async (duck) => {
         await duck.ensureTables(index);
-        return duck.runCells(entry);
+        return Promise.all([duck.runCells(entry), duck.runFightShapes(entry)]);
       })
       .then(
-      (c) => live && setCells(c),
+      ([c, f]) => {
+        if (!live) return;
+        setCells(c);
+        setShapes(f);
+      },
       (e: unknown) => live && setError(e instanceof Error ? e.message : String(e)),
     );
     return () => {
@@ -112,28 +119,11 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
       {entry && !cells && !error && <Skeleton label="Reading the run's file…" rows={5} />}
       {cells && (
         <>
-          <PlotFigure
-            label="Success rate of each cell"
-            deps={[cells, width]}
-            make={() =>
-              Plot.plot({
-                width,
-                height: 220,
-                x: { label: null, tickRotate: -40, tickFormat: () => '' },
-                y: { domain: [0, 1], label: 'Success rate', tickFormat: (d: number) => `${Math.round(d * 100)}%`, grid: true },
-                marks: [
-                  Plot.dot(cells, {
-                    x: 'cell_id', y: (c: CellDetail) => c.successes / c.fights, fill: 'family', r: 3, tip: true,
-                    title: (c: CellDetail) => `${c.cell_id} (${c.family})\n${c.successes} of ${c.fights}`,
-                  }),
-                ],
-              })
-            }
-          />
+          <PlotFigure label="Success rate on each cell" deps={[cells, width]} make={() => cellRateChart(cells, width)} />
           {counts && (
             <p className="note">
-              This run keeps counts per cell only (the hero AI mode writes no single fights), so how each fight ended,
-              and the error rate, are not known for it.
+              This run keeps counts per cell only (the hero AI mode writes no single fights), so how each fight ended, how
+              long it lasted and the error rate are not known for it.
             </p>
           )}
           <div className="table-scroll"><table className="board compact">
@@ -167,6 +157,35 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
           </table></div>
         </>
       )}
+
+      {cells && !counts && shapes && shapes.length > 0 && <FightShapes shapes={shapes} width={width} />}
     </section>
+  );
+}
+
+/** How long the run's fights lasted and how many heroes were left, each split by how the fight ended. */
+function FightShapes({ shapes, width }: { shapes: FightShape[]; width: number }) {
+  const outcomes = outcomesPresent(shapes);
+  const limit = roundLimit(shapes);
+  const won = medianRounds(shapes, 'win');
+  const lost = medianRounds(shapes, 'loss_dead');
+  const bins = roundBins(shapes);
+  const alive = survivorCounts(shapes);
+  return (
+    <>
+      <h3>How long the fights lasted</h3>
+      <p className="muted small">
+        {won !== null ? `Half the wins took ${won} rounds or fewer` : 'No wins'}
+        {lost !== null ? `; half the fights lost with every hero dead ended by round ${lost}` : ''}.
+        {limit !== null ? ` Fights stopped at the round limit sit at ${limit}.` : ''}
+      </p>
+      <PlotFigure label="Fights by rounds lasted, stacked by how they ended" deps={[bins, width]} make={() => roundsChart(bins, outcomes, limit, width)} />
+      {alive.length > 0 && (
+        <>
+          <h3>Heroes alive at the end</h3>
+          <PlotFigure label="Fights by heroes alive at the end, stacked by how they ended" deps={[alive, width]} make={() => survivorsChart(alive, outcomes, width)} />
+        </>
+      )}
+    </>
   );
 }

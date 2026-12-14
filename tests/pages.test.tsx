@@ -16,7 +16,7 @@ import { SUMMARIES_PATH, type GroupSummary } from '../stats/summary.ts';
 import { ComparePage, ComparisonView } from '../app/src/pages/Compare.tsx';
 import { HistoryPage } from '../app/src/pages/History.tsx';
 import { RatingsPage } from '../app/src/pages/Ratings.tsx';
-import { compare, pair, type Side } from '../stats/paired.ts';
+import { cellDifferences, compare, pair, type Side } from '../stats/paired.ts';
 import { fixtureDrop, MemoryStore, testRegistry } from './helpers.ts';
 import { RATINGS_PATH } from '../stats/ratings.ts';
 
@@ -108,6 +108,23 @@ describe('the pages', () => {
     expect(html).toContain('class="table-scroll"');
   });
 
+  it('offer the new board charts, each with its notes, and start on the win rate', async () => {
+    const site = await fixtureSite();
+    const page = (chart?: 'win' | 'cells' | 'outcomes' | 'enemies', cellSet = 'rollout-mini') =>
+      renderToStaticMarkup(<LeaderboardPage site={site} catalog={site.registry!} filters={filtersFor(site, cellSet)} setFilters={noop} chart={chart} />);
+    const start = page();
+    expect(start).toContain('aria-label="Chart"');
+    expect(start).toMatch(/aria-pressed="true" class="on">Win rate</);
+    expect(page('cells')).toContain('The cells that tell these policies apart most');
+    expect(page('outcomes')).toContain('a loss when the round limit ran out');
+    // The hero AI board keeps counts only, so it lists its rows instead of drawing zeros.
+    const counts = page('outcomes', 'hero-reference-800');
+    expect(counts).toContain('No row on this board keeps single fights');
+    expect(counts).toContain('Left out, since they keep only per-cell counts');
+    // The fixtures have one enemy per cell set, so the enemy view says why it has nothing to show.
+    expect(page('enemies')).toContain('Only one enemy has fought on this cell set');
+  });
+
   it('render run history with the regression flagged and the key change noted', async () => {
     const site = await regressionSite();
     const html = renderToStaticMarkup(
@@ -149,6 +166,11 @@ describe('the pages', () => {
     expect(html).toContain('Fight by fight');
     expect(html).toContain('0 wiped out, 4 timed out');
     expect(html).toContain('99% lower bound');
+    expect(html).not.toContain('Every shared cell');
+    const pairing = pair(fights([4, 4, 3]), fights([0, 1, 0]));
+    const withCells = renderToStaticMarkup(<ComparisonView c={c} unpaired={{ a: 0, b: 0 }} cells={cellDifferences(pairing, 'view', 100)} a={groups.a} b={groups.b} la="New" lb="Old" />);
+    expect(withCells).toContain('Every shared cell');
+    expect(withCells).toContain('20-point gap');
   });
 
   it('render the ratings page with its anchor locked and the rest unanchored', async () => {

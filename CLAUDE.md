@@ -93,6 +93,11 @@ evals, no reported numbers from elsewhere.
 - Speed is compared only as a ratio to the rules policy on the same machine, never as raw time,
   and per-action and per-fight ratios are never put on one axis. The 2x line is GachaGameKMP's
   limit.
+- A summary's `outcomes` holds the round-limit and every-hero-dead shares of a fight run, each
+  bootstrapped like the win rate (seeded `<group id>/outcome/<kind>`); null for a count run. A summary
+  written before it has none, and the site then shows those shares from `scores` with no interval.
+- Head-to-head's per-cell differences (`cellDifferences` in `stats/paired.ts`) redraw each cell's fight
+  pairs, seeded `<pair seed>/cell/<cell id>`. No cell gets a verdict of its own.
 - Summaries, intervals and ratings are computed at ingest. Only head-to-head computes in the
   browser, on two run groups.
 - A run group is party policy (id, version) x enemy policy (id, version) x cell set (id, version) x
@@ -152,6 +157,10 @@ evals, no reported numbers from elsewhere.
 - Chart tooltips use Plot's pointer `tip` (it answers a tap too), never a bare SVG `title`. Tables sit
   in a `.table-scroll` box so a phone scrolls the table, not the page. Run details open in a side
   panel (`Drawer`, a modal `<dialog>`).
+- The leaderboard shows one chart at a time (`BOARD_CHARTS`): win rate, the cell map (`model/cells.ts`,
+  from each summary's `scores`), how fights end, and each enemy (`model/enemies.ts`), which ignores the
+  enemy picker and never claims one enemy's result beats another's. An outcome always takes the same
+  colour (`OUTCOME_COLOURS`). Counts (fight length, heroes alive) may be bars; a rate never is.
 - Colours come from the GachaGameKMP redesign mockups and live only as tokens at the top of
   `app/src/styles.css`: gold `--accent` for actions and the current page, cyan `--data` for chart
   points, focus and selection, `--warn` and `--error` for limits and regressions. Charts use the

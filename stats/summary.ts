@@ -53,6 +53,13 @@ export interface GroupSummary {
    * all losses. Missing from summaries written before phase 4.
    */
   scores?: Record<string, [number, number, number]>;
+  /**
+   * How the fights that did not succeed ended, each as a share with its 95% interval, bootstrapped like
+   * the win rate (seeded `<group id>/outcome/<kind>`). Null for a count run, which keeps no outcomes.
+   * Missing from summaries written before it was added; the site then shows the shares from `scores`
+   * without an interval.
+   */
+  outcomes?: { timeout: Interval; dead: Interval } | null;
 }
 
 export interface Summaries {
@@ -79,6 +86,7 @@ interface Acc {
   successes: number;
   errors: number;
   draws: number;
+  dead: number;
   rounds: { sum: number; n: number };
   hp: { sum: number; n: number };
   survivors: { sum: number; n: number };
@@ -90,7 +98,7 @@ function tally(entry: IndexEntry, rows: readonly Row[]): Map<string, Acc> {
     const id = String(r.cell_id);
     let a = cells.get(id);
     if (!a) {
-      a = { family: String(r.family), fights: 0, successes: 0, errors: 0, draws: 0, rounds: { sum: 0, n: 0 }, hp: { sum: 0, n: 0 }, survivors: { sum: 0, n: 0 } };
+      a = { family: String(r.family), fights: 0, successes: 0, errors: 0, draws: 0, dead: 0, rounds: { sum: 0, n: 0 }, hp: { sum: 0, n: 0 }, survivors: { sum: 0, n: 0 } };
       cells.set(id, a);
     }
     return a;
@@ -107,6 +115,7 @@ function tally(entry: IndexEntry, rows: readonly Row[]): Map<string, Acc> {
       if (r.success === true) a.successes++;
       if (r.outcome === 'error') a.errors++;
       if (r.success !== true && r.outcome === 'loss_timeout') a.draws++;
+      if (r.success !== true && r.outcome === 'loss_dead') a.dead++;
       add(a.rounds, num(r.rounds));
       add(a.hp, num(r.hp));
       add(a.survivors, num(r.survivors));
@@ -165,8 +174,18 @@ export async function summarize(entry: IndexEntry, rows: readonly Row[], runsInG
       ? { machine: entry.speed.machine, ratio_per_fight: pooled.ratio_per_fight ?? null, ratio_per_action: pooled.ratio_per_action ?? null, baseline: entry.speed.baseline_policy ?? null }
       : null,
     resamples: RESAMPLES,
+    outcomes: entry.rows === 'fights' ? outcomeShares(group_id, cells) : null,
     scores: Object.fromEntries([...cells].sort(([x], [y]) => x.localeCompare(y)).map(([id, a]) => [id, [a.successes, a.draws, a.fights - a.successes - a.draws]])),
   };
+}
+
+/** The round-limit and all-dead shares of failed fights, each bootstrapped as a rate over cells. */
+function outcomeShares(group_id: string, cells: ReadonlyMap<string, Acc>): { timeout: Interval; dead: Interval } | null {
+  const of = (pick: (a: Acc) => number): CellTally[] =>
+    [...cells].map(([cell_id, a]) => ({ cell_id, family: a.family, fights: a.fights, successes: pick(a) }));
+  const timeout = bootstrapWinRate(of((a) => a.draws), `${group_id}/outcome/timeout`);
+  const dead = bootstrapWinRate(of((a) => a.dead), `${group_id}/outcome/dead`);
+  return timeout && dead ? { timeout, dead } : null;
 }
 
 /** Which run of a group is summarized: the newest, and on a tie the one ingested last. */
