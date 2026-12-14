@@ -126,3 +126,62 @@ export function stillGoing(label: string, shapes: readonly FightShape[]): StillG
 export function halfOver(points: readonly StillGoing[]): number | null {
   return points.find((p) => p.share <= 0.5)?.round ?? null;
 }
+
+/** One square of the rounds-by-heroes-left map: fights with one outcome, in one bin of rounds, with `survivors` left. */
+export interface HeatCell {
+  outcome: string;
+  from: number;
+  to: number;
+  /** The most rounds any fight in this square lasted. */
+  last: number;
+  survivors: number;
+  fights: number;
+}
+
+/**
+ * A run's wins and round-limit losses by how long they lasted (bins `step` rounds wide) and how many
+ * heroes were left. A loss with every hero dead always leaves none and an error was never fought, so
+ * both are left out. A win near the left and the top came fast and cheap.
+ */
+export function roundsBySurvivors(shapes: readonly FightShape[], step = 5): HeatCell[] {
+  const keep: readonly string[] = ['win', 'loss_timeout'];
+  const out = new Map<string, HeatCell & { raw: string }>();
+  for (const s of shapes) {
+    if (!keep.includes(s.outcome) || s.survivors === null) continue;
+    const from = Math.floor(s.rounds / step) * step;
+    const key = `${s.outcome}\u0000${from}\u0000${s.survivors}`;
+    const c = out.get(key) ?? { outcome: name(s.outcome), raw: s.outcome, from, to: from + step, last: s.rounds, survivors: s.survivors, fights: 0 };
+    c.fights += s.fights;
+    c.last = Math.max(c.last, s.rounds);
+    out.set(key, c);
+  }
+  return [...out.values()]
+    .sort((a, b) => rank(a.raw) - rank(b.raw) || a.from - b.from || a.survivors - b.survivors)
+    .map(({ raw: _raw, ...c }) => c);
+}
+
+/** Damage one run's fights dealt, per outcome, as the query in data/duck.ts returns it. */
+export interface DamageStats {
+  outcome: string;
+  fights: number;
+  min: number;
+  q1: number;
+  median: number;
+  q3: number;
+  max: number;
+  mean: number;
+}
+
+/** A box of damage dealt for one row and outcome, ready to draw. */
+export interface DamageBox extends Omit<DamageStats, 'outcome'> {
+  label: string;
+  outcome: string;
+}
+
+/** One row's damage boxes in the fixed outcome order, named for display; errors were never fought. */
+export function damageBoxes(label: string, stats: readonly DamageStats[]): DamageBox[] {
+  return stats
+    .filter((s) => s.outcome !== 'error' && s.fights > 0)
+    .sort((a, b) => rank(a.outcome) - rank(b.outcome))
+    .map((s) => ({ ...s, label, outcome: name(s.outcome) }));
+}

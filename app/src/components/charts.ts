@@ -10,9 +10,9 @@ import type { Comparison } from '../../../stats/paired.ts';
 import { base, pct } from '../model/format.ts';
 import type { RatingPoint, RatingsView } from '../model/ratings.ts';
 import { fitLabel, labelMargin, placeLabels } from '../model/layout.ts';
-import { NOT_SPLIT, OUTCOME_KINDS, OUTCOME_LABELS, type CellMap, type FightTotals, type OutcomePoint } from '../model/cells.ts';
+import { NOT_SPLIT, OUTCOME_KINDS, OUTCOME_LABELS, type CellMap, type CurvePoint, type FightTotals, type OutcomePoint, type Spread } from '../model/cells.ts';
 import type { EnemyShift, ShiftPoint } from '../model/enemies.ts';
-import { OUTCOME_NAMES, type RoundBin, type StillGoing, type SurvivorCount } from '../model/fights.ts';
+import { OUTCOME_NAMES, type DamageBox, type HeatCell, type RoundBin, type StillGoing, type SurvivorCount } from '../model/fights.ts';
 import type { CellDifference } from '../../../stats/paired.ts';
 import type { CellDetail } from '../data/duck.ts';
 
@@ -430,6 +430,14 @@ export function fightTotalsChart(view: FightTotals, order: readonly string[], wi
   });
 }
 
+/** Panels for small multiples: one per label, as many across as the width allows, filled row by row. */
+function smallMultiples(order: readonly string[], width: number) {
+  const cols = width >= 900 ? 3 : width >= 560 ? 2 : 1;
+  const at = new Map(order.map((label, i) => [label, { col: i % cols, row: Math.floor(i / cols) }]));
+  const place = <T extends { label: string }>(d: T) => ({ ...d, ...at.get(d.label)! });
+  return { cols, rows: Math.ceil(order.length / cols), place, panels: order.map((label) => place({ label })) };
+}
+
 const stillTitle = (p: StillGoing) => `${p.label}\n${pct(p.share)} still going after round ${p.round} (${p.fights.toLocaleString('en-US')} fights)`;
 const shareTicks = (d: number) => `${Math.round(d * 100)}%`;
 const limitRule = (limit: number | null) => (limit === null ? [] : [Plot.ruleX([limit], { stroke: 'var(--warn)', strokeDasharray: '4,3' })]);
@@ -440,11 +448,8 @@ const limitRule = (limit: number | null) => (limit === null ? [] : [Plot.ruleX([
  * than the theme has. A line that stays high and drops at the end is a policy that runs out the clock.
  */
 export function stillGoingChart(points: readonly StillGoing[], order: readonly string[], limit: number | null, width: number): Element {
-  const cols = width >= 900 ? 3 : width >= 560 ? 2 : 1;
-  const at = new Map(order.map((label, i) => [label, { col: i % cols, row: Math.floor(i / cols) }]));
-  const data = points.map((p) => ({ ...p, ...at.get(p.label)! }));
-  const panels = order.map((label) => ({ label, ...at.get(label)! }));
-  const rows = Math.ceil(order.length / cols);
+  const { cols, rows, place, panels } = smallMultiples(order, width);
+  const data = points.map(place);
   const last = Math.max(limit ?? 0, ...points.map((p) => p.round));
   return Plot.plot({
     width,
@@ -483,6 +488,138 @@ export function stillGoingPairChart(points: readonly StillGoing[], labels: reado
       ...limitRule(limit),
       Plot.lineY(points, { x: 'round', y: 'share', z: 'label', stroke: 'label', curve: 'step-after', strokeWidth: 2 }),
       Plot.tip(points, Plot.pointerX({ x: 'round', y: 'share', title: stillTitle, fontSize: 12 })),
+    ],
+  });
+}
+
+/**
+ * Each row's per-cell success rates as a box: the line runs from its worst cell to its best, the box
+ * holds the middle half, the tick is the median cell and the ring the mean over cells (the win rate).
+ * Every cell is a small dot, so a box never hides how few cells it is drawn from.
+ */
+export function cellSpreadChart(spreads: readonly Spread[], map: CellMap, width: number): Element {
+  const order = spreads.map((r) => r.label);
+  const marginLeft = labelMargin(order, width);
+  return Plot.plot({
+    width,
+    height: Math.max(100, order.length * 34 + 70),
+    marginLeft,
+    marginRight: 16,
+    x: { domain: [0, 1], grid: true, label: 'Success rate on each cell', tickFormat: shareTicks },
+    y: { domain: order, label: null, tickFormat: (d: string) => fitLabel(d, marginLeft) },
+    marks: [
+      Plot.ruleY(spreads, { y: 'label', x1: 'min', x2: 'max', stroke: 'var(--data)', strokeOpacity: 0.6 }),
+      Plot.barX(spreads, { y: 'label', x1: 'q1', x2: 'q3', fill: 'var(--data)', fillOpacity: 0.28, stroke: 'var(--data)', insetTop: 6, insetBottom: 6 }),
+      Plot.tickX(spreads, { y: 'label', x: 'median', stroke: 'currentColor', strokeWidth: 2, insetTop: 5, insetBottom: 5 }),
+      Plot.dot(map.tiles.filter((t) => order.includes(t.label)), {
+        y: 'label', x: 'rate', r: 2, fill: 'currentColor', fillOpacity: 0.45, ...TIP,
+        title: (t) => `${t.label} on ${t.cell_id}\n${pct(t.rate, 0)} (${t.successes} of ${t.fights})`,
+      }),
+      Plot.dot(spreads, {
+        y: 'label', x: 'mean', r: 5, stroke: 'currentColor', strokeWidth: 1.5, fill: 'none', ...TIP,
+        title: (r: Spread) => `${r.label}, ${r.cells} cells\nWorst ${pct(r.min, 0)} · middle half ${pct(r.q1, 0)} to ${pct(r.q3, 0)} · best ${pct(r.max, 0)}\nMedian cell ${pct(r.median, 0)}, mean over cells ${pct(r.mean)}`,
+      }),
+    ],
+  });
+}
+
+/**
+ * Each row's success rate on every cell, cells ranked easiest to hardest across the bottom: one small
+ * panel per policy, its own line strong and every other row's faint behind it. Where a line falls off
+ * the pack is where that policy breaks down.
+ */
+export function difficultyChart(points: readonly CurvePoint[], order: readonly string[], cells: number, width: number): Element {
+  const { cols, rows, place, panels } = smallMultiples(order, width);
+  const data = points.filter((p) => order.includes(p.label)).map(place);
+  return Plot.plot({
+    width,
+    height: rows * 120 + 60,
+    marginLeft: 44,
+    marginRight: 12,
+    marginTop: 18,
+    fx: { axis: null, padding: 0.1 },
+    fy: { axis: null, padding: 0.3 },
+    x: { domain: [1, cells], label: 'Cell, easiest to hardest', ticks: Math.min(cells, 5), tickFormat: (d: number) => (Number.isInteger(d) ? `${d}` : '') },
+    y: { domain: [0, 1], label: null, ticks: 3, grid: true, tickFormat: shareTicks },
+    marks: [
+      Plot.frame({ stroke: 'currentColor', strokeOpacity: 0.12 }),
+      Plot.lineY(data, { x: 'rank', y: 'rate', z: 'label', fx: 'col', fy: 'row', facet: 'exclude', stroke: 'currentColor', strokeOpacity: 0.14 }),
+      Plot.lineY(data, { x: 'rank', y: 'rate', fx: 'col', fy: 'row', stroke: 'var(--data)', strokeWidth: 2 }),
+      Plot.dot(data, { x: 'rank', y: 'rate', fx: 'col', fy: 'row', r: 2.2, fill: 'var(--data)' }),
+      Plot.text(panels, { fx: 'col', fy: 'row', text: (p) => fitLabel(p.label, width / cols), frameAnchor: 'top-left', dy: -12, textAnchor: 'start', fontSize: 11, fontWeight: 600 }),
+      Plot.tip(data, Plot.pointerX({
+        x: 'rank', y: 'rate', fx: 'col', fy: 'row', fontSize: 12,
+        title: (p: CurvePoint) => `${p.label}\nCell ${p.rank} of ${cells}: ${p.cell_id}\n${pct(p.rate, 0)} (${p.successes} of ${p.fights})`,
+      })),
+    ],
+  });
+}
+
+const fmtDamage = (d: number) => Math.round(d).toLocaleString('en-US');
+
+/**
+ * Damage dealt in one fight, for each row and outcome: the thin line runs lowest to highest, the thick
+ * bar holds the middle half and the hollow dot is the median. Damage is an amount, so it starts at zero.
+ */
+export function damageChart(boxes: readonly DamageBox[], order: readonly string[], outcomes: readonly string[], width: number): Element {
+  const marginLeft = labelMargin(order, width);
+  return Plot.plot({
+    width,
+    height: Math.max(100, order.length * (16 + 9 * outcomes.length) + 70),
+    marginLeft,
+    marginRight: 20,
+    x: { zero: true, grid: true, label: 'Damage dealt in one fight', tickFormat: (d: number) => (d >= 1000 ? `${d / 1000}k` : `${d}`) },
+    y: { domain: [...order], label: null, tickFormat: (d: string) => fitLabel(d, marginLeft) },
+    color: outcomeColour(outcomes),
+    marks: outcomes.flatMap((name, i) => {
+      const mine = boxes.filter((b) => b.outcome === name);
+      const dy = lane(i, outcomes.length, 9);
+      return [
+        Plot.ruleY(mine, { y: 'label', x1: 'min', x2: 'max', dy, stroke: 'outcome', strokeOpacity: 0.55 }),
+        Plot.ruleY(mine, { y: 'label', x1: 'q1', x2: 'q3', dy, stroke: 'outcome', strokeWidth: 6 }),
+        Plot.dot(mine, {
+          y: 'label', x: 'median', dy, r: 3.2, fill: 'var(--panel)', stroke: 'outcome', strokeWidth: 1.5, ...TIP,
+          title: (b: DamageBox) => `${b.label}: ${b.outcome.toLowerCase()}, ${b.fights.toLocaleString('en-US')} fights\nMedian ${fmtDamage(b.median)} · middle half ${fmtDamage(b.q1)} to ${fmtDamage(b.q3)}\nLowest ${fmtDamage(b.min)} · highest ${fmtDamage(b.max)} · mean ${fmtDamage(b.mean)}`,
+        }),
+      ];
+    }),
+  });
+}
+
+/**
+ * One run's wins and round-limit losses by rounds lasted (across) and heroes left (up): the stronger
+ * the square, the more fights. Wins in the top left came fast with heroes to spare.
+ */
+export function heatChart(cells: readonly HeatCell[], width: number): Element {
+  const outcomes = [...new Set(cells.map((c) => c.outcome))];
+  const bins = [...new Set(cells.map((c) => c.from))].sort((a, b) => a - b);
+  const step = cells[0] ? cells[0].to - cells[0].from : 5;
+  const most = Math.max(1, ...cells.map((c) => c.fights));
+  // The last bin ends where the fights did (the round limit), not where the step would take it.
+  const last = Math.max(0, ...cells.map((c) => c.last));
+  const binLabel = (from: number) => {
+    const to = Math.min(from + step - 1, last);
+    return to === from ? `${from}` : `${from}–${to}`;
+  };
+  return Plot.plot({
+    width,
+    height: outcomes.length * 170 + 70,
+    marginLeft: 50,
+    marginTop: 22,
+    marginBottom: 44,
+    fy: { domain: outcomes, label: null, axis: null, padding: 0.18 },
+    x: { domain: bins.map(binLabel), label: 'Rounds the fight lasted', padding: 0.04, tickRotate: width / Math.max(1, bins.length) < 44 ? -35 : 0, labelOffset: 36 },
+    y: { domain: [5, 4, 3, 2, 1, 0], label: 'Heroes left', padding: 0.04 },
+    marks: [
+      Plot.cell(cells, {
+        x: (c: HeatCell) => binLabel(c.from), y: 'survivors', fy: 'outcome', fill: 'var(--data)', fillOpacity: (c: HeatCell) => 0.06 + 0.94 * (c.fights / most), ...TIP,
+        title: (c: HeatCell) => `${c.outcome}: ${binLabel(c.from)} rounds, ${c.survivors} heroes left\n${c.fights.toLocaleString('en-US')} fights`,
+      }),
+      Plot.text(cells, {
+        x: (c: HeatCell) => binLabel(c.from), y: 'survivors', fy: 'outcome', text: (c: HeatCell) => (c.fights >= most * 0.02 ? `${c.fights}` : ''), fontSize: 9,
+        fill: 'currentColor', stroke: 'var(--panel)', strokeWidth: 2.5, paintOrder: 'stroke',
+      }),
+      Plot.text(outcomes, { fy: (d: string) => d, text: (d: string) => d, frameAnchor: 'top-left', dy: -16, fontSize: 11, fontWeight: 600 }),
     ],
   });
 }

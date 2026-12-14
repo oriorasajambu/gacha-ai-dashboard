@@ -197,3 +197,61 @@ export function fightTotals(rows: readonly LeaderRow[]): FightTotals {
   out.outcomes = TOTAL_ORDER.filter((o) => present.has(o));
   return out;
 }
+
+/** The value at share `p` of sorted numbers, interpolating between neighbours (DuckDB's quantile_cont). */
+export function quantile(sorted: readonly number[], p: number): number {
+  if (sorted.length === 0) return NaN;
+  const at = (sorted.length - 1) * p;
+  const lo = Math.floor(at);
+  const hi = Math.ceil(at);
+  return sorted[lo]! + (sorted[hi]! - sorted[lo]!) * (at - lo);
+}
+
+/** One policy's success rates across its cells, as a box: lowest, quartiles, median, highest, and mean. */
+export interface Spread {
+  label: string;
+  cells: number;
+  min: number;
+  q1: number;
+  median: number;
+  q3: number;
+  max: number;
+  /** The mean over cells: the win rate, when the row has every cell. */
+  mean: number;
+}
+
+/**
+ * Each row's spread of per-cell success rates, in the map's row order. Two policies with the same win
+ * rate can get there differently: steady on every cell, or perfect on some and hopeless on others.
+ */
+export function cellSpread(map: CellMap): Spread[] {
+  return map.rows.flatMap((label) => {
+    const rates = map.tiles.filter((t) => t.label === label).map((t) => t.rate).sort((a, b) => a - b);
+    if (rates.length === 0) return [];
+    return [{
+      label, cells: rates.length, min: rates[0]!, q1: quantile(rates, 0.25), median: quantile(rates, 0.5), q3: quantile(rates, 0.75),
+      max: rates[rates.length - 1]!, mean: rates.reduce((s, r) => s + r, 0) / rates.length,
+    }];
+  });
+}
+
+/** One point of a difficulty curve: a row's success rate on the cell at `rank`, 1 being the easiest. */
+export interface CurvePoint {
+  label: string;
+  cell_id: string;
+  rank: number;
+  rate: number;
+  successes: number;
+  fights: number;
+}
+
+/**
+ * Every row's success rate on each cell, with cells ranked easiest to hardest by their mean over the
+ * rows shown (the cell map's column order), so a line's fall shows where a policy breaks down.
+ */
+export function difficultyCurve(map: CellMap): CurvePoint[] {
+  const rank = new Map(map.columns.map((c, i) => [c.cell_id, i + 1]));
+  return map.tiles
+    .map((t) => ({ label: t.label, cell_id: t.cell_id, rank: rank.get(t.cell_id)!, rate: t.rate, successes: t.successes, fights: t.fights }))
+    .sort((a, b) => a.label.localeCompare(b.label) || a.rank - b.rank);
+}

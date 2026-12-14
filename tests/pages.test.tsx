@@ -127,6 +127,9 @@ describe('the pages', () => {
     expect(page('totals', 'hero-reference-800')).toContain('their losses are not split by how they ended');
     // Fight length reads the fights after the page has drawn, so the first paint is its loading line.
     expect(page('length')).toContain('Reading every run&#x27;s fights');
+    expect(page('damage')).toContain('Reading every run&#x27;s damage');
+    expect(page('spread')).toContain('the ring is the mean over cells');
+    expect(page('curve')).toContain('cells ranked from easiest to hardest');
   });
 
   it('render run history with the regression flagged and the key change noted', async () => {

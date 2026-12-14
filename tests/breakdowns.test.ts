@@ -4,9 +4,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { ingest } from '../ingest/core.ts';
-import { cellMap, fightTotals, NOT_SPLIT, outcomeView, separatingCells } from '../app/src/model/cells.ts';
+import { cellMap, cellSpread, difficultyCurve, fightTotals, NOT_SPLIT, outcomeView, quantile, separatingCells } from '../app/src/model/cells.ts';
 import { enemyShift } from '../app/src/model/enemies.ts';
-import { halfOver, medianRounds, outcomesPresent, roundBins, roundLimit, stillGoing, survivorCounts, type FightShape } from '../app/src/model/fights.ts';
+import { damageBoxes, halfOver, medianRounds, roundsBySurvivors, outcomesPresent, roundBins, roundLimit, stillGoing, survivorCounts, type FightShape } from '../app/src/model/fights.ts';
 import { DEFAULT_FILTERS, type Filters, type LeaderRow } from '../app/src/model/leaderboard.ts';
 import type { Catalog } from '../app/src/model/catalog.ts';
 import { cellDifferences, compare, pair, type FightSide } from '../stats/paired.ts';
@@ -246,5 +246,53 @@ describe('fights still going', () => {
   it('has no line for a run with no fought fights', () => {
     expect(stillGoing('A', [{ outcome: 'error', rounds: 0, survivors: null, fights: 3 }])).toEqual([]);
     expect(halfOver([])).toBeNull();
+  });
+});
+
+describe('cell spread and the difficulty curve', () => {
+  const a = group({ party: 'fluxion', enemy: 'axion', est: 0.7, scores: { easy: [10, 0, 0], mid: [6, 2, 2], hard: [2, 3, 5] } });
+  const b = group({ party: 'axion', enemy: 'axion', est: 0.4, scores: { easy: [9, 0, 1], mid: [2, 0, 8], hard: [1, 0, 9] } });
+  const map = cellMap([row(a, 'Fluxion 1'), row(b, 'Axion 1')]);
+
+  it('interpolates quantiles the way DuckDB does', () => {
+    expect(quantile([0, 10], 0.25)).toBe(2.5);
+    expect(quantile([1, 2, 3, 4, 5], 0.5)).toBe(3);
+    expect(quantile([], 0.5)).toBeNaN();
+  });
+
+  it("gives each row's worst, middle half, median, best and mean over cells", () => {
+    const [f] = cellSpread(map);
+    expect(f).toMatchObject({ label: 'Fluxion 1', cells: 3, min: 0.2, median: 0.6, max: 1 });
+    expect(f!.q1).toBeCloseTo(0.4);
+    expect(f!.q3).toBeCloseTo(0.8);
+    expect(f!.mean).toBeCloseTo(0.6);
+  });
+
+  it('ranks cells easiest to hardest by their mean over the rows', () => {
+    const curve = difficultyCurve(map).filter((p) => p.label === 'Axion 1');
+    expect(curve.map((p) => [p.rank, p.cell_id, p.rate])).toEqual([[1, 'easy', 0.9], [2, 'mid', 0.2], [3, 'hard', 0.1]]);
+  });
+});
+
+describe("one run's rounds and heroes left, and its damage", () => {
+  const shapes: FightShape[] = [
+    { outcome: 'win', rounds: 7, survivors: 5, fights: 3 },
+    { outcome: 'win', rounds: 9, survivors: 5, fights: 1 },
+    { outcome: 'loss_timeout', rounds: 50, survivors: 2, fights: 4 },
+    { outcome: 'loss_dead', rounds: 12, survivors: 0, fights: 6 },
+    { outcome: 'error', rounds: 0, survivors: null, fights: 1 },
+  ];
+
+  it('bins wins and round-limit losses by rounds and heroes left, leaving the rest out', () => {
+    expect(roundsBySurvivors(shapes)).toEqual([
+      { outcome: 'Won', from: 5, to: 10, last: 9, survivors: 5, fights: 4 },
+      { outcome: 'Round limit', from: 50, to: 55, last: 50, survivors: 2, fights: 4 },
+    ]);
+  });
+
+  it('orders the damage boxes by outcome and drops errors', () => {
+    const stat = (outcome: string, fights: number) => ({ outcome, fights, min: 1, q1: 2, median: 3, q3: 4, max: 5, mean: 3 });
+    const boxes = damageBoxes('Fluxion 1', [stat('loss_dead', 2), stat('error', 1), stat('win', 5), stat('loss_timeout', 0)]);
+    expect(boxes.map((b) => [b.label, b.outcome, b.fights])).toEqual([['Fluxion 1', 'Won', 5], ['Fluxion 1', 'Every hero dead', 2]]);
   });
 });

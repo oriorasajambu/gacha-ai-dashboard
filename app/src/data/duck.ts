@@ -7,7 +7,7 @@
 // reads runs/summaries.json, never waits for it.
 
 import * as duckdb from '@duckdb/duckdb-wasm';
-import type { FightShape } from '../model/fights.ts';
+import type { DamageStats, FightShape } from '../model/fights.ts';
 import ehWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url';
 import mvpWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url';
 import ehWasm from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url';
@@ -207,6 +207,18 @@ export async function runFightShapes(entry: IndexEntry): Promise<FightShape[]> {
     SELECT outcome, rounds, survivors, count(*) AS fights
     FROM read_parquet(${quote(entry.file)}) GROUP BY outcome, rounds, survivors ORDER BY outcome, rounds, survivors`);
   return rows as unknown as FightShape[];
+}
+
+/** Damage dealt by one fight run's fights, summed up per outcome as a box: a handful of rows. */
+export async function runDamage(entry: IndexEntry): Promise<DamageStats[]> {
+  if (entry.rows !== 'fights') return [];
+  const db = await getDb();
+  await db.registerFileURL(entry.file, new URL(entry.file, location.href).href, duckdb.DuckDBDataProtocol.HTTP, false);
+  const rows = await query(db, `
+    SELECT outcome, count(*) AS fights, min(damage)::DOUBLE AS min, quantile_cont(damage, 0.25) AS q1, median(damage)::DOUBLE AS median,
+           quantile_cont(damage, 0.75) AS q3, max(damage)::DOUBLE AS max, avg(damage) AS mean
+    FROM read_parquet(${quote(entry.file)}) WHERE damage IS NOT NULL AND outcome <> 'error' GROUP BY outcome`);
+  return rows as unknown as DamageStats[];
 }
 
 /** One run's rows as head-to-head pairs them: each fight's cell, seed and outcome, or a count run's cells. */

@@ -158,11 +158,16 @@ evals, no reported numbers from elsewhere.
   in a `.table-scroll` box so a phone scrolls the table, not the page. Run details open in a side
   panel (`Drawer`, a modal `<dialog>`).
 - The leaderboard shows one chart at a time (`BOARD_CHARTS`): win rate, the cell map (`model/cells.ts`,
-  from each summary's `scores`), how fights end, fight totals (stacked count bars, `fightTotals`), fight
+  from each summary's `scores`), cell spread (`cellSpread`: each policy's per-cell rates as a box from
+  its first to third quartile, a range rather than a bar from zero, with every cell as a dot and the mean
+  as a ring), difficulty (`difficultyCurve`: small panels of per-cell rates, cells ranked easiest first),
+  how fights end, fight totals (stacked count bars, `fightTotals`), fight
   length (each run's share of fights still going after each round, `stillGoing`, read from Parquet when
   the view is picked; one small panel per policy, the others faint behind it, so lines never need more
   colours than the theme has) and each enemy (`model/enemies.ts`), which ignores the enemy picker and
-  never claims one enemy's result beats another's. Head-to-head draws the two fight-length lines on one
+  never claims one enemy's result beats another's. Damage (`runDamage`, `damageBoxes`) shows each
+  policy's damage per fight as a box per outcome, read from Parquet when picked. Run details add a map
+  of wins and round-limit losses by rounds lasted and heroes left (`roundsBySurvivors`). Head-to-head draws the two fight-length lines on one
   panel. An outcome always takes the same colour (`OUTCOME_COLOURS`). Counts (fight totals, fight
   length, heroes alive) may be bars; a rate never is.
 - Colours come from the GachaGameKMP redesign mockups and live only as tokens at the top of

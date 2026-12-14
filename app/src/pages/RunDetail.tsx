@@ -4,8 +4,8 @@ import { PlotFigure } from '../components/PlotFigure.tsx';
 import { useElementWidth } from '../components/useWidth.ts';
 import { Skeleton } from '../components/Skeleton.tsx';
 import type { CellDetail } from '../data/duck.ts';
-import { cellRateChart, roundsChart, survivorsChart } from '../components/charts.ts';
-import { medianRounds, outcomesPresent, roundBins, roundLimit, survivorCounts, type FightShape } from '../model/fights.ts';
+import { cellRateChart, heatChart, roundsChart, survivorsChart } from '../components/charts.ts';
+import { medianRounds, outcomesPresent, roundBins, roundLimit, roundsBySurvivors, survivorCounts, type FightShape } from '../model/fights.ts';
 import { policyName, type Catalog } from '../model/catalog.ts';
 import { cellSetKey, type LeaderRow } from '../model/leaderboard.ts';
 import { base, count, fixed, pct, points, ratio, shortHash } from '../model/format.ts';
@@ -171,6 +171,7 @@ function FightShapes({ shapes, width }: { shapes: FightShape[]; width: number })
   const lost = medianRounds(shapes, 'loss_dead');
   const bins = roundBins(shapes);
   const alive = survivorCounts(shapes);
+  const heat = roundsBySurvivors(shapes);
   return (
     <>
       <h3>How long the fights lasted</h3>
@@ -184,6 +185,16 @@ function FightShapes({ shapes, width }: { shapes: FightShape[]; width: number })
         <>
           <h3>Heroes alive at the end</h3>
           <PlotFigure label="Fights by heroes alive at the end, stacked by how they ended" deps={[alive, width]} make={() => survivorsChart(alive, outcomes, width)} />
+        </>
+      )}
+      {heat.length > 0 && (
+        <>
+          <h3>Rounds and heroes left</h3>
+          <p className="muted small">
+            Wins and round-limit losses by how long they lasted and how many heroes were left; the stronger the square, the more fights. Wins near the
+            top left came fast with heroes to spare. Losses with every hero dead always leave none, so they are not shown.
+          </p>
+          <PlotFigure label="Fights by rounds lasted and heroes left, for wins and round-limit losses" deps={[heat, width]} make={() => heatChart(heat, width)} />
         </>
       )}
     </>

@@ -4,9 +4,9 @@ import { isCoreColumn } from '../model/labels.ts';
 import { overview, type Overview } from '../model/overview.ts';
 import type { Tuning } from '../../../ingest/registry.ts';
 import { PlotFigure } from '../components/PlotFigure.tsx';
-import { cellMapChart, cellMapWidth, enemyShiftChart, fightTotalsChart, outcomeChart, stillGoingChart, winRateChart } from '../components/charts.ts';
-import { cellMap, fightTotals, outcomeView, separatingCells } from '../model/cells.ts';
-import { halfOver, roundLimit, stillGoing, type FightShape, type StillGoing } from '../model/fights.ts';
+import { cellMapChart, cellMapWidth, cellSpreadChart, damageChart, difficultyChart, enemyShiftChart, fightTotalsChart, outcomeChart, stillGoingChart, winRateChart } from '../components/charts.ts';
+import { cellMap, cellSpread, difficultyCurve, fightTotals, outcomeView, separatingCells } from '../model/cells.ts';
+import { damageBoxes, halfOver, OUTCOME_NAMES, roundLimit, stillGoing, type DamageStats, type FightShape } from '../model/fights.ts';
 import { Skeleton } from '../components/Skeleton.tsx';
 import type { IndexEntry, RunIndex } from '../../../ingest/types.ts';
 import { enemyShift } from '../model/enemies.ts';
@@ -35,23 +35,58 @@ const COLUMNS: { key: SortKey | null; label: string; title?: string }[] = [
 ];
 
 /** The board's charts: one shows at a time, so the page stays short on a phone. */
-export type BoardChart = 'win' | 'cells' | 'outcomes' | 'totals' | 'length' | 'enemies';
+export type BoardChart = 'win' | 'cells' | 'spread' | 'curve' | 'outcomes' | 'totals' | 'length' | 'damage' | 'enemies';
 export const BOARD_CHARTS: { key: BoardChart; label: string }[] = [
   { key: 'win', label: 'Win rate' },
   { key: 'cells', label: 'By cell' },
+  { key: 'spread', label: 'Cell spread' },
+  { key: 'curve', label: 'Difficulty' },
   { key: 'outcomes', label: 'How fights end' },
   { key: 'totals', label: 'Fight totals' },
   { key: 'length', label: 'Fight length' },
+  { key: 'damage', label: 'Damage' },
   { key: 'enemies', label: 'Each enemy' },
 ];
 
-/** Reads one run's fight shapes; the page passes DuckDB's, a test passes its own. */
-export type ShapeLoader = (entry: IndexEntry, index: RunIndex) => Promise<FightShape[]>;
-const duckShapes: ShapeLoader = async (entry) => {
-  // DuckDB-Wasm loads only when this chart is picked, so the board itself never waits for it.
-  const duck = await import('../data/duck.ts');
-  return duck.runFightShapes(entry);
+/** Reads what a chart needs from single fights of one run; the page passes DuckDB's, a test its own. */
+export interface FightLoader {
+  shapes: (entry: IndexEntry) => Promise<FightShape[]>;
+  damage: (entry: IndexEntry) => Promise<DamageStats[]>;
+}
+// DuckDB-Wasm loads only when one of these charts is picked, so the board itself never waits for it.
+const duckLoader: FightLoader = {
+  shapes: async (entry) => (await import('../data/duck.ts')).runFightShapes(entry),
+  damage: async (entry) => (await import('../data/duck.ts')).runDamage(entry),
 };
+
+type PerRun<T> = { got: { label: string; value: T }[]; countRuns: string[] };
+
+/** Reads one thing from every fight run on the board, in the board's order; count runs are listed apart. */
+function usePerRun<T>(rows: readonly LeaderRow[], index: RunIndex | null | undefined, read: ((entry: IndexEntry) => Promise<T>) | null): { data: PerRun<T> | null; error: string | null } {
+  const [data, setData] = useState<PerRun<T> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setData(null);
+    setError(null);
+    if (!index || !read) return;
+    let live = true;
+    const fought = rows.filter((r) => r.group.rows === 'fights');
+    const countRuns = rows.filter((r) => r.group.rows !== 'fights').map((r) => r.label);
+    Promise.all(
+      fought.flatMap((r) => {
+        const entry = index.runs.find((e) => e.run_id === r.group.run_id);
+        return entry ? [read(entry).then((value) => ({ label: r.label, value }))] : [];
+      }),
+    ).then(
+      (got) => live && setData({ got, countRuns }),
+      (e: unknown) => live && setError(e instanceof Error ? e.message : String(e)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [rows, index, read]);
+  return { data, error };
+}
 
 const COLUMNS_KEY = 'gacha-ai-dashboard.columns';
 const readAllColumns = () => {
@@ -66,7 +101,7 @@ const readAllColumns = () => {
 export type HrefTo = (page: 'compare' | 'speed' | 'history', extra?: Record<string, string>) => string;
 const plainHref: HrefTo = (page, extra = {}) => `#/${page}${Object.keys(extra).length ? `?${new URLSearchParams(extra)}` : ''}`;
 
-export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = plainHref, chart: startChart = 'win', loadShapes = duckShapes }: { site: Site; catalog: Catalog; filters: Filters; setFilters: Dispatch<SetStateAction<Filters>>; hrefTo?: HrefTo; chart?: BoardChart; loadShapes?: ShapeLoader }) {
+export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = plainHref, chart: startChart = 'win', loader = duckLoader }: { site: Site; catalog: Catalog; filters: Filters; setFilters: Dispatch<SetStateAction<Filters>>; hrefTo?: HrefTo; chart?: BoardChart; loader?: FightLoader }) {
   const [split, setSplit] = useState(false);
   const [chart, setChart] = useState<BoardChart>(startChart);
   const [allColumns, setAllColumns] = useState(readAllColumns);
@@ -175,9 +210,12 @@ export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = p
             <PlotFigure label="Win rate of each policy with its 95% interval" deps={[view.rows, split && filters.family === 'all', width]} make={() => winRateChart(view.rows, split && filters.family === 'all', width)} />
           )}
           {chart === 'cells' && <CellMapView rows={view.rows} family={filters.family} width={width} />}
+          {chart === 'spread' && <SpreadView rows={view.rows} width={width} />}
+          {chart === 'curve' && <CurveView rows={view.rows} width={width} />}
           {chart === 'outcomes' && <OutcomesView rows={view.rows} width={width} />}
           {chart === 'totals' && <TotalsView rows={view.rows} width={width} />}
-          {chart === 'length' && <LengthView rows={view.rows} index={site.index} load={loadShapes} width={width} />}
+          {chart === 'length' && <LengthView rows={view.rows} index={site.index} load={loader.shapes} width={width} />}
+          {chart === 'damage' && <DamageView rows={view.rows} index={site.index} load={loader.damage} width={width} />}
           {chart === 'enemies' && <EnemyShiftView groups={groups} catalog={catalog} filters={filters} width={width} />}
           <div className="table-tools">
             <span className="muted small">Select a policy for its run details.</span>
@@ -297,40 +335,24 @@ function TotalsView({ rows, width }: { rows: LeaderRow[]; width: number }) {
   );
 }
 
-type Lines = { points: StillGoing[]; order: string[]; limit: number | null; countRuns: string[] };
+const loading = (what: string) => <Skeleton label={`Reading every run's ${what}… The first time also loads the query engine, so it takes a little longer.`} rows={3} />;
+const noIndex = <p className="muted">The run index did not load, so the single fights cannot be read.</p>;
 
-function LengthView({ rows, index, load, width }: { rows: LeaderRow[]; index: RunIndex | null | undefined; load: ShapeLoader; width: number }) {
-  const [lines, setLines] = useState<Lines | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    setLines(null);
-    setError(null);
-    if (!index) return;
-    let live = true;
-    const fought = rows.filter((r) => r.group.rows === 'fights');
-    const countRuns = rows.filter((r) => r.group.rows !== 'fights').map((r) => r.label);
-    Promise.all(
-      fought.map(async (r) => {
-        const entry = index.runs.find((e) => e.run_id === r.group.run_id);
-        return { label: r.label, shapes: entry ? await load(entry, index) : [] };
-      }),
-    ).then(
-      (got) => {
-        if (!live) return;
-        const limits = got.map((g) => roundLimit(g.shapes)).filter((l): l is number => l !== null);
-        const points = got.flatMap((g) => stillGoing(g.label, g.shapes));
-        setLines({ points, order: got.filter((g) => g.shapes.length > 0).map((g) => g.label), limit: limits.length ? Math.max(...limits) : null, countRuns });
-      },
-      (e: unknown) => live && setError(e instanceof Error ? e.message : String(e)),
-    );
-    return () => {
-      live = false;
+function LengthView({ rows, index, load, width }: { rows: LeaderRow[]; index: RunIndex | null | undefined; load: FightLoader['shapes']; width: number }) {
+  const { data, error } = usePerRun(rows, index, load);
+  const lines = useMemo(() => {
+    if (!data) return null;
+    const runs = data.got.filter((g) => g.value.length > 0);
+    const limits = runs.map((g) => roundLimit(g.value)).filter((l): l is number => l !== null);
+    return {
+      points: runs.flatMap((g) => stillGoing(g.label, g.value)),
+      order: runs.map((g) => g.label),
+      limit: limits.length ? Math.max(...limits) : null,
     };
-  }, [rows, index, load]);
-
-  if (!index) return <p className="muted">The run index did not load, so the single fights cannot be read.</p>;
+  }, [data]);
+  if (!index) return noIndex;
   if (error) return <p className="error">The fights could not be read: {error}</p>;
-  if (!lines) return <Skeleton label="Reading every run's fights… The first time also loads the query engine, so it takes a little longer." rows={3} />;
+  if (!data || !lines) return loading('fights');
   const halves = lines.order.map((label) => [label, halfOver(lines.points.filter((p) => p.label === label))] as const);
   return (
     <>
@@ -346,7 +368,75 @@ function LengthView({ rows, index, load, width }: { rows: LeaderRow[]; index: Ru
       ) : (
         <p className="muted">No row on this board keeps single fights, so how long they lasted is not known.</p>
       )}
-      {lines.countRuns.length > 0 && <p className="muted">Left out, since they keep only per-cell counts (the hero AI mode): {lines.countRuns.join(', ')}.</p>}
+      {data.countRuns.length > 0 && <p className="muted">Left out, since they keep only per-cell counts (the hero AI mode): {data.countRuns.join(', ')}.</p>}
+    </>
+  );
+}
+
+const DAMAGE_OUTCOMES = [OUTCOME_NAMES.win, OUTCOME_NAMES.loss_timeout, OUTCOME_NAMES.loss_dead];
+
+function DamageView({ rows, index, load, width }: { rows: LeaderRow[]; index: RunIndex | null | undefined; load: FightLoader['damage']; width: number }) {
+  const { data, error } = usePerRun(rows, index, load);
+  const view = useMemo(() => {
+    if (!data) return null;
+    const boxes = data.got.flatMap((g) => damageBoxes(g.label, g.value));
+    const present = new Set(boxes.map((b) => b.outcome));
+    return { boxes, order: [...new Set(boxes.map((b) => b.label))], outcomes: DAMAGE_OUTCOMES.filter((o) => present.has(o)) };
+  }, [data]);
+  if (!index) return noIndex;
+  if (error) return <p className="error">The fights could not be read: {error}</p>;
+  if (!data || !view) return loading('damage');
+  return (
+    <>
+      {view.order.length > 0 ? (
+        <>
+          <p className="muted small">
+            Damage each policy dealt in one fight, split by how the fight ended: the thin line runs from the lowest to the highest, the thick bar holds the
+            middle half and the hollow dot is the median. Cells differ in how much damage they allow, so this pools every cell.
+          </p>
+          <PlotFigure label="Damage dealt per fight for each policy, by how the fight ended" deps={[view, width]} make={() => damageChart(view.boxes, view.order, view.outcomes, width)} />
+        </>
+      ) : (
+        <p className="muted">No row on this board recorded damage for single fights, so there is nothing to show.</p>
+      )}
+      {data.countRuns.length > 0 && <p className="muted">Left out, since they keep only per-cell counts (the hero AI mode): {data.countRuns.join(', ')}.</p>}
+    </>
+  );
+}
+
+function SpreadView({ rows, width }: { rows: LeaderRow[]; width: number }) {
+  const map = useMemo(() => cellMap(rows), [rows]);
+  const spreads = useMemo(() => cellSpread(map), [map]);
+  if (spreads.length === 0) {
+    return <p className="muted">These rows were summarized before per-cell scores were kept, so there is no spread yet. Run npm run summarize on the data to add them.</p>;
+  }
+  const widest = [...spreads].sort((a, b) => b.q3 - b.q1 - (a.q3 - a.q1))[0]!;
+  return (
+    <>
+      <p className="muted small">
+        Each policy's success rate on every cell. The line runs from its worst cell to its best, the box holds the middle half of its cells, the tick
+        is the median cell and the ring is the mean over cells, which is the win rate. The widest middle half is {widest.label}'s, from {pct(widest.q1, 0)} to {pct(widest.q3, 0)}.
+      </p>
+      <PlotFigure label="Spread of each policy's success rate across cells" deps={[spreads, map, width]} make={() => cellSpreadChart(spreads, map, width)} />
+      {map.missing.length > 0 && <p className="muted">Left out, since their summaries have no per-cell scores yet: {map.missing.join(', ')}.</p>}
+    </>
+  );
+}
+
+function CurveView({ rows, width }: { rows: LeaderRow[]; width: number }) {
+  const map = useMemo(() => cellMap(rows), [rows]);
+  const points = useMemo(() => difficultyCurve(map), [map]);
+  if (points.length === 0) {
+    return <p className="muted">These rows were summarized before per-cell scores were kept, so there is no difficulty curve yet. Run npm run summarize on the data to add them.</p>;
+  }
+  return (
+    <>
+      <p className="muted small">
+        Each policy's success rate on every cell, with cells ranked from easiest to hardest by their mean over the policies shown. Its own line is
+        strong and the others faint behind it, so a line that falls away from the pack shows where that policy breaks down. Point at a dot for its cell.
+      </p>
+      <PlotFigure label="Success rate of each policy on cells ranked easiest to hardest" deps={[points, map, width]} make={() => difficultyChart(points, map.rows, map.columns.length, width)} />
+      {map.missing.length > 0 && <p className="muted">Left out, since their summaries have no per-cell scores yet: {map.missing.join(', ')}.</p>}
     </>
   );
 }
