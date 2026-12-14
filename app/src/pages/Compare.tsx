@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GroupSummary } from '../../../stats/summary.ts';
 import { DISAGREE_GAP, pairSeed, type CellDifference, type Comparison, type PairedCell, type Pairing } from '../../../stats/paired.ts';
 import { PlotFigure } from '../components/PlotFigure.tsx';
-import { cellDifferenceChart, differenceChart } from '../components/charts.ts';
+import { cellDifferenceChart, differenceChart, stillGoingPairChart } from '../components/charts.ts';
+import { roundLimit, stillGoing, type FightShape } from '../model/fights.ts';
 import { useWidth } from '../components/useWidth.ts';
 import { Skeleton } from '../components/Skeleton.tsx';
 import type { Site } from '../data/site.ts';
@@ -13,7 +14,7 @@ import { comparability, countRunNote, defaultPair, pickOptions, verdictText } fr
 import { base, count, pct, points, pValue } from '../model/format.ts';
 import type { Filters } from '../model/leaderboard.ts';
 
-type Result = { comparison: Comparison | null; unpaired: Pairing['unpaired']; cells: CellDifference[] };
+type Result = { comparison: Comparison | null; unpaired: Pairing['unpaired']; cells: CellDifference[]; shapes: [FightShape[], FightShape[]] };
 
 /** Loads both groups' rows and pairs them in a worker; DuckDB-Wasm loads only when this page does. */
 async function runComparison(site: Site, a: GroupSummary, b: GroupSummary): Promise<Result> {
@@ -23,11 +24,13 @@ async function runComparison(site: Site, a: GroupSummary, b: GroupSummary): Prom
     return e;
   };
   const duck = await import('../data/duck.ts');
-  const [sa, sb] = await Promise.all([duck.runSide(entryOf(a)), duck.runSide(entryOf(b))]);
+  const [sa, sb, fa, fb] = await Promise.all([
+    duck.runSide(entryOf(a)), duck.runSide(entryOf(b)), duck.runFightShapes(entryOf(a)), duck.runFightShapes(entryOf(b)),
+  ]);
   const worker = new Worker(new URL('../compare/compare.worker.ts', import.meta.url), { type: 'module' });
   try {
     return await new Promise<Result>((resolve, reject) => {
-      worker.onmessage = (e: MessageEvent<CompareReply>) => (e.data.ok ? resolve(e.data) : reject(new Error(e.data.error)));
+      worker.onmessage = (e: MessageEvent<CompareReply>) => (e.data.ok ? resolve({ ...e.data, shapes: [fa, fb] }) : reject(new Error(e.data.error)));
       worker.onerror = (e) => reject(new Error(e.message || 'the comparison worker failed'));
       worker.postMessage({ a: sa, b: sb, seed: pairSeed(a.group_id, b.group_id) } satisfies CompareRequest);
     });
@@ -107,16 +110,21 @@ export function ComparePage({ site, catalog, filters, a: wantA, b: wantB, onPick
           {error && <p className="error">The comparison failed: {error}</p>}
           {!result && !error && <Skeleton label="Pairing the fights… The first comparison also loads the query engine, so it takes a little longer." rows={3} />}
           {result && !result.comparison && <p className="warning">The two groups share no cell, so there is nothing to pair.</p>}
-          {result?.comparison && <ComparisonView c={result.comparison} unpaired={result.unpaired} cells={result.cells} a={ga} b={gb} la={labelOf(ga)} lb={labelOf(gb)} gap={ratingGap(site.ratings, ga, gb, catalog)} />}
+          {result?.comparison && <ComparisonView c={result.comparison} unpaired={result.unpaired} cells={result.cells} shapes={result.shapes} a={ga} b={gb} la={labelOf(ga)} lb={labelOf(gb)} gap={ratingGap(site.ratings, ga, gb, catalog)} />}
         </>
       )}
     </>
   );
 }
 
-export function ComparisonView({ c, unpaired, cells = [], a, b, la, lb, gap = null }: { c: Comparison; unpaired: Pairing['unpaired']; cells?: readonly CellDifference[]; a: GroupSummary; b: GroupSummary; la: string; lb: string; gap?: RatingGap | null }) {
+export function ComparisonView({ c, unpaired, cells = [], shapes = [[], []], a, b, la, lb, gap = null }: { c: Comparison; unpaired: Pairing['unpaired']; cells?: readonly CellDifference[]; shapes?: readonly [readonly FightShape[], readonly FightShape[]]; a: GroupSummary; b: GroupSummary; la: string; lb: string; gap?: RatingGap | null }) {
   const width = useWidth();
   const note = countRunNote(c, a.rows === 'cells', b.rows === 'cells');
+  const lasting = useMemo(() => {
+    const points = [...stillGoing(la, shapes[0]), ...stillGoing(lb, shapes[1])];
+    const limits = [roundLimit(shapes[0]), roundLimit(shapes[1])].filter((l): l is number => l !== null);
+    return { points, limit: limits.length ? Math.max(...limits) : null, both: shapes[0].length > 0 && shapes[1].length > 0 };
+  }, [shapes, la, lb]);
   const basis = c.by === 'fight'
     ? `paired on ${base(c.fights.a, c.cells)} that both played on the same seed`
     : `paired by cell on ${count(c.cells)} cells (A ${count(c.fights.a)} fights, B ${count(c.fights.b)})`;
@@ -173,6 +181,17 @@ export function ComparisonView({ c, unpaired, cells = [], a, b, la, lb, gap = nu
             cell below. No cell is judged on its own: the verdict above is the one that counts.
           </p>
           <PlotFigure label="Difference in success rate on each shared cell, with its 95% interval" deps={[cells, la, lb, width]} make={() => cellDifferenceChart(cells, la, lb, DISAGREE_GAP, width)} />
+        </>
+      )}
+
+      {lasting.both && (
+        <>
+          <h3>How long fights last</h3>
+          <p className="muted small">
+            The share of each one's fights still going after each round, from every fight its run holds. A line that stays high and drops at the dashed
+            round limit is running out the clock.
+          </p>
+          <PlotFigure label="Share of fights still going after each round, for both" deps={[lasting, la, lb, width]} make={() => stillGoingPairChart(lasting.points, [la, lb], lasting.limit, width)} />
         </>
       )}
 

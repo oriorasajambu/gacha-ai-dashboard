@@ -8,7 +8,7 @@ import { ingest, INDEX_PATH, NEEDS_FIXING_INDEX } from '../ingest/core.ts';
 import type { Site } from '../app/src/data/site.ts';
 import { DEFAULT_FILTERS, type Filters } from '../app/src/model/leaderboard.ts';
 import { FixingPage } from '../app/src/pages/Fixing.tsx';
-import { LeaderboardPage } from '../app/src/pages/Leaderboard.tsx';
+import { LeaderboardPage, type BoardChart } from '../app/src/pages/Leaderboard.tsx';
 import { SpeedPage } from '../app/src/pages/Speed.tsx';
 import { TopBar } from '../app/src/components/TopBar.tsx';
 import { cellSetOptions, enemyOptions } from '../app/src/model/leaderboard.ts';
@@ -110,7 +110,7 @@ describe('the pages', () => {
 
   it('offer the new board charts, each with its notes, and start on the win rate', async () => {
     const site = await fixtureSite();
-    const page = (chart?: 'win' | 'cells' | 'outcomes' | 'enemies', cellSet = 'rollout-mini') =>
+    const page = (chart?: BoardChart, cellSet = 'rollout-mini') =>
       renderToStaticMarkup(<LeaderboardPage site={site} catalog={site.registry!} filters={filtersFor(site, cellSet)} setFilters={noop} chart={chart} />);
     const start = page();
     expect(start).toContain('aria-label="Chart"');
@@ -123,6 +123,13 @@ describe('the pages', () => {
     expect(counts).toContain('Left out, since they keep only per-cell counts');
     // The fixtures have one enemy per cell set, so the enemy view says why it has nothing to show.
     expect(page('enemies')).toContain('Only one enemy has fought on this cell set');
+    expect(page('totals')).toContain('Every fight each policy ran, counted by how it ended');
+    expect(page('totals', 'hero-reference-800')).toContain('their losses are not split by how they ended');
+    // Fight length reads the fights after the page has drawn, so the first paint is its loading line.
+    expect(page('length')).toContain('Reading every run&#x27;s fights');
+    expect(page('damage')).toContain('Reading every run&#x27;s damage');
+    expect(page('spread')).toContain('the ring is the mean over cells');
+    expect(page('curve')).toContain('cells ranked from easiest to hardest');
   });
 
   it('render run history with the regression flagged and the key change noted', async () => {
