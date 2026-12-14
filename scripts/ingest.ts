@@ -6,9 +6,9 @@
 // Exit status: 0 when everything was accepted (or the ledger shows the CI drop was done already),
 // 3 when anything was rejected, 1 on a usage or system error.
 
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { basename, join, relative, sep } from 'node:path';
-import { ingest, type InputFile } from '../ingest/core.ts';
+import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { basename, join, relative, resolve, sep } from 'node:path';
+import { ingest, NEEDS_FIXING, rebuildNeedsFixingIndex, type InputFile } from '../ingest/core.ts';
 import { fail, isMain, loadRepoRegistry, parseArgs, str } from './cli.ts';
 import { NodeStore } from './node-store.ts';
 
@@ -46,8 +46,9 @@ async function main(): Promise<void> {
 
   const registry = await loadRepoRegistry();
   const files = await readDrop(paths);
+  const store = new NodeStore(data);
   const result = await ingest(files, {
-    store: new NodeStore(data),
+    store,
     registry,
     replace: options.has('replace'),
     ...(run && attempt ? { ledgerKey: `${run}/${attempt}` } : {}),
@@ -65,6 +66,25 @@ async function main(): Promise<void> {
     for (const p of r.problems) process.stdout.write(`  - [${p.check}]${p.run_id ? ` ${p.run_id}` : ''} ${p.message}\n`);
   }
   if (result.rejected.length) process.exitCode = 3;
+  await clearFixed(store, paths, result.rejected.length === 0);
+}
+
+/**
+ * A folder from needs_fixing/ that was fixed and ingested again leaves the list: the folder and its
+ * .errors.json are removed and the list rebuilt. A folder whose files were rejected again stays.
+ */
+async function clearFixed(store: NodeStore, paths: string[], allAccepted: boolean): Promise<void> {
+  if (!allAccepted) return;
+  let cleared = false;
+  for (const p of paths) {
+    const rel = relative(store.dir, resolve(p)).split(sep).join('/');
+    if (!rel.startsWith(`${NEEDS_FIXING}/`) || rel.split('/').length !== 3) continue;
+    await rm(resolve(p), { recursive: true, force: true });
+    await store.remove(`${rel}.errors.json`);
+    process.stdout.write(`Cleared ${rel} from needs_fixing/.\n`);
+    cleared = true;
+  }
+  if (cleared) await rebuildNeedsFixingIndex(store, new Date().toISOString());
 }
 
 if (isMain(import.meta.url)) await main();

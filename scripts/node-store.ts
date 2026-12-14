@@ -2,8 +2,8 @@
 // with DuckDB, zstd-compressed, from the column lists in ingest/columns.ts.
 
 import { DuckDBInstance } from '@duckdb/node-api';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, relative, resolve } from 'node:path';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, relative, resolve, sep } from 'node:path';
 import type { Cell, Table } from '../ingest/columns.ts';
 import type { DataStore } from '../ingest/core.ts';
 
@@ -38,6 +38,20 @@ export class NodeStore implements DataStore {
 
   async remove(p: string): Promise<void> {
     await rm(this.path(p), { force: true });
+  }
+
+  async list(dir: string): Promise<string[]> {
+    const root = this.path(dir);
+    try {
+      const entries = await readdir(root, { recursive: true, withFileTypes: true });
+      return entries
+        .filter((e) => e.isFile())
+        .map((e) => relative(this.dir, resolve(e.parentPath, e.name)).split(sep).join('/'))
+        .sort();
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw e;
+    }
   }
 
   async writeTable(p: string, table: Table): Promise<void> {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { groupFiles, ingest, INDEX_PATH, LEDGER_PATH, type InputFile } from '../ingest/core.ts';
+import { groupFiles, ingest, INDEX_PATH, LEDGER_PATH, NEEDS_FIXING_INDEX, type InputFile, type NeedsFixingIndex } from '../ingest/core.ts';
+import { SUMMARIES_PATH, type Summaries } from '../stats/summary.ts';
+import { runIdFor } from '../ingest/run-id.ts';
 import type { RunIndex } from '../ingest/types.ts';
 import { fixtureDrop, MemoryStore, rolloutRuns, testRegistry } from './helpers.ts';
 
@@ -49,6 +51,45 @@ describe('ingest', () => {
     expect(errors.problems[0].check).toBe('convert');
     expect(errors.problems[0].message).toMatch(/HYBRID_CANDIDATE/);
     expect(store.texts.has(LEDGER_PATH)).toBe(false);
+
+    const fixing = JSON.parse(store.texts.get(NEEDS_FIXING_INDEX)!) as NeedsFixingIndex;
+    expect(fixing.entries).toEqual([
+      {
+        dir,
+        group: 'hero-ai/v4-accept-A-easy.csv',
+        rejected_at: NOW,
+        files: ['hero-ai/v4-accept-A-easy.csv', 'hero-ai/v4-accept-A-easy.csv.bench.json'],
+        problems: errors.problems,
+      },
+    ]);
+
+    // One summary per run group; here every run is its own group.
+    const summaries = JSON.parse(store.texts.get(SUMMARIES_PATH)!) as Summaries;
+    expect(summaries.groups).toHaveLength(10);
+    expect(new Set(summaries.groups.map((g) => g.run_id))).toEqual(new Set(index.runs.map((r) => r.run_id)));
+    expect(summaries.groups.map((g) => g.group_id)).toEqual(summaries.groups.map((g) => g.group_id).sort());
+  });
+
+  it('writes no needs-fixing index when nothing was rejected', async () => {
+    const store = new MemoryStore();
+    await ingest(await fixtureDrop('rollout'), { store, registry: await testRegistry(), now: NOW });
+    expect(store.texts.has(NEEDS_FIXING_INDEX)).toBe(false);
+  });
+
+  it('summarizes the newest run of a group and counts the older one', async () => {
+    const store = new MemoryStore();
+    const registry = await testRegistry();
+    const runs = await rolloutRuns();
+    const older = runs.find((r) => r.party_policy.id === 'axion')!;
+    await ingest([{ path: 'a.json', text: JSON.stringify(older) }], { store, registry, now: NOW });
+    // The same setup fought again later on another game commit: a new run in the same group.
+    const newer = { ...older, created_at: '2026-12-15T08:00:00.000Z', game: { ...older.game, commit: 'f'.repeat(40) } };
+    newer.run_id = await runIdFor(newer);
+    const result = await ingest([{ path: 'b.json', text: JSON.stringify(newer) }], { store, registry, now: LATER });
+    expect(result.rejected).toEqual([]);
+    const summaries = JSON.parse(store.texts.get(SUMMARIES_PATH)!) as Summaries;
+    expect(summaries.groups).toHaveLength(1);
+    expect(summaries.groups[0]).toMatchObject({ run_id: newer.run_id, runs: 2, created_at: newer.created_at });
   });
 
   it('refuses the same runs a second time, and takes them with --replace', async () => {

@@ -1,0 +1,32 @@
+{
+  "about": "Gate 2: the leaderboard rows for the rollout and hero-ai fixtures, worked out by hand. README.md shows the working.",
+  "boards": [
+    {
+      "cell_set": "rollout-mini",
+      "enemy": "hybrid",
+      "rows": [
+        { "label": "Fluxion 6", "estimate": 0.4166666666666667, "cells": 3, "fights": 12, "error_rate": 0, "mean_rounds": 39, "mean_survivors": 4.083333333333333, "speed_per_fight": 14.496789666196953 },
+        { "label": "Dexis 4", "estimate": 0.16666666666666666, "cells": 3, "fights": 12, "error_rate": 0, "mean_rounds": 43.083333333333336, "mean_survivors": 2.3333333333333335, "speed_per_fight": 1.5256627252127803 },
+        { "label": "Axion 1", "estimate": 0.08333333333333333, "cells": 3, "fights": 12, "error_rate": 0, "mean_rounds": 30.083333333333332, "mean_survivors": 1.3333333333333333, "speed_per_fight": 1 }
+      ]
+    },
+    {
+      "cell_set": "hero-reference-800",
+      "enemy": "hybrid",
+      "rows": [
+        { "label": "Healers on utility bundled-4", "estimate": 0.44480198019802, "cells": 101, "fights": 4040, "error_rate": null, "mean_rounds": 42.9267326732673, "mean_survivors": 4.40920792079208, "speed_per_fight": null },
+        { "label": "Healers on Defensive 4", "estimate": 0.401485148514851, "cells": 101, "fights": 4040, "error_rate": null, "mean_rounds": 41.6236633663366, "mean_survivors": 3.94940594059406, "speed_per_fight": null },
+        { "label": "Dexis 4", "estimate": 0.22549504950495, "cells": 101, "fights": 4040, "error_rate": null, "mean_rounds": 35.1978217821782, "mean_survivors": 2.25069306930693, "speed_per_fight": null }
+      ]
+    },
+    {
+      "cell_set": "hero-reference-300",
+      "enemy": "hybrid",
+      "rows": [
+        { "label": "Utility AI bundled-4", "estimate": 0.98, "cells": 51, "fights": 5100, "error_rate": null, "mean_rounds": 16.2874509803922, "mean_survivors": 5, "speed_per_fight": null },
+        { "label": "Axion 1", "estimate": 0.974705882352941, "cells": 51, "fights": 5100, "error_rate": null, "mean_rounds": 17.6309803921569, "mean_survivors": 5, "speed_per_fight": null },
+        { "label": "Dexis 4", "estimate": 0.969607843137255, "cells": 51, "fights": 5100, "error_rate": null, "mean_rounds": 17.6658823529412, "mean_survivors": 5, "speed_per_fight": null }
+      ]
+    }
+  ]
+}

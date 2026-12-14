@@ -40,6 +40,11 @@ export class MemoryStore implements DataStore {
     this.texts.delete(p);
     this.tables.delete(p);
   }
+
+  async list(dir: string) {
+    const prefix = `${dir.replace(/\/+$/, '')}/`;
+    return [...this.texts.keys(), ...this.tables.keys()].filter((k) => k.startsWith(prefix)).sort();
+  }
 }
 
 /** The runs the rollout fixture converts to: valid runs that the validate tests then break one way at a time. */
