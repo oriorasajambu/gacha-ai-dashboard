@@ -49,7 +49,7 @@ cell_sets:
       - { id: tower_150, mode: tower, args: [--source, "tower:150", --run-seed, "9", --level, "100"] }
     anchors:
       - { policy: hybrid, version: "4", rating: 1500, fixed: true }
-      - { policy: axion, version: "1", rating: null, fixed: false }
+      - { policy: axion, version: "1", rating: 1454.3, fixed: true, calibrated: { data_hash: "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34", parties: ["axion@1", "dexis@4", "echelon@5", "fluxion@6", "run14@900", "run17@1000", "utility@bundled-4"], fights: 53200, low: 1429.4, high: 1479.3, at: "2026-12-14" } }
     sweep:
       party: [axion, dexis, echelon, fluxion, run14, run17, utility@bundled-4]
       enemies: [hybrid@4, axion@1]
