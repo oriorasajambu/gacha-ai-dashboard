@@ -100,8 +100,11 @@ a { color: var(--accent); }
 }
 .top-bar .note { margin: 0; flex-basis: 100%; }
 
-main { padding: 1rem 1.5rem 2rem; max-width: 1150px; }
-footer { padding: 1rem 1.5rem 2rem; color: var(--muted); font-size: 0.85rem; }
+/* Page content sits in a centred 1150px column. The header and top bar keep their full-width
+   background and border, and pad their contents in to line up with that column. */
+main { padding: 1rem 1.5rem 2rem; max-width: 1150px; margin: 0 auto; }
+footer { padding: 1rem 1.5rem 2rem; max-width: 1150px; margin: 0 auto; color: var(--muted); font-size: 0.85rem; }
+.site-header, .top-bar { padding-left: max(1.5rem, calc((100% - 1150px) / 2)); padding-right: max(1.5rem, calc((100% - 1150px) / 2)); }
 
 label { display: inline-flex; align-items: center; gap: 0.4rem; }
 select, input[type='search'], button {
@@ -316,3 +319,4 @@ dialog.drawer::backdrop { background: var(--scrim); }
   dl.facts { grid-template-columns: 1fr; gap: 0 0; }
   dl.facts dd { margin-bottom: 0.4rem; }
 }
+.chart-pick { margin: 0.75rem 0 0.25rem; }

@@ -7,7 +7,8 @@ const LINE = 13;
 /** Room for a chart's row labels: enough for the longest, but never more than 40% of a narrow chart. */
 export function labelMargin(labels: readonly string[], width: number, max = 200): number {
   const longest = Math.max(0, ...labels.map((l) => l.length));
-  return Math.round(Math.min(max, width * 0.4, Math.max(72, longest * CHAR + 14)));
+  // Rounded up, so a label that exactly fits the estimate is not cut by fitLabel a pixel short.
+  return Math.ceil(Math.min(max, width * 0.4, Math.max(72, longest * CHAR + 14)));
 }
 
 /** A label cut to fit a margin, with an ellipsis; the full text stays in the chart's tooltip. */

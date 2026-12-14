@@ -10,6 +10,11 @@ import type { Comparison } from '../../../stats/paired.ts';
 import { base, pct } from '../model/format.ts';
 import type { RatingPoint, RatingsView } from '../model/ratings.ts';
 import { fitLabel, labelMargin, placeLabels } from '../model/layout.ts';
+import { OUTCOME_KINDS, OUTCOME_LABELS, type CellMap, type OutcomePoint } from '../model/cells.ts';
+import type { EnemyShift, ShiftPoint } from '../model/enemies.ts';
+import { OUTCOME_NAMES, type RoundBin, type SurvivorCount } from '../model/fights.ts';
+import type { CellDifference } from '../../../stats/paired.ts';
+import type { CellDetail } from '../data/duck.ts';
 
 type RatingRow = RatingsView['rows'][number];
 
@@ -202,6 +207,200 @@ export function ratingHistoryChart(points: readonly RatingPoint[], anchors: read
         x: 'date', y: 'rating', r: 5, fill: 'version', ...TIP,
         title: (p: RatingPoint) => `${p.label}, game ${p.game}\n${Math.round(p.rating)} (${Math.round(p.low)} to ${Math.round(p.high)})`,
       }),
+    ],
+  });
+}
+
+
+/**
+ * Outcomes always take the same colour on every chart: success in the data colour, a round-limit loss
+ * in gold, an every-hero-dead loss in violet, an error in the error colour.
+ */
+const OUTCOME_COLOURS: Record<string, string> = {
+  [OUTCOME_LABELS.success]: SERIES[0]!,
+  [OUTCOME_LABELS.timeout]: SERIES[1]!,
+  [OUTCOME_LABELS.dead]: SERIES[2]!,
+  [OUTCOME_NAMES.win]: SERIES[0]!,
+  [OUTCOME_NAMES.loss_timeout]: SERIES[1]!,
+  [OUTCOME_NAMES.loss_dead]: SERIES[2]!,
+  [OUTCOME_NAMES.error]: 'var(--error)',
+};
+const outcomeColour = (domain: readonly string[]) => ({ domain: [...domain], range: domain.map((d) => OUTCOME_COLOURS[d] ?? SERIES[4]!), legend: true, label: null });
+
+/** Rows step apart for several points per row: each series gets its own lane inside the row. */
+const lane = (i: number, n: number, gap = 7) => (i - (n - 1) / 2) * gap;
+
+const CELL = 34;
+
+/** Width of the cell map: the page's width, or wider so every cell keeps a readable square (the box scrolls). */
+export const cellMapWidth = (map: CellMap, width: number): number =>
+  Math.max(width, labelMargin(map.rows, width) + map.columns.length * CELL + 20);
+
+/**
+ * Policies down, cells across, each square's strength its success rate. Cells run easiest to hardest, so
+ * the columns where rows differ stand out. A rate, so the number is printed on the square too.
+ */
+export function cellMapChart(map: CellMap, width: number): Element {
+  const marginLeft = labelMargin(map.rows, width);
+  const total = cellMapWidth(map, width);
+  const spread = new Map(map.columns.map((c) => [c.cell_id, c.spread]));
+  return Plot.plot({
+    width: total,
+    height: map.rows.length * 28 + 130,
+    marginLeft,
+    marginBottom: 110,
+    marginTop: 10,
+    x: { domain: map.columns.map((c) => c.cell_id), label: 'Cell, easiest first (mean success over these policies)', tickRotate: -45 },
+    y: { domain: map.rows, label: null, tickFormat: (d: string) => fitLabel(d, marginLeft) },
+    marks: [
+      Plot.cell(map.tiles, {
+        x: 'cell_id', y: 'label', inset: 1, fill: 'var(--data)', fillOpacity: (t) => 0.06 + 0.94 * t.rate, ...TIP,
+        title: (t) => `${t.label} on ${t.cell_id}\n${pct(t.rate, 0)} (${t.successes} of ${t.fights})\nThis cell's gap, best to worst policy: ${Math.round(spread.get(t.cell_id)! * 100)} points`,
+      }),
+      // A halo in the panel colour keeps the number readable on any strength of square, in both themes.
+      Plot.text(map.tiles, {
+        x: 'cell_id', y: 'label', text: (t) => `${Math.round(t.rate * 100)}`, fontSize: 10,
+        fill: 'currentColor', stroke: 'var(--panel)', strokeWidth: 2.5, paintOrder: 'stroke',
+      }),
+    ],
+  });
+}
+
+/** Success, round-limit loss and every-hero-dead loss for each row, each a point with its whisker. */
+export function outcomeChart(points: readonly OutcomePoint[], order: readonly string[], width: number): Element {
+  const marginLeft = labelMargin(order, width);
+  const kinds = OUTCOME_KINDS.map((k) => OUTCOME_LABELS[k]);
+  const data = points.map((p) => ({ ...p, name: OUTCOME_LABELS[p.kind] }));
+  return Plot.plot({
+    width,
+    height: Math.max(100, order.length * 34 + 70),
+    marginLeft,
+    x: { domain: [0, 1], grid: true, label: 'Share of fights, mean over cells (95% interval)', tickFormat: (d: number) => `${Math.round(d * 100)}%` },
+    y: { domain: [...order], label: null, tickFormat: (d: string) => fitLabel(d, marginLeft) },
+    color: outcomeColour(kinds),
+    marks: kinds.flatMap((name, i) => {
+      const mine = data.filter((p) => p.name === name);
+      const dy = lane(i, kinds.length, 8);
+      return [
+        Plot.ruleY(mine.filter((p) => p.low !== null), { y: 'label', x1: 'low', x2: 'high', dy, stroke: 'name', strokeOpacity: 0.7, strokeWidth: 2 }),
+        Plot.dot(mine, {
+          y: 'label', x: 'estimate', dy, r: 4, fill: 'name', ...TIP,
+          title: (p) => `${p.label}: ${p.name.toLowerCase()}\n${pct(p.estimate)}${p.low === null ? ' (no interval stored yet)' : ` (${pct(p.low)} to ${pct(p.high)})`}\n${base(p.fights, p.cells)}`,
+        }),
+      ];
+    }),
+  });
+}
+
+/** Each policy's win rate against every enemy on the cell set, one lane per enemy, joined by a faint band. */
+export function enemyShiftChart(view: EnemyShift, width: number): Element {
+  const order = view.rows.map((r) => r.label);
+  const marginLeft = labelMargin(order, width);
+  const enemies = view.enemies.map((e) => e.label);
+  const bands = view.rows
+    .filter((r) => r.points.length > 1)
+    .map((r) => ({ label: r.label, x1: Math.min(...r.points.map((p) => p.estimate)), x2: Math.max(...r.points.map((p) => p.estimate)) }));
+  const all = view.rows.flatMap((r) => r.points);
+  return Plot.plot({
+    width,
+    height: Math.max(100, order.length * (16 + 9 * enemies.length) + 70),
+    marginLeft,
+    x: { domain: [0, 1], grid: true, label: 'Win rate (95% interval)', tickFormat: (d: number) => `${Math.round(d * 100)}%` },
+    y: { domain: order, label: null, tickFormat: (d: string) => fitLabel(d, marginLeft) },
+    color: { domain: enemies, range: SERIES, legend: true, label: 'Against' },
+    marks: [
+      Plot.ruleY(bands, { y: 'label', x1: 'x1', x2: 'x2', stroke: 'currentColor', strokeOpacity: 0.12, strokeWidth: 8 + 9 * (enemies.length - 1) }),
+      ...enemies.flatMap((enemy, i) => {
+        const mine = all.filter((p) => p.enemy === enemy);
+        const dy = lane(i, enemies.length, 9);
+        return [
+          Plot.ruleY(mine, { y: 'label', x1: 'low', x2: 'high', dy, stroke: 'enemy', strokeOpacity: 0.7, strokeWidth: 2 }),
+          Plot.dot(mine, {
+            y: 'label', x: 'estimate', dy, r: 4.5, fill: 'enemy', ...TIP,
+            title: (p: ShiftPoint) => `${p.label} against ${p.enemy}\n${pct(p.estimate)} (${pct(p.low)} to ${pct(p.high)})\n${base(p.fights, p.cells)}`,
+          }),
+        ];
+      }),
+    ],
+  });
+}
+
+/** Every shared cell's A minus B with its 95% whisker, the 20-point gap that lists a cell marked either side. */
+export function cellDifferenceChart(cells: readonly CellDifference[], a: string, b: string, gap: number, width: number): Element {
+  const sorted = [...cells].sort((x, y) => y.difference.estimate - x.difference.estimate || x.cell_id.localeCompare(y.cell_id));
+  const order = sorted.map((c) => c.cell_id);
+  const marginLeft = labelMargin(order, width, 160);
+  const data = sorted.map((c) => ({ ...c, ...c.difference }));
+  const reach = Math.min(1, Math.max(gap + 0.05, ...data.flatMap((d) => [Math.abs(d.low), Math.abs(d.high)])) * 1.1);
+  return Plot.plot({
+    width,
+    height: Math.max(100, order.length * 22 + 60),
+    marginLeft,
+    x: { domain: [-reach, reach], grid: true, label: `${a} minus ${b} on each cell, points (95% interval)`, tickFormat: pp },
+    y: { domain: order, label: null, tickFormat: (d: string) => fitLabel(d, marginLeft) },
+    marks: [
+      Plot.ruleX([-gap, gap], { stroke: 'var(--warn)', strokeDasharray: '4,3', strokeOpacity: 0.8 }),
+      Plot.ruleX([0], { stroke: 'currentColor', strokeOpacity: 0.8 }),
+      Plot.ruleY(data, { y: 'cell_id', x1: 'low', x2: 'high', stroke: 'currentColor', strokeOpacity: 0.6, strokeWidth: 2 }),
+      Plot.dot(data, {
+        y: 'cell_id', x: 'estimate', r: 4, fill: 'var(--data)', ...TIP,
+        title: (d) => `${d.cell_id}\n${a} ${pct(d.rate_a, 0)}, ${b} ${pct(d.rate_b, 0)}\n${pct(d.estimate)} (${pct(d.low)} to ${pct(d.high)})`,
+      }),
+    ],
+  });
+}
+
+/** One run's success rate on each cell, named; the cell's own outcome counts are in the tooltip. */
+export function cellRateChart(cells: readonly CellDetail[], width: number): Element {
+  const order = cells.map((c) => c.cell_id);
+  const marginLeft = labelMargin(order, width, 160);
+  return Plot.plot({
+    width,
+    height: Math.max(80, order.length * 20 + 50),
+    marginLeft,
+    x: { domain: [0, 1], grid: true, label: 'Success rate on the cell', tickFormat: (d: number) => `${Math.round(d * 100)}%` },
+    y: { domain: order, label: null, tickFormat: (d: string) => fitLabel(d, marginLeft) },
+    marks: [
+      Plot.dot(cells, {
+        y: 'cell_id', x: (c: CellDetail) => c.successes / c.fights, r: 4, fill: 'var(--data)', ...TIP,
+        title: (c: CellDetail) =>
+          `${c.cell_id} (${c.family})\n${c.successes} of ${c.fights} succeeded` +
+          (c.wins === null ? '' : `\n${c.timeout} at the round limit, ${c.dead} with every hero dead${c.errors ? `, ${c.errors} errors` : ''}`),
+      }),
+    ],
+  });
+}
+
+/** How many rounds a run's fights lasted, stacked by how each ended, with the round limit marked. */
+export function roundsChart(bins: readonly RoundBin[], outcomes: readonly string[], limit: number | null, width: number): Element {
+  return Plot.plot({
+    width,
+    height: 220,
+    marginLeft: 50,
+    x: { label: 'Rounds the fight lasted', grid: false },
+    y: { label: 'Fights', grid: true },
+    color: outcomeColour(outcomes),
+    marks: [
+      Plot.rectY(bins, { x1: 'from', x2: 'to', y: 'fights', fill: 'outcome', inset: 0.5, ...TIP, title: (b: RoundBin) => `${b.from} to ${b.to - 1} rounds, ${b.outcome.toLowerCase()}\n${b.fights.toLocaleString('en-US')} fights` }),
+      ...(limit === null ? [] : [Plot.ruleX([limit], { stroke: 'var(--warn)', strokeDasharray: '4,3' }), Plot.text([limit], { x: (d: number) => d, frameAnchor: 'top', text: () => 'round limit', dx: -4, textAnchor: 'end', fill: 'var(--warn)', fontSize: 11 })]),
+      Plot.ruleY([0]),
+    ],
+  });
+}
+
+/** Heroes alive at the end of each fight, stacked by how it ended. */
+export function survivorsChart(counts: readonly SurvivorCount[], outcomes: readonly string[], width: number): Element {
+  const most = Math.max(0, ...counts.map((c) => c.survivors));
+  return Plot.plot({
+    width,
+    height: 200,
+    marginLeft: 50,
+    x: { domain: Array.from({ length: most + 1 }, (_, i) => i), label: 'Heroes alive at the end', padding: 0.2 },
+    y: { label: 'Fights', grid: true },
+    color: outcomeColour(outcomes),
+    marks: [
+      Plot.barY(counts, { x: 'survivors', y: 'fights', fill: 'outcome', ...TIP, title: (c: SurvivorCount) => `${c.survivors} alive, ${c.outcome.toLowerCase()}\n${c.fights.toLocaleString('en-US')} fights` }),
+      Plot.ruleY([0]),
     ],
   });
 }

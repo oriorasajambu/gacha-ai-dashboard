@@ -7,6 +7,7 @@
 // reads runs/summaries.json, never waits for it.
 
 import * as duckdb from '@duckdb/duckdb-wasm';
+import type { FightShape } from '../model/fights.ts';
 import ehWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url';
 import mvpWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url';
 import ehWasm from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url';
@@ -195,6 +196,17 @@ export async function runCells(entry: IndexEntry): Promise<CellDetail[]> {
                  mean_rounds, mean_survivors
           FROM read_parquet(${file}) ORDER BY cell_id`);
   return rows as unknown as CellDetail[];
+}
+
+/** One fight run's fights grouped by how they ended, how long they lasted and who was left: a few hundred rows. */
+export async function runFightShapes(entry: IndexEntry): Promise<FightShape[]> {
+  if (entry.rows !== 'fights') return [];
+  const db = await getDb();
+  await db.registerFileURL(entry.file, new URL(entry.file, location.href).href, duckdb.DuckDBDataProtocol.HTTP, false);
+  const rows = await query(db, `
+    SELECT outcome, rounds, survivors, count(*) AS fights
+    FROM read_parquet(${quote(entry.file)}) GROUP BY outcome, rounds, survivors ORDER BY outcome, rounds, survivors`);
+  return rows as unknown as FightShape[];
 }
 
 /** One run's rows as head-to-head pairs them: each fight's cell, seed and outcome, or a count run's cells. */

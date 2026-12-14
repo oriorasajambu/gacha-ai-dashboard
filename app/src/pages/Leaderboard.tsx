@@ -4,7 +4,9 @@ import { isCoreColumn } from '../model/labels.ts';
 import { overview, type Overview } from '../model/overview.ts';
 import type { Tuning } from '../../../ingest/registry.ts';
 import { PlotFigure } from '../components/PlotFigure.tsx';
-import { winRateChart } from '../components/charts.ts';
+import { cellMapChart, cellMapWidth, enemyShiftChart, outcomeChart, winRateChart } from '../components/charts.ts';
+import { cellMap, outcomeView, separatingCells } from '../model/cells.ts';
+import { enemyShift } from '../model/enemies.ts';
 import { useWidth } from '../components/useWidth.ts';
 import { RunDetail } from './RunDetail.tsx';
 import type { Site } from '../data/site.ts';
@@ -13,6 +15,7 @@ import { board, type Filters, type LeaderRow, type SortKey } from '../model/lead
 import { base, count, fixed, pct, ratio, shortHash } from '../model/format.ts';
 import { boardAnchors, elo, statusText } from '../model/ratings.ts';
 import { MIN_ANCHOR_FIGHTS } from '../../../stats/ratings.ts';
+import type { GroupSummary } from '../../../stats/summary.ts';
 
 const COLUMNS: { key: SortKey | null; label: string; title?: string }[] = [
   { key: 'policy', label: 'Policy' },
@@ -28,6 +31,15 @@ const COLUMNS: { key: SortKey | null; label: string; title?: string }[] = [
   { key: null, label: 'Game data' },
 ];
 
+/** The board's charts: one shows at a time, so the page stays short on a phone. */
+export type BoardChart = 'win' | 'cells' | 'outcomes' | 'enemies';
+export const BOARD_CHARTS: { key: BoardChart; label: string }[] = [
+  { key: 'win', label: 'Win rate' },
+  { key: 'cells', label: 'By cell' },
+  { key: 'outcomes', label: 'How fights end' },
+  { key: 'enemies', label: 'Each enemy' },
+];
+
 const COLUMNS_KEY = 'gacha-ai-dashboard.columns';
 const readAllColumns = () => {
   try {
@@ -41,8 +53,9 @@ const readAllColumns = () => {
 export type HrefTo = (page: 'compare' | 'speed' | 'history', extra?: Record<string, string>) => string;
 const plainHref: HrefTo = (page, extra = {}) => `#/${page}${Object.keys(extra).length ? `?${new URLSearchParams(extra)}` : ''}`;
 
-export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = plainHref }: { site: Site; catalog: Catalog; filters: Filters; setFilters: Dispatch<SetStateAction<Filters>>; hrefTo?: HrefTo }) {
+export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = plainHref, chart: startChart = 'win' }: { site: Site; catalog: Catalog; filters: Filters; setFilters: Dispatch<SetStateAction<Filters>>; hrefTo?: HrefTo; chart?: BoardChart }) {
   const [split, setSplit] = useState(false);
+  const [chart, setChart] = useState<BoardChart>(startChart);
   const [allColumns, setAllColumns] = useState(readAllColumns);
   const [selected, setSelected] = useState<string | null>(null);
   const width = useWidth();
@@ -137,7 +150,20 @@ export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = p
         <p className="muted">No row matches these filters{view.hidden ? ` (${view.hidden} hidden)` : ''}.</p>
       ) : (
         <>
-          <PlotFigure label="Win rate of each policy with its 95% interval" deps={[view.rows, split && filters.family === 'all', width]} make={() => winRateChart(view.rows, split && filters.family === 'all', width)} />
+          <div className="segmented chart-pick" role="group" aria-label="Chart">
+            <span className="segmented-label" aria-hidden="true">Chart</span>
+            {BOARD_CHARTS.map((c) => (
+              <button key={c.key} type="button" aria-pressed={chart === c.key} className={chart === c.key ? 'on' : undefined} onClick={() => setChart(c.key)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+          {chart === 'win' && (
+            <PlotFigure label="Win rate of each policy with its 95% interval" deps={[view.rows, split && filters.family === 'all', width]} make={() => winRateChart(view.rows, split && filters.family === 'all', width)} />
+          )}
+          {chart === 'cells' && <CellMapView rows={view.rows} family={filters.family} width={width} />}
+          {chart === 'outcomes' && <OutcomesView rows={view.rows} width={width} />}
+          {chart === 'enemies' && <EnemyShiftView groups={groups} catalog={catalog} filters={filters} width={width} />}
           <div className="table-tools">
             <span className="muted small">Select a policy for its run details.</span>
             <button type="button" className="link" aria-pressed={allColumns} onClick={toggleColumns}>
@@ -178,6 +204,75 @@ export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = p
           <RunDetail row={detail} index={site.index} catalog={catalog} onClose={() => setSelected(null)} />
         </Drawer>
       )}
+    </>
+  );
+}
+
+function CellMapView({ rows, family, width }: { rows: LeaderRow[]; family: string; width: number }) {
+  const map = useMemo(() => cellMap(rows), [rows]);
+  if (map.tiles.length === 0) {
+    return <p className="muted">These rows were summarized before per-cell scores were kept, so there is no cell map yet. Run npm run summarize on the data to add them.</p>;
+  }
+  const top = separatingCells(map);
+  return (
+    <>
+      <p className="muted small">
+        Each square is one policy's success rate on one cell; the stronger the colour, the higher the rate.
+        {top.length > 0 && <> The cells that tell these policies apart most: {top.map((c) => `${c.cell_id} (${Math.round(c.spread * 100)} points from best to worst)`).join(', ')}.</>}
+      </p>
+      <div className="table-scroll" role="region" tabIndex={0} aria-label="Cell map, scrolls sideways">
+        <PlotFigure label="Success rate of each policy on each cell" deps={[map, width]} make={() => cellMapChart(map, width)} />
+      </div>
+      {cellMapWidth(map, width) > width && <p className="muted small">Scroll the map sideways to see every cell.</p>}
+      {family !== 'all' && <p className="note">The map shows every cell; the Cells filter above does not apply to it.</p>}
+      {map.missing.length > 0 && <p className="muted">Not on the map, since their summaries have no per-cell scores yet: {map.missing.join(', ')}.</p>}
+    </>
+  );
+}
+
+function OutcomesView({ rows, width }: { rows: LeaderRow[]; width: number }) {
+  const view = useMemo(() => outcomeView(rows), [rows]);
+  const order = [...new Set(view.points.map((p) => p.label))];
+  return (
+    <>
+      {order.length > 0 ? (
+        <>
+          <p className="muted small">
+            For each policy, how its fights ended: a success, a loss when the round limit ran out, or a loss with every hero dead. Each is the mean over
+            cells, like the win rate.
+          </p>
+          <PlotFigure label="Share of fights by how they ended, each with its 95% interval" deps={[view.points, width]} make={() => outcomeChart(view.points, order, width)} />
+        </>
+      ) : (
+        <p className="muted">No row on this board keeps single fights, so how they ended is not known.</p>
+      )}
+      {view.noInterval.length > 0 && (
+        <p className="note">
+          The two kinds of loss show without an interval for {view.noInterval.join(', ')}: their summaries were written before these intervals were
+          stored. Run npm run summarize on the data to add them.
+        </p>
+      )}
+      {view.withErrors.length > 0 && <p className="note">Fights that ended in an error count as neither kind of loss: {view.withErrors.join(', ')} had some.</p>}
+      {view.countRuns.length > 0 && (
+        <p className="muted">Left out, since they keep only per-cell counts (the hero AI mode) and no outcomes: {view.countRuns.join(', ')}.</p>
+      )}
+    </>
+  );
+}
+
+function EnemyShiftView({ groups, catalog, filters, width }: { groups: readonly GroupSummary[]; catalog: Catalog; filters: Filters; width: number }) {
+  const view = useMemo(() => enemyShift(groups, catalog, filters), [groups, catalog, filters]);
+  if (view.enemies.length < 2) {
+    return <p className="muted">Only one enemy has fought on this cell set, so there is nothing to set beside it.</p>;
+  }
+  return (
+    <>
+      <p className="muted small">
+        Each policy against every enemy on this cell set, whichever enemy the bar above shows. The enemies are different opponents, so this shows how
+        much a policy's win rate moves, not which policy is better; head-to-head pairs fights against one enemy.
+      </p>
+      <PlotFigure label="Win rate of each policy against each enemy, with its 95% interval" deps={[view, width]} make={() => enemyShiftChart(view, width)} />
+      {view.single.length > 0 && <p className="muted">Faced only one of the enemies: {view.single.join(', ')}.</p>}
     </>
   );
 }
