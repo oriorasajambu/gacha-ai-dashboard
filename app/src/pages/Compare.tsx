@@ -7,6 +7,7 @@ import { useWidth } from '../components/useWidth.ts';
 import type { Site } from '../data/site.ts';
 import type { CompareReply, CompareRequest } from '../compare/compare.worker.ts';
 import { policyName, type Catalog } from '../model/catalog.ts';
+import { eloDiff, ratingGap, type RatingGap } from '../model/ratings.ts';
 import { comparability, countRunNote, defaultPair, pickOptions, verdictText } from '../model/compare.ts';
 import { base, count, pct, points, pValue } from '../model/format.ts';
 import type { Filters } from '../model/leaderboard.ts';
@@ -105,14 +106,14 @@ export function ComparePage({ site, catalog, filters, a: wantA, b: wantB, onPick
           {error && <p className="error">The comparison failed: {error}</p>}
           {!result && !error && <p className="muted">Pairing the fights…</p>}
           {result && !result.comparison && <p className="warning">The two groups share no cell, so there is nothing to pair.</p>}
-          {result?.comparison && <ComparisonView c={result.comparison} unpaired={result.unpaired} a={ga} b={gb} la={labelOf(ga)} lb={labelOf(gb)} />}
+          {result?.comparison && <ComparisonView c={result.comparison} unpaired={result.unpaired} a={ga} b={gb} la={labelOf(ga)} lb={labelOf(gb)} gap={ratingGap(site.ratings, ga, gb, catalog)} />}
         </>
       )}
     </>
   );
 }
 
-export function ComparisonView({ c, unpaired, a, b, la, lb }: { c: Comparison; unpaired: Pairing['unpaired']; a: GroupSummary; b: GroupSummary; la: string; lb: string }) {
+export function ComparisonView({ c, unpaired, a, b, la, lb, gap = null }: { c: Comparison; unpaired: Pairing['unpaired']; a: GroupSummary; b: GroupSummary; la: string; lb: string; gap?: RatingGap | null }) {
   const width = useWidth();
   const note = countRunNote(c, a.rows === 'cells', b.rows === 'cells');
   const basis = c.by === 'fight'
@@ -126,6 +127,18 @@ export function ComparisonView({ c, unpaired, a, b, la, lb }: { c: Comparison; u
           {la} minus {lb}: <strong>{points(c.difference.estimate)}</strong> (95% interval {points(c.difference.low)} to {points(c.difference.high)}),
           99% lower bound {points(c.lower_99)}, {pValue(c.p_value)} from {count(c.permutations)} sign-flip permutations; {basis}.
         </p>
+        {gap && (
+          <p className="rating-gap">
+            {gap.ok ? (
+              <>
+                Rating gap, {la} minus {lb}: <strong>{eloDiff(gap.difference)}</strong> (95% range {eloDiff(gap.low)} to {eloDiff(gap.high)}), from
+                every fight in their rating fit, not only the shared ones above.
+              </>
+            ) : (
+              <span className="muted">No rating gap: {gap.reason}</span>
+            )}
+          </p>
+        )}
         {(unpaired.a > 0 || unpaired.b > 0) && (
           <p className="note">
             Left out because the other group has no partner for them: {count(unpaired.a)} of A's fights and {count(unpaired.b)} of B's.

@@ -14,6 +14,7 @@
     "sweep": "node scripts/sweep.ts",
     "stamp": "node scripts/stamp.ts",
     "summarize": "node scripts/summarize.ts",
+    "calibrate": "node scripts/calibrate.ts",
     "build": "vite build",
     "dash": "npm run build && node scripts/dash.ts"
   },

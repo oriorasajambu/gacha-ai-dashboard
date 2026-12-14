@@ -58,9 +58,23 @@ export interface CellDef {
 export interface Anchor {
   policy: string;
   version: string;
-  /** Fixed rating, or null until phase 4 calibrates it. */
+  /** Fixed rating, or null until it is calibrated (npm run calibrate). */
   rating: number | null;
   fixed: boolean;
+  /** Where a calibrated rating came from, written by npm run calibrate. */
+  calibrated?: AnchorCalibration;
+}
+
+export interface AnchorCalibration {
+  /** The game data the calibration fights were fought on. */
+  data_hash: string;
+  /** The party policies fought against both enemies, and their fights against them. */
+  parties: string[];
+  fights: number;
+  /** The 95% range of the calibrated rating from the refits. */
+  low: number;
+  high: number;
+  at: string;
 }
 
 export interface CellSetDef {
@@ -214,11 +228,29 @@ function anchors(value: unknown, where: string): Anchor[] {
     const raw = record(a, `${where}.anchors[${i}]`);
     const rating = raw.rating === null || raw.rating === undefined ? null : raw.rating;
     if (rating !== null && typeof rating !== 'number') fail(where, 'an anchor rating is a number or null');
+    if (raw.fixed === true && rating === null) fail(where, 'a fixed anchor needs its rating');
+    let calibrated: AnchorCalibration | undefined;
+    if (raw.calibrated !== undefined) {
+      const c = record(raw.calibrated, `${where}.anchors[${i}].calibrated`);
+      const n = (k: string) => {
+        if (typeof c[k] !== 'number') fail(where, `anchors[${i}].calibrated.${k} must be a number`);
+        return c[k] as number;
+      };
+      calibrated = {
+        data_hash: str(c.data_hash, `${where}.anchors[${i}].calibrated.data_hash`),
+        parties: strList(c.parties, `${where}.anchors[${i}].calibrated.parties`),
+        fights: n('fights'),
+        low: n('low'),
+        high: n('high'),
+        at: str(c.at, `${where}.anchors[${i}].calibrated.at`),
+      };
+    }
     return {
       policy: str(raw.policy, `${where}.anchors[${i}].policy`),
       version: String(raw.version),
       rating: rating as number | null,
       fixed: raw.fixed === true,
+      ...(calibrated ? { calibrated } : {}),
     };
   });
 }

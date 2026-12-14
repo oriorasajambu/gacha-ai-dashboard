@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import type { GroupSummary } from '../../../stats/summary.ts';
 import { PlotFigure } from '../components/PlotFigure.tsx';
-import { historyChart } from '../components/charts.ts';
+import { historyChart, ratingHistoryChart } from '../components/charts.ts';
+import { elo, ratingHistory } from '../model/ratings.ts';
 import { useWidth } from '../components/useWidth.ts';
 import type { Site } from '../data/site.ts';
 import type { Catalog } from '../model/catalog.ts';
@@ -25,6 +26,7 @@ export function HistoryPage({ site, catalog, filters, policy: wantPolicy, onPoli
   const policies = useMemo(() => historyPolicies(groups, cellSetId, filters.enemy, catalog), [groups, cellSetId, filters.enemy, catalog]);
   const policy = policies.some((p) => p.id === wantPolicy) ? wantPolicy! : (policies[0]?.id ?? '');
   const view = useMemo(() => historyView(groups, policy, cellSetId, filters.enemy), [groups, policy, cellSetId, filters.enemy]);
+  const rated = useMemo(() => ratingHistory(site.ratings, policy, cellSetId, catalog), [site.ratings, policy, cellSetId, catalog]);
 
   if (policies.length === 0) return <p className="muted">No party policy has runs on this cell set against this enemy.</p>;
   return (
@@ -78,6 +80,24 @@ export function HistoryPage({ site, catalog, filters, policy: wantPolicy, onPoli
           })}
         </tbody>
       </table>
+
+      <h3>Rating over time</h3>
+      {rated.points.length === 0 ? (
+        <p className="muted">
+          {rated.unrated > 0
+            ? 'No version of this policy has a rating on this cell set yet: it is unanchored or has too few fights against the anchors.'
+            : 'No rating on this cell set yet.'}
+        </p>
+      ) : (
+        <>
+          <p className="note">
+            Each point is one version's rating on one game data, with its 95% range. Dashed lines are the anchors
+            {rated.anchors.length > 0 && ` (${rated.anchors.map((a) => `${a.label} at ${elo(a.rating)}`).join(', ')})`}, which never move.
+            {rated.unrated > 0 && ` ${rated.unrated} more ${rated.unrated === 1 ? 'version has' : 'versions have'} no rating yet.`}
+          </p>
+          <PlotFigure label="Rating of each version over time, with its 95% range and the anchors" deps={[rated, width]} make={() => ratingHistoryChart(rated.points, rated.anchors, width)} />
+        </>
+      )}
     </>
   );
 }

@@ -6,8 +6,8 @@ Working notes for this repository: the benchmark dashboard for the battle AI of
 short list of things that are easy to get wrong.
 
 Phase 1 (the data foundation) is merged; phase 2 (the stats library, the site and local mode) is
-in review, and phase 3 (head-to-head, run history and regression flags) is stacked on it. See the
-epic and README's Status.
+in review, phase 3 (head-to-head, run history and regression flags) is stacked on it, and phase 4
+(ratings) on phase 3. See the epic and README's Status.
 
 ## What is benchmarked
 
@@ -115,6 +115,28 @@ evals, no reported numbers from elsewhere.
   Ingest recomputes the lines its new runs touch (reading older rows through `DataStore.readRows`);
   `npm run summarize` recomputes every line. A summary written before phase 3 has no `regression`
   field, which the site shows as "not checked yet".
+- Ratings (`stats/ratings.ts`, written to `runs/ratings.json`): one fit per scope, a cell set
+  version and game data hash, over every run group in it whatever the enemy. A player is
+  `policy@version` on either side, so Axion's rules as a party and as an enemy are one player, and
+  self-play links learned versions. P(party scores) = logistic(ln10/400 x (party - enemy + cell)).
+  A success is a win, a round-limit loss without success half a win, anything else a loss; a count
+  run has no draws. The summary keeps per-cell `scores` ([wins, draws, losses]) for this; a summary
+  without them is left out of the fit.
+- The fit is Newton's method with a weak prior (sd 1000, at 1500 for policies and 0 for cells) so a
+  perfect record stays finite. Whether a policy is pinned to the anchors is decided exactly, from
+  the null space of the information matrix, not from the prior: a party that only ever meets fixed
+  enemies is unanchored, because easier cells and a stronger party look the same. A pairing where
+  one policy plays both sides (the ladder's `axion` party against `axion@1`) ties the cells down.
+- Ranges: 1,000 refits (cells with replacement, then each matchup's fights redrawn), seeded with
+  `ratings/<scope key>`. Pair differences come from the same refits. Status is `anchor`, `rated`,
+  `few_fights` (under 1,000 fights against fixed anchors, number hidden) or `unanchored`.
+- Ingest fits again the scopes its new runs touch and any scope whose fixed anchors changed in the
+  registry; `npm run summarize` fits every scope.
+- Calibration (`stats/calibration.ts`, `npm run calibrate`, the `calibrate` workflow) uses only
+  parties that fought both the anchor being calibrated and a fixed anchor, on one game data hash,
+  each on the cells it played against all of them. `--write` changes only that anchor's line in
+  `registry/cellsets.yaml`; anchors are not part of a cell set's version, so freezing one leaves
+  every run comparable. A frozen anchor is refused if calibrated again.
 
 ### Site
 
@@ -168,6 +190,9 @@ Edge).
 - Gate 3: `tests/fixtures/regression/` holds four drops of one policy on `rollout-mini`, one of
   them a planted regression and one on new game data (its README gives the outcomes);
   `tests/regression.test.ts` must flag the planted one and only it.
+- Gate 4: `tests/ratings.test.ts` draws a league from known ratings and must recover them within
+  their ranges, keep the anchors fixed, narrow every range as fights are added, and calibrate
+  Axion's rules back to the rating it was drawn with.
 - No browser runs in CI or in this sandbox; `tests/pages.test.tsx` renders the pages to HTML in
   Node.
 - Seeded randomness only in tests, so a bootstrap result is reproducible.

@@ -9,6 +9,7 @@
 import { convert, ConvertError, parseStamp, STAMP_SUFFIX, StampError, type OutputFiles } from '../converters/index.ts';
 import { SUMMARIES_PATH, groupId, newer, summarize, type GroupSummary, type Summaries } from '../stats/summary.ts';
 import { flagRegressions } from '../stats/regression.ts';
+import { RATINGS_PATH, updateRatings, type RatingsFile } from '../stats/ratings.ts';
 import { tableOf, type Table } from './columns.ts';
 import type { Registry } from './registry.ts';
 import type { IndexEntry, Ledger, RunIndex, RunV1 } from './types.ts';
@@ -272,7 +273,7 @@ export function rowObjects(table: Table): Record<string, unknown>[] {
  * its newest run; when the run just stored is older than one already there, only the run count moves.
  * The regression flags of every line a touched group belongs to are worked out again.
  */
-async function updateSummaries(store: DataStore, runs: IndexEntry[], accepted: Accepted[], now: string): Promise<void> {
+async function updateSummaries(store: DataStore, runs: IndexEntry[], accepted: Accepted[], now: string): Promise<{ groups: GroupSummary[]; touched: Set<string> }> {
   const text = await store.readText(SUMMARIES_PATH);
   const stored = text ? (JSON.parse(text) as Summaries).groups : [];
   const byGroup = new Map<string, GroupSummary>(stored.map((g) => [g.group_id, g]));
@@ -303,6 +304,18 @@ async function updateSummaries(store: DataStore, runs: IndexEntry[], accepted: A
   const sorted = [...byGroup.values()].sort((x, y) => x.group_id.localeCompare(y.group_id));
   const groups = await flagRegressions(sorted, rowsOf, touched);
   await store.writeText(SUMMARIES_PATH, `${JSON.stringify({ schema: 'gacha-ai-bench/summaries/v1', generated_at: now, groups } satisfies Summaries, null, 2)}\n`);
+  return { groups, touched };
+}
+
+/**
+ * Rates again every scope (a cell set version on one game data hash) the new runs touched, and any whose
+ * anchors the registry has changed since, from the per-cell scores in the summaries.
+ */
+async function writeRatings(store: DataStore, registry: Registry, groups: GroupSummary[], now: string, touched?: Set<string>): Promise<void> {
+  const text = await store.readText(RATINGS_PATH);
+  const stored = text ? (JSON.parse(text) as RatingsFile) : null;
+  const ratings = updateRatings(groups, (id) => registry.cellSets.get(id)?.anchors ?? [], stored, now, touched);
+  await store.writeText(RATINGS_PATH, `${JSON.stringify(ratings, null, 2)}\n`);
 }
 
 export function emptyIndex(now: string): RunIndex {
@@ -355,7 +368,8 @@ export async function ingest(files: InputFile[], options: IngestOptions): Promis
   if (plan.accepted.length) {
     const runs = [...byId.values()].sort((x, y) => x.run_id.localeCompare(y.run_id));
     await store.writeText(INDEX_PATH, `${JSON.stringify({ schema: 'gacha-ai-bench/index/v1', generated_at: now, runs } satisfies RunIndex, null, 2)}\n`);
-    await updateSummaries(store, runs, plan.accepted.map((a) => ({ ...a, entry: byId.get(a.run.run_id)! })), now);
+    const { groups, touched } = await updateSummaries(store, runs, plan.accepted.map((a) => ({ ...a, entry: byId.get(a.run.run_id)! })), now);
+    await writeRatings(store, registry, groups, now, touched);
   }
   if (plan.rejected.length) await rebuildNeedsFixingIndex(store, now);
   if (options.ledgerKey) {

@@ -20,6 +20,21 @@ on:
       enemies:
         description: Enemy policies, comma-separated (empty for the cell set's own list)
         required: false
+  # The calibration workflow fights its sweep through this one.
+  workflow_call:
+    inputs:
+      cell_set:
+        type: string
+        required: true
+      party:
+        type: string
+        required: false
+      enemies:
+        type: string
+        required: false
+    secrets:
+      GAME_READ_TOKEN:
+        required: true
 
 permissions:
   contents: write

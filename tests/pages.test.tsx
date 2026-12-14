@@ -15,8 +15,10 @@ import { cellSetOptions, enemyOptions } from '../app/src/model/leaderboard.ts';
 import { SUMMARIES_PATH, type GroupSummary } from '../stats/summary.ts';
 import { ComparePage, ComparisonView } from '../app/src/pages/Compare.tsx';
 import { HistoryPage } from '../app/src/pages/History.tsx';
+import { RatingsPage } from '../app/src/pages/Ratings.tsx';
 import { compare, pair, type Side } from '../stats/paired.ts';
 import { fixtureDrop, MemoryStore, testRegistry } from './helpers.ts';
+import { RATINGS_PATH } from '../stats/ratings.ts';
 
 let shared: Promise<Site> | undefined;
 const fixtureSite = () => (shared ??= loadFixtureSite());
@@ -32,6 +34,7 @@ async function loadFixtureSite(): Promise<Site> {
     registry,
     registryError: null,
     local: null,
+    ratings: JSON.parse(store.texts.get(RATINGS_PATH)!),
   };
 }
 
@@ -97,6 +100,8 @@ describe('the pages', () => {
     expect(html).toContain('Dashed lines mark a change');
     expect(html).toContain('−75.0 points');
     expect(html).toContain('first of its line');
+    expect(html).toContain('Rating over time');
+    expect(html).toMatch(/rating on this cell set yet/);
   });
 
   it('render head-to-head with a warning for mismatched game data, and block another cell set', async () => {
@@ -128,6 +133,30 @@ describe('the pages', () => {
     expect(html).toContain('99% lower bound');
   });
 
+  it('render the ratings page with its anchor locked and the rest unanchored', async () => {
+    const site = await fixtureSite();
+    const html = renderToStaticMarkup(<RatingsPage site={site} catalog={site.registry!} filters={filtersFor(site, 'rollout-mini')} scope={null} onScope={noop} />);
+    expect(html).toContain('aria-label="fixed anchor"');
+    expect(html).toContain('Hybrid enemy 4');
+    expect(html).toContain('Unanchored: no chain of fights ties it to an anchor');
+    expect(html).toContain('1,000 refits');
+    const board = renderToStaticMarkup(<LeaderboardPage site={site} catalog={site.registry!} filters={filtersFor(site, 'rollout-mini')} setFilters={noop} />);
+    expect(board).toContain('Ratings are pinned to');
+    expect(board).toContain('unanchored');
+    // Nothing on the fixture board is rated, so it falls back to sorting by win rate.
+    expect(board).toMatch(/aria-sort="descending">Win rate/);
+  });
+
+  it('put the rating gap beside the head-to-head headline, or say why there is none', () => {
+    const counts = (s: number): Side => ({ rows: 'cells', cells: [{ cell_id: 'f', family: 'VICTORY', fights: 10, successes: s }] });
+    const c = compare(pair(counts(8), counts(2)), 'counts')!;
+    const g = { rows: 'cells' } as unknown as GroupSummary;
+    const html = renderToStaticMarkup(<ComparisonView c={c} unpaired={{ a: 0, b: 0 }} a={g} b={g} la="A" lb="B" gap={{ ok: true, difference: 42.4, low: 10.2, high: 77.9 }} />);
+    expect(html).toContain('Rating gap, A minus B: <strong>+42</strong> (95% range +10 to +78)');
+    const none = renderToStaticMarkup(<ComparisonView c={c} unpaired={{ a: 0, b: 0 }} a={g} b={g} la="A" lb="B" gap={{ ok: false, reason: 'Not rated yet.' }} />);
+    expect(none).toContain('No rating gap: Not rated yet.');
+  });
+
   it('say a count-run comparison has no agreement table instead of showing zeros', () => {
     const counts = (s: number): Side => ({ rows: 'cells', cells: [{ cell_id: 'f', family: 'VICTORY', fights: 10, successes: s }] });
     const c = compare(pair(counts(8), counts(2)), 'counts')!;
@@ -148,5 +177,5 @@ async function loadRegressionSite(): Promise<Site> {
   for (const [dir, now] of [['v1-baseline', '2026-12-01'], ['v2-planted', '2026-12-08'], ['v3-steady', '2026-12-10'], ['v3-new-game', '2026-12-11']]) {
     await ingest(await fixtureDrop(`regression/${dir}`), { store, registry, now: `${now}T12:00:00.000Z` });
   }
-  return { index: JSON.parse(store.texts.get(INDEX_PATH)!), summaries: JSON.parse(store.texts.get(SUMMARIES_PATH)!), fixing: null, registry, registryError: null, local: null };
+  return { index: JSON.parse(store.texts.get(INDEX_PATH)!), summaries: JSON.parse(store.texts.get(SUMMARIES_PATH)!), fixing: null, registry, registryError: null, local: null, ratings: JSON.parse(store.texts.get(RATINGS_PATH)!) };
 }

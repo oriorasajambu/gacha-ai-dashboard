@@ -8,9 +8,12 @@ import type { Site } from '../data/site.ts';
 import { TUNING_LABELS, type Catalog } from '../model/catalog.ts';
 import { board, type Filters, type LeaderRow, type SortKey } from '../model/leaderboard.ts';
 import { base, count, fixed, pct, ratio, shortHash } from '../model/format.ts';
+import { boardAnchors, elo, statusText } from '../model/ratings.ts';
+import { MIN_ANCHOR_FIGHTS } from '../../../stats/ratings.ts';
 
 const COLUMNS: { key: SortKey | null; label: string; title?: string }[] = [
   { key: 'policy', label: 'Policy' },
+  { key: 'rating', label: 'Rating', title: 'Bradley-Terry rating on the Elo scale, anchored to the scripted enemies, with its 95% range. Fitted per cell set version and game data' },
   { key: 'win_rate', label: 'Win rate', title: 'Mean over cells of each cell’s success rate, with its 95% interval' },
   { key: 'cells', label: 'Cells' },
   { key: 'fights', label: 'Fights' },
@@ -27,14 +30,17 @@ export function LeaderboardPage({ site, catalog, filters, setFilters }: { site: 
   const [selected, setSelected] = useState<string | null>(null);
   const width = useWidth();
   const groups = site.summaries?.groups ?? [];
-  const view = useMemo(() => board(groups, catalog, filters), [groups, catalog, filters]);
+  const view = useMemo(() => board(groups, catalog, filters, site.ratings), [groups, catalog, filters, site.ratings]);
+  const anchors = boardAnchors(catalog, filters.cellSet.split('@')[0]!);
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
 
   if (groups.length === 0) {
     return <p className="muted">No runs are stored yet. Run a sweep, or drop balance-cli output in local mode.</p>;
   }
-  const sortBy = (key: SortKey) => set(filters.sort === key ? { descending: !filters.descending } : { sort: key, descending: key !== 'policy' });
+  const sortBy = (key: SortKey) => set(view.sort === key ? { sort: key, descending: !filters.descending } : { sort: key, descending: key !== 'policy' });
   const detail = view.rows.find((r) => r.group.group_id === selected) ?? null;
+  // A board that fell back from rating to win rate sorts it best first.
+  const sortDescending = view.sort === filters.sort ? filters.descending : true;
 
   return (
     <>
@@ -75,6 +81,25 @@ export function LeaderboardPage({ site, catalog, filters, setFilters }: { site: 
         </label>
       </div>
 
+      {anchors.length > 0 && (
+        <p className="anchors">
+          Ratings are pinned to{' '}
+          {anchors.map((a, i) => (
+            <span key={a.label}>
+              {i > 0 && ' and '}
+              {a.fixed ? (
+                <span title="An anchor: its rating is fixed and never fitted">
+                  <LockMark /> {a.label} at {elo(a.rating)}
+                </span>
+              ) : (
+                <span className="muted" title="Fitted like any other policy until npm run calibrate freezes it">{a.label} (not calibrated yet)</span>
+              )}
+            </span>
+          ))}
+          .
+        </p>
+      )}
+
       {view.warnings.map((w) => (
         <p key={w} className="warning">{w}</p>
       ))}
@@ -88,9 +113,9 @@ export function LeaderboardPage({ site, catalog, filters, setFilters }: { site: 
             <thead>
               <tr>
                 {COLUMNS.map((c) => (
-                  <th key={c.label} title={c.title} className={c.key ? 'sortable' : undefined} onClick={c.key ? () => sortBy(c.key!) : undefined} aria-sort={c.key === filters.sort ? (filters.descending ? 'descending' : 'ascending') : undefined}>
+                  <th key={c.label} title={c.title} className={c.key ? 'sortable' : undefined} onClick={c.key ? () => sortBy(c.key!) : undefined} aria-sort={c.key === view.sort ? (sortDescending ? 'descending' : 'ascending') : undefined}>
                     {c.label}
-                    {c.key === filters.sort ? (filters.descending ? ' ▼' : ' ▲') : ''}
+                    {c.key === view.sort ? (sortDescending ? ' ▼' : ' ▲') : ''}
                   </th>
                 ))}
               </tr>
@@ -125,6 +150,7 @@ function BoardRow({ row: r, selected, onSelect }: { row: LeaderRow; selected: bo
           </span>
         )}
       </td>
+      <RatingCell row={r} />
       <td className="num" title={base(r.fights, r.cells)}>
         {pct(r.estimate)} <span className="muted">({pct(r.low)} to {pct(r.high)})</span>
       </td>
@@ -137,5 +163,38 @@ function BoardRow({ row: r, selected, onSelect }: { row: LeaderRow; selected: bo
       <td className={`num${speed !== null && speed > 2 ? ' over' : ''}`}>{speed === null ? <span className="muted">–</span> : ratio(speed)}</td>
       <td className="muted" title={g.data_hash}>{g.content_version ?? shortHash(g.data_hash)}</td>
     </tr>
+  );
+}
+
+export function LockMark() {
+  return (
+    <svg className="lock" viewBox="0 0 12 14" width="10" height="12" role="img" aria-label="fixed anchor">
+      <path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="1" y="6" width="10" height="8" rx="1.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+function RatingCell({ row: r }: { row: LeaderRow }) {
+  const p = r.rating;
+  if (!p) return <td className="num muted" title="Not rated yet">–</td>;
+  if (p.status === 'anchor') {
+    return (
+      <td className="num" title="An anchor: its rating is fixed and never fitted">
+        <LockMark /> {elo(p.rating)}
+      </td>
+    );
+  }
+  if (p.rating === null) {
+    return (
+      <td className="num muted" title={statusText(p, MIN_ANCHOR_FIGHTS)}>
+        {p.status === 'unanchored' ? 'unanchored' : 'too few fights'}
+      </td>
+    );
+  }
+  return (
+    <td className="num" title={`${count(p.anchor_fights)} fights against the anchors`}>
+      {elo(p.rating)} <span className="muted">({elo(p.low)} to {elo(p.high)})</span>
+    </td>
   );
 }

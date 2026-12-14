@@ -5,7 +5,14 @@ import type { Tuning } from '../../../ingest/registry.ts';
 
 export interface Catalog {
   policies: ReadonlyMap<string, { name: string; tuning: Tuning }>;
-  cellSets: ReadonlyMap<string, { name: string; split: string; version: string }>;
+  cellSets: ReadonlyMap<string, { name: string; split: string; version: string; anchors?: readonly CatalogAnchor[] }>;
+}
+
+export interface CatalogAnchor {
+  policy: string;
+  version: string;
+  rating: number | null;
+  fixed: boolean;
 }
 
 export const EMPTY_CATALOG: Catalog = { policies: new Map(), cellSets: new Map() };

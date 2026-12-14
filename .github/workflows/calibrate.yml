@@ -1,0 +1,89 @@
+# Calibrates a cell set's anchor that is not fixed yet (Axion's rules): optionally fights the calibration
+# sweep first (the party policies against the hybrid tuning and Axion's rules, through balance-cli's
+# --enemy-selector, on the same cells and seeds), then fits the anchor's rating from the data branch and
+# pushes the frozen value to a branch of its own for review. Nothing lands on main without a pull request.
+#
+# A calibrated anchor is frozen: the script refuses to calibrate it again. A changed rules policy is a new
+# version with an anchor of its own.
+name: Calibrate an anchor
+
+on:
+  workflow_dispatch:
+    inputs:
+      cell_set:
+        description: Cell set in registry/cellsets.yaml
+        default: ladder
+        required: true
+      sweep:
+        description: Fight the calibration sweep first
+        type: boolean
+        default: true
+      party:
+        description: Party policies for the sweep, comma-separated (empty for the cell set's own list)
+        required: false
+      enemies:
+        description: Enemy policies for the sweep
+        default: hybrid@4,axion@1
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  sweep:
+    if: inputs.sweep
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/sweep.yml
+    with:
+      cell_set: ${{ inputs.cell_set }}
+      party: ${{ inputs.party }}
+      enemies: ${{ inputs.enemies }}
+    secrets:
+      GAME_READ_TOKEN: ${{ secrets.GAME_READ_TOKEN }}
+
+  calibrate:
+    needs: sweep
+    if: always() && (needs.sweep.result == 'success' || needs.sweep.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Check the data branch out
+        run: |
+          git fetch --quiet --no-tags --depth 1 origin data
+          git worktree add --detach .data FETCH_HEAD
+
+      - name: Calibrate
+        env:
+          CELL_SET: ${{ inputs.cell_set }}
+        run: npm run --silent calibrate -- --data .data --cell-set "$CELL_SET" --write | tee calibration.txt
+
+      - name: Push the frozen value to a branch
+        env:
+          CELL_SET: ${{ inputs.cell_set }}
+        run: |
+          branch="calibrate/${CELL_SET}-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$branch"
+          git add registry/cellsets.yaml
+          git commit --quiet --message "Calibrate the anchor of ${CELL_SET}" --message "$(cat calibration.txt)"
+          git push --quiet origin "$branch"
+          {
+            echo "### Calibration of ${CELL_SET}"
+            echo ""
+            cat calibration.txt
+            echo ""
+            echo "Pushed to \`${branch}\`. Open a pull request from it; once it merges, run \`npm run summarize\` on the data (or the next ingest does it) to rate every scope against the frozen value."
+          } >> "$GITHUB_STEP_SUMMARY"
