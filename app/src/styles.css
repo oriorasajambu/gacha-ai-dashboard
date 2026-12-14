@@ -113,3 +113,7 @@ dl.facts dd { margin: 0; overflow-wrap: anywhere; }
 table.agreement { border-collapse: collapse; margin: 0.4rem 0 1rem; font-variant-numeric: tabular-nums; }
 table.agreement th, table.agreement td { padding: 0.3rem 0.8rem; border: 1px solid var(--line); text-align: right; }
 table.agreement th { color: var(--muted); font-weight: 600; }
+.lock { vertical-align: -1px; color: var(--muted); }
+.anchors { font-size: 0.9rem; margin: 0.25rem 0 0.75rem; }
+.rating-gap { margin-top: 0.25rem; }
+.small { font-size: 0.85rem; }

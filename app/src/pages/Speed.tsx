@@ -10,7 +10,7 @@ import { speedView, SPEED_LIMIT, type SpeedMetric } from '../model/speed.ts';
 export function SpeedPage({ site, catalog, filters }: { site: Site; catalog: Catalog; filters: Filters }) {
   const [metric, setMetric] = useState<SpeedMetric>('fight');
   const width = useWidth();
-  const rows = useMemo(() => board(site.summaries?.groups ?? [], catalog, filters).rows, [site, catalog, filters]);
+  const rows = useMemo(() => board(site.summaries?.groups ?? [], catalog, filters, site.ratings).rows, [site, catalog, filters]);
   const view = useMemo(() => speedView(rows, metric), [rows, metric]);
   const over = view.points.filter((p) => p.overLimit);
 

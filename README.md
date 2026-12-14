@@ -14,8 +14,10 @@ is built: the schema, the registry, the converters, the one ingest step, the swe
 around them. Phase 2 ([#3](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/3)) adds the
 stats library, the site with its leaderboard, local mode with the drop zone, and the Pages deploy.
 Phase 3 ([#4](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/4)) adds the paired
-statistics, head-to-head, run history and the regression flags written at ingest. Ratings come in
-phase 4. The plan is the epic,
+statistics, head-to-head, run history and the regression flags written at ingest. Phase 4
+([#5](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/5)) adds the ratings: the fit at
+ingest, the Ratings page, the rating column, rating history and the calibration of Axion's rules. The
+plan is the epic,
 [#1](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/1); its four phases are its
 sub-issues.
 
@@ -33,6 +35,9 @@ sub-issues.
   policy version against one enemy version on one cell set version and game data hash), with the win
   rate and its bootstrap interval, the split by cell family, the other measures and the speed ratio.
   The leaderboard reads only this file.
+- **Ratings at ingest:** ingest also writes `runs/ratings.json`, one Bradley-Terry fit per cell set
+  version and game data hash, over every enemy policy and every self-play fight, with each policy's
+  95% range from 1,000 refits.
 - **Site:** a static React app. DuckDB-Wasm, in its own Web Worker, registers every Parquet file by
   URL and reads one only when a page needs its fights, such as a row's per-cell detail. (DuckDB-Wasm
   loads its Parquet reader from DuckDB's extension site on first use.) GitHub Pages publishes the
@@ -46,13 +51,13 @@ policies.
 
 | Page | What it shows | Phase |
 |---|---|---|
-| Leaderboard | One row per run group on the chosen cell set and enemy: win rate as a point with its 95% whisker, cells and fights, coverage, error rate, rounds, survivors, speed, game data. Filters, sorting, a split by cell family, and each row's per-cell detail | 2 |
+| Leaderboard | One row per run group on the chosen cell set and enemy: rating, win rate as a point with its 95% whisker, cells and fights, coverage, error rate, rounds, survivors, speed, game data. Sorted by rating (by win rate when nothing is rated), with the anchors and their lock mark above. Filters, a split by cell family, and each row's per-cell detail | 2, 4 |
 | Win rate vs speed | Each timed run group's win rate against its time per fight or per action, as a multiple of the rules policy on the same machine, with GachaGameKMP's 2x limit | 2 |
 | Needs fixing | Every rejected group with its errors and the command to ingest it again | 2 |
 | Drop files | Local mode only: drop stamped output or run files, checked and stored into your data checkout | 2 |
-| Head-to-head | Two run groups, paired fight by fight: the difference, its interval, the 99% lower bound, the cells where they disagree | 3 |
-| Run history | One policy over time, with markers where the game data, cell set or enemy changed, and regression flags | 3 |
-| Ratings | Bradley-Terry ratings on the Elo scale, anchored to the scripted enemies | 4 |
+| Head-to-head | Two run groups, paired fight by fight: the difference, its interval, the 99% lower bound, the cells where they disagree, and the rating gap with its range | 3, 4 |
+| Run history | One policy over time, with markers where the game data, cell set or enemy changed, and regression flags; below, its rating per version with each anchor as a dashed line | 3, 4 |
+| Ratings | Bradley-Terry ratings on the Elo scale with a difficulty term per cell, anchored to the scripted enemies: each policy's rating, 95% range, fights against the anchors and why an unrated one has no number, per game data | 4 |
 
 The cell-set picker lists holdout sets first; a calibration set carries a note that policies were
 tuned on it. Rows fought on different game data or against different enemy versions are shown with
@@ -66,11 +71,11 @@ a warning; different cell sets or enemy policies are never on one board.
 | `registry/` | `cellsets.yaml` (cell sets, seed roots, anchors, the sweep's pairs) and `policies.yaml` (every policy, its versions, artifact hashes and how `balance-cli` plays it) |
 | `converters/` | `rollout`, `utility-ai` and `hero-ai` output to schema v1, driven by a `.bench.json` stamp |
 | `ingest/` | The one ingest step: grouping, the checks, Parquet columns, the index, ledger, summaries and needs-fixing list. No Node imports, so the browser's drop zone runs the same code |
-| `stats/` | Seeded randomness, the per-cell win rate and its two-level bootstrap, the run group summary, the paired head-to-head statistics and the regression flags |
+| `stats/` | Seeded randomness, the per-cell win rate and its two-level bootstrap, the run group summary, the paired head-to-head statistics, the regression flags, the rating fit (`ratings.ts`) and Axion's calibration (`calibration.ts`) |
 | `app/` | The site: React and TypeScript on Vite. `app/src/model/` holds the pages' logic as plain functions, tested in Node |
-| `scripts/` | `sweep`, `ingest`, `stamp`, `summarize`, `dash` and `publish-data.sh` |
-| `tests/` | Vitest, with fixtures copied from GachaGameKMP (`tests/fixtures/README.md` says where from). `tests/fixtures/leaderboard/` is Gate 2's hand-checked leaderboard, `tests/fixtures/regression/` Gate 3's planted regression |
-| `.github/workflows/` | `test`, `sweep` (by hand for now), `ingest` (hand drops under `drop/`) and `pages` (the site) |
+| `scripts/` | `sweep`, `ingest`, `stamp`, `summarize`, `calibrate`, `dash` and `publish-data.sh` |
+| `tests/` | Vitest, with fixtures copied from GachaGameKMP (`tests/fixtures/README.md` says where from). `tests/fixtures/leaderboard/` is Gate 2's hand-checked leaderboard, `tests/fixtures/regression/` Gate 3's planted regression; `tests/ratings.test.ts` is Gate 4 |
+| `.github/workflows/` | `test`, `sweep` (by hand for now), `ingest` (hand drops under `drop/`), `calibrate` (Axion's rating, by hand) and `pages` (the site) |
 | `runs/`, `needs_fixing/` | On the `data` branch only |
 
 ## Build and run
@@ -110,8 +115,29 @@ writes the Parquet, index and summaries straight into it. To publish what you ad
 `scripts/publish-data.sh .data "what changed"` (it needs push rights; it writes the data branch as
 one fresh commit, as CI does).
 
-`npm run summarize -- --data .data` recomputes `runs/summaries.json` from the stored Parquet, for
-when the stats library changes.
+`npm run summarize -- --data .data` recomputes `runs/summaries.json` and `runs/ratings.json` from
+the stored Parquet, for when the stats library changes.
+
+### Ratings and the anchors
+
+A rating is fitted per cell set version and game data hash, from every run group there: the hybrid
+tuning is fixed at 1500, and a run of Axion's rules as a party (or any self-play) ties the cells'
+difficulty down, so a sweep needs a pairing like the ladder's (`axion` as a party, `hybrid@4` and
+`axion@1` as enemies) before anything is rated. A win scores 1, a loss at the round limit half, any
+other loss 0. A policy shows a number once it has 1,000 fights against the fixed anchors; one with no
+chain of fights to an anchor shows as unanchored.
+
+Axion's rules are fitted like any other policy until they are calibrated once and frozen:
+
+```sh
+npm run calibrate -- --data .data --cell-set ladder           # prints the rating and its range
+npm run calibrate -- --data .data --cell-set ladder --write   # freezes it in registry/cellsets.yaml
+```
+
+The `calibrate` workflow does both in CI: it can run the calibration sweep first, then pushes a
+`calibrate/<cell set>-<run>` branch with the one changed registry line for review. Once that merges,
+the next ingest (or `npm run summarize`) fits every scope again with Axion fixed. A frozen anchor is
+never calibrated again; a changed policy is a new version with its own anchor.
 
 ### The data branch
 

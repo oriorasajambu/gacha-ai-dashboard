@@ -47,6 +47,12 @@ export interface GroupSummary {
    * first of its line or when the two share no cell. Missing from summaries written before phase 3.
    */
   regression?: Regression | null;
+  /**
+   * Per cell, [wins, draws, losses] for the ratings fit: a success is a win, a round-limit loss a draw,
+   * anything else (every hero dead, an error) a loss. A count run keeps no outcomes, so its failures are
+   * all losses. Missing from summaries written before phase 4.
+   */
+  scores?: Record<string, [number, number, number]>;
 }
 
 export interface Summaries {
@@ -72,6 +78,7 @@ interface Acc {
   fights: number;
   successes: number;
   errors: number;
+  draws: number;
   rounds: { sum: number; n: number };
   hp: { sum: number; n: number };
   survivors: { sum: number; n: number };
@@ -83,7 +90,7 @@ function tally(entry: IndexEntry, rows: readonly Row[]): Map<string, Acc> {
     const id = String(r.cell_id);
     let a = cells.get(id);
     if (!a) {
-      a = { family: String(r.family), fights: 0, successes: 0, errors: 0, rounds: { sum: 0, n: 0 }, hp: { sum: 0, n: 0 }, survivors: { sum: 0, n: 0 } };
+      a = { family: String(r.family), fights: 0, successes: 0, errors: 0, draws: 0, rounds: { sum: 0, n: 0 }, hp: { sum: 0, n: 0 }, survivors: { sum: 0, n: 0 } };
       cells.set(id, a);
     }
     return a;
@@ -99,6 +106,7 @@ function tally(entry: IndexEntry, rows: readonly Row[]): Map<string, Acc> {
       a.fights++;
       if (r.success === true) a.successes++;
       if (r.outcome === 'error') a.errors++;
+      if (r.success !== true && r.outcome === 'loss_timeout') a.draws++;
       add(a.rounds, num(r.rounds));
       add(a.hp, num(r.hp));
       add(a.survivors, num(r.survivors));
@@ -157,6 +165,7 @@ export async function summarize(entry: IndexEntry, rows: readonly Row[], runsInG
       ? { machine: entry.speed.machine, ratio_per_fight: pooled.ratio_per_fight ?? null, ratio_per_action: pooled.ratio_per_action ?? null, baseline: entry.speed.baseline_policy ?? null }
       : null,
     resamples: RESAMPLES,
+    scores: Object.fromEntries([...cells].sort(([x], [y]) => x.localeCompare(y)).map(([id, a]) => [id, [a.successes, a.draws, a.fights - a.successes - a.draws]])),
   };
 }
 

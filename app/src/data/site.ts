@@ -1,10 +1,11 @@
-// Everything the pages read at start: the run index, the precomputed summaries, the needs-fixing list
+// Everything the pages read at start: the run index, the precomputed summaries and ratings, the needs-fixing list
 // and the registry, all as plain files beside the app. Paths are relative, so the same build serves
 // GitHub Pages and `npm run dash`.
 
 import type { NeedsFixingIndex } from '../../../ingest/core.ts';
 import { loadRegistry, type Registry } from '../../../ingest/registry.ts';
 import type { RunIndex } from '../../../ingest/types.ts';
+import type { RatingsFile } from '../../../stats/ratings.ts';
 import type { Summaries } from '../../../stats/summary.ts';
 
 /** Written by `npm run dash` only: its presence turns on the drop zone. */
@@ -16,6 +17,8 @@ export interface LocalInfo {
 export interface Site {
   index: RunIndex | null;
   summaries: Summaries | null;
+  /** Written at ingest from phase 4 on; null before the first rated ingest. */
+  ratings: RatingsFile | null;
   fixing: NeedsFixingIndex | null;
   registry: Registry | null;
   registryError: string | null;
@@ -47,9 +50,10 @@ export function readRegistry(base?: string): Promise<Registry> {
 }
 
 export async function loadSite(): Promise<Site> {
-  const [index, summaries, fixing, local, registry] = await Promise.all([
+  const [index, summaries, ratings, fixing, local, registry] = await Promise.all([
     getJson<RunIndex>('runs/index.json'),
     getJson<Summaries>('runs/summaries.json'),
+    getJson<RatingsFile>('runs/ratings.json'),
     getJson<NeedsFixingIndex>('needs_fixing/index.json'),
     getJson<LocalInfo>('local.json').catch(() => null),
     readRegistry().then(
@@ -57,5 +61,5 @@ export async function loadSite(): Promise<Site> {
       (e: unknown) => ({ r: null, e: e instanceof Error ? e.message : String(e) }),
     ),
   ]);
-  return { index, summaries, fixing, local: local?.mode === 'local' ? local : null, registry: registry.r, registryError: registry.e };
+  return { index, summaries, ratings, fixing, local: local?.mode === 'local' ? local : null, registry: registry.r, registryError: registry.e };
 }

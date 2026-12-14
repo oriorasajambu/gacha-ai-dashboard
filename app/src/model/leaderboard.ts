@@ -2,8 +2,10 @@
 // with what warnings. Kept apart from React so Gate 2 can check its numbers in Node.
 
 import type { Tuning } from '../../../ingest/registry.ts';
+import type { PlayerRating, RatingsFile } from '../../../stats/ratings.ts';
 import type { GroupSummary } from '../../../stats/summary.ts';
 import { policyName, type Catalog } from './catalog.ts';
+import { partyRating } from './ratings.ts';
 import { shortHash } from './format.ts';
 
 const SPLIT_ORDER: Record<string, number> = { holdout: 0, custom: 1, calibration: 2 };
@@ -78,7 +80,7 @@ export function enemyOptions(groups: readonly GroupSummary[], cellSet: string, c
   return [...byId.values()].sort((a, b) => b.groups - a.groups || a.name.localeCompare(b.name));
 }
 
-export type SortKey = 'win_rate' | 'policy' | 'cells' | 'fights' | 'error_rate' | 'mean_rounds' | 'mean_survivors' | 'speed';
+export type SortKey = 'rating' | 'win_rate' | 'policy' | 'cells' | 'fights' | 'error_rate' | 'mean_rounds' | 'mean_survivors' | 'speed';
 
 export interface Filters {
   cellSet: string;
@@ -98,7 +100,8 @@ export const DEFAULT_FILTERS: Omit<Filters, 'cellSet' | 'enemy'> = {
   tuning: 'all',
   dataHash: 'all',
   family: 'all',
-  sort: 'win_rate',
+  // Rating first, as the plan has it; a board with no rated row falls back to win rate (Board.sort).
+  sort: 'rating',
   descending: true,
 };
 
@@ -114,6 +117,8 @@ export interface LeaderRow {
   high: number | null;
   cells: number;
   fights: number;
+  /** The party policy's rating in this row's scope (cell set version and game data); null before any. */
+  rating: PlayerRating | null;
 }
 
 export interface DataHashOption {
@@ -129,10 +134,13 @@ export interface Board {
   families: string[];
   dataHashes: DataHashOption[];
   warnings: string[];
+  /** The order actually used: rating falls back to win rate while no row has a rating. */
+  sort: SortKey;
 }
 
 function rowValue(r: LeaderRow, key: SortKey): number | string | null {
   switch (key) {
+    case 'rating': return r.rating?.rating ?? null;
     case 'win_rate': return r.estimate;
     case 'policy': return r.label.toLowerCase();
     case 'cells': return r.cells;
@@ -177,7 +185,7 @@ export function groupLabels(groups: readonly GroupSummary[], catalog: Catalog): 
   return out;
 }
 
-export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filters): Board {
+export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filters, ratings: RatingsFile | null = null): Board {
   const onBoard = groups.filter((g) => cellSetKey(g) === f.cellSet && g.enemy_policy.id === f.enemy);
   const names = groupLabels(onBoard, catalog);
   const families = [...new Set(onBoard.flatMap((g) => Object.keys(g.by_family)))].sort();
@@ -207,9 +215,11 @@ export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filt
       high: part?.high ?? null,
       cells: part ? part.cells : g.cells,
       fights: part ? part.fights : g.fights,
+      rating: partyRating(ratings, g),
     });
   }
-  sortRows(rows, f.sort, f.descending);
+  const sort: SortKey = f.sort === 'rating' && !rows.some((r) => r.rating?.rating != null) ? 'win_rate' : f.sort;
+  sortRows(rows, sort, sort === f.sort ? f.descending : true);
 
   const warnings: string[] = [];
   const shown = rows.map((r) => r.group);
@@ -234,6 +244,7 @@ export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filt
     families,
     dataHashes: [...hashes.values()].sort((a, b) => (b.content_version ?? -1) - (a.content_version ?? -1) || a.hash.localeCompare(b.hash)),
     warnings,
+    sort,
   };
 }
 

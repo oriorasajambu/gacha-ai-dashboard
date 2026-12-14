@@ -9,11 +9,12 @@ import { FixingPage } from './pages/Fixing.tsx';
 import { DropPage } from './pages/Drop.tsx';
 import { ComparePage } from './pages/Compare.tsx';
 import { HistoryPage } from './pages/History.tsx';
+import { RatingsPage } from './pages/Ratings.tsx';
 
-type Page = 'leaderboard' | 'speed' | 'compare' | 'history' | 'fixing' | 'drop';
-const PAGES: readonly Page[] = ['speed', 'compare', 'history', 'fixing', 'drop'];
+type Page = 'leaderboard' | 'ratings' | 'speed' | 'compare' | 'history' | 'fixing' | 'drop';
+const PAGES: readonly Page[] = ['ratings', 'speed', 'compare', 'history', 'fixing', 'drop'];
 /** The pages the cell-set and enemy pickers apply to. */
-const BOARD_PAGES: readonly Page[] = ['leaderboard', 'speed', 'compare', 'history'];
+const BOARD_PAGES: readonly Page[] = ['leaderboard', 'ratings', 'speed', 'compare', 'history'];
 
 interface Route {
   page: Page;
@@ -82,6 +83,7 @@ export function App() {
   const fixingCount = site?.fixing?.entries.length ?? 0;
   const nav: [Page, string][] = [
     ['leaderboard', 'Leaderboard'],
+    ['ratings', 'Ratings'],
     ['speed', 'Win rate vs speed'],
     ['compare', 'Head-to-head'],
     ['history', 'Run history'],
@@ -112,6 +114,9 @@ export function App() {
         {site?.registryError && <p className="warning">The registry did not load ({site.registryError}), so policies show by id.</p>}
         {!site && !error && <p className="muted">Loading…</p>}
         {site && route.page === 'leaderboard' && <LeaderboardPage site={site} catalog={catalog} filters={filters} setFilters={setFilters} />}
+        {site && route.page === 'ratings' && (
+          <RatingsPage site={site} catalog={catalog} filters={filters} scope={route.params.get('game')} onScope={(game) => go('ratings', { game })} />
+        )}
         {site && route.page === 'speed' && <SpeedPage site={site} catalog={catalog} filters={filters} />}
         {site && route.page === 'compare' && (
           <ComparePage site={site} catalog={catalog} filters={filters} a={route.params.get('a')} b={route.params.get('b')} onPick={(a, b) => go('compare', { a, b })} />
