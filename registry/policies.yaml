@@ -1,0 +1,222 @@
+# Every battle policy the dashboard knows, on either side of a fight.
+#
+# id           the name stored in every run; lower case. A run may name a policy by id or by an alias,
+#              and ingest rewrites it to the id.
+# ai_policy    the game's AiPolicy number (core/battle/.../ai/AiPolicy.kt), where the policy is one.
+# tuning       hand_tuned (an ai.json table or the rules), learned (a network file), profile (a utility-AI
+#              profile, versioned by its hash), or arm (a hero-ai experiment arm).
+# sides        which side of a fight it can play.
+# versions     the versions a run may name; `any` for a profile versioned by hash.
+# artifacts    for a learned policy, the digest each version must carry: a network's own embedded `sha256`
+#              field, or for Fluxion the SHA-256 of learned_v6.json's canonical JSON (sorted keys, no spaces).
+#              A retrained network is a new version, never a new hash under an old one.
+# rollout      the balance-cli rollout arm fields the sweep gives a side (RolloutMode.kt). {game} is the
+#              GachaGameKMP checkout, {version} the version being fought. `modes` replace `default` in a
+#              cell whose `mode` they name, as Fluxion routes its party by game mode.
+# artifact     for a learned policy, the game file its newest version is read from; the sweep checks the
+#              checkout still ships the registered hash before it fights.
+# hero_ai_arm  the hero-ai mode's arm name, for a policy that mode fights.
+#
+# Codenames run A to Z in version order (GachaGameKMP docs/DECISIONS.md). Baryon (2) changed only the
+# enemies, so it is the hybrid enemy's version 2 here, not a party policy.
+
+policies:
+  - id: axion
+    name: Axion
+    ai_policy: 1
+    tuning: hand_tuned
+    sides: [party, enemy]
+    versions: ["1"]
+    aliases: ["1", rules, RULES_V1]
+    description: >
+      The ordered rules on both sides, the source's AI: no table, one greedy order of actions. The speed
+      baseline every ratio is taken against.
+    rollout:
+      party:
+        default: { selector: RULES, partyPolicy: null }
+      enemy:
+        default: { enemySelector: RULES, enemyPolicy: null }
+
+  - id: cypher
+    name: Cypher
+    ai_policy: 3
+    tuning: hand_tuned
+    sides: [party]
+    versions: ["3"]
+    aliases: ["3", HYBRID_V2]
+    description: The heroes join the hybrid with a profile of their own.
+    rollout:
+      party:
+        default: { selector: HYBRID, partyPolicy: null, aiPolicy: 3 }
+
+  - id: dexis
+    name: Dexis
+    ai_policy: 4
+    tuning: hand_tuned
+    sides: [party]
+    versions: ["4"]
+    aliases: ["4", HYBRID_V3]
+    description: >
+      Cypher with healers lifting an ally earlier. The rules engine of today: the party in Survival, the
+      stances the network hands off, against a tower boss, and "Classic party AI".
+    rollout:
+      party:
+        default: { selector: HYBRID, partyPolicy: null, aiPolicy: 4 }
+
+  - id: hybrid
+    name: Hybrid enemy
+    ai_policy: null
+    tuning: hand_tuned
+    sides: [enemy]
+    versions: ["2", "3", "4"]
+    latest: "4"
+    aliases: [hybrid-enemy]
+    description: >
+      The enemies' moods over behaviour trees, at an ai.json version: 2 is Baryon's tuning, 3 Cypher's,
+      4 Dexis's. Every enemy outside the learned floors plays version 4. The hero-ai mode's enemies
+      always play it.
+    rollout:
+      enemy:
+        default: { enemySelector: HYBRID, enemyPolicy: null, aiPolicy: "{version}" }
+
+  - id: echelon
+    name: Echelon
+    ai_policy: 5
+    tuning: learned
+    sides: [party, enemy]
+    versions: ["5"]
+    artifacts:
+      "5": fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1
+    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json", digest: embedded }
+    aliases: ["5", LEARNED_V1, learned_v5]
+    description: >
+      The first learned network (policies/learned_v5.json). As an enemy it plays behind its tower blunder
+      knob, and behind the tower boss knob in a towerboss cell.
+    rollout:
+      party:
+        default:
+          selector: HYBRID
+          aiPolicy: 4
+          partyPolicy: LEARNED_V1
+          partyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json"
+      enemy:
+        default:
+          enemyPolicy: LEARNED_V1
+          enemyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json"
+          enemyBlunder: { epsilon: 0.3, topM: 8 }
+        modes:
+          towerboss:
+            enemyPolicy: LEARNED_V1
+            enemyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json"
+            enemyBlunder: { epsilon: 0.2, topM: 8 }
+
+  - id: fluxion
+    name: Fluxion
+    ai_policy: 6
+    tuning: learned
+    sides: [party]
+    versions: ["6"]
+    artifacts:
+      "6": d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2
+    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/learned_v6.json", digest: canonical }
+    aliases: ["6", LEARNED_V2, learned_v6, current]
+    description: >
+      The learned policy routed by game mode (policies/learned_v6.json): run 14 in most modes, Echelon's
+      network in trials, run 17 in gauntlets and for a Focused hero. What a new fight plays.
+    rollout:
+      party:
+        default:
+          selector: HYBRID
+          aiPolicy: 4
+          partyPolicy: LEARNED_V1
+          partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.json"
+          partyLearnedStances: { FOCUSED: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json" }
+        modes:
+          trial:
+            selector: HYBRID
+            aiPolicy: 4
+            partyPolicy: LEARNED_V1
+            partyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json"
+            partyLearnedStances: { FOCUSED: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json" }
+          gauntlet:
+            selector: HYBRID
+            aiPolicy: 4
+            partyPolicy: LEARNED_V1
+            partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json"
+            partyLearnedStances: null
+
+  - id: run14
+    name: Run 14
+    ai_policy: null
+    tuning: learned
+    sides: [party, enemy]
+    versions: ["900"]
+    artifacts:
+      "900": 325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315
+    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.json", digest: embedded }
+    aliases: [run14_iter900]
+    description: Self-play run 14 at iteration 900, alone; Fluxion's default party network.
+    rollout:
+      party:
+        default:
+          selector: HYBRID
+          aiPolicy: 4
+          partyPolicy: LEARNED_V1
+          partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.json"
+      enemy:
+        default:
+          enemyPolicy: LEARNED_V1
+          enemyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.json"
+
+  - id: run17
+    name: Run 17
+    ai_policy: null
+    tuning: learned
+    sides: [party, enemy]
+    versions: ["1000"]
+    artifacts:
+      "1000": bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc
+    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json", digest: embedded }
+    aliases: [run17_iter1000]
+    description: Self-play run 17 at iteration 1000, alone; Fluxion's network for gauntlets and Focused heroes.
+    rollout:
+      party:
+        default:
+          selector: HYBRID
+          aiPolicy: 4
+          partyPolicy: LEARNED_V1
+          partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json"
+      enemy:
+        default:
+          enemyPolicy: LEARNED_V1
+          enemyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json"
+
+  - id: utility
+    name: Utility AI
+    ai_policy: null
+    tuning: profile
+    sides: [party, enemy]
+    versions: any
+    aliases: [UTILITY_V1]
+    hero_ai_arm: UTILITY
+    description: >
+      The utility AI on a profile, versioned by the first 16 hex characters of the profile's hash
+      (utility-ai metadata's profileHash), or bundled-<hybrid version> for the bundled profile in hero-ai.
+    rollout:
+      party:
+        default: { selector: HYBRID, aiPolicy: 4, partyPolicy: UTILITY_V1 }
+      enemy:
+        default: { enemyPolicy: UTILITY_V1 }
+
+  # hero-ai experiment arms: the hybrid with one lever moved, versioned by the hybrid version they move.
+  - { id: healer-defensive, name: Healers on Defensive, ai_policy: null, tuning: arm, sides: [party], versions: ["2", "3", "4"], hero_ai_arm: HEALER_DEFENSIVE, description: The hybrid with the party's healers on the Defensive stance. }
+  - { id: healer-heal60, name: Healers heal at 60%, ai_policy: null, tuning: arm, sides: [party], versions: ["2", "3", "4"], hero_ai_arm: HEALER_HEAL60, description: The hybrid with the Balanced healers' heal trigger at 60%. }
+  # Utility on some roles: the bundled profile, so versioned like the utility AI in hero-ai.
+  - { id: role-tank, name: Tanks on utility, ai_policy: null, tuning: arm, sides: [party], versions: any, hero_ai_arm: ROLE_TANK, description: Only the party's tanks on the bundled utility profile. }
+  - { id: role-healer, name: Healers on utility, ai_policy: null, tuning: arm, sides: [party], versions: any, hero_ai_arm: ROLE_HEALER, description: Only the party's healers on the bundled utility profile. }
+  - { id: role-dps, name: DPS on utility, ai_policy: null, tuning: arm, sides: [party], versions: any, hero_ai_arm: ROLE_DPS, description: Only the party's DPS on the bundled utility profile. }
+  - { id: role-support, name: Supports on utility, ai_policy: null, tuning: arm, sides: [party], versions: any, hero_ai_arm: ROLE_SUPPORT, description: Only the party's supports on the bundled utility profile. }
+  - { id: not-tank, name: All but tanks on utility, ai_policy: null, tuning: arm, sides: [party], versions: any, hero_ai_arm: NOT_TANK, description: Every role but tanks on the bundled utility profile. }
+  - { id: not-healer, name: All but healers on utility, ai_policy: null, tuning: arm, sides: [party], versions: any, hero_ai_arm: NOT_HEALER, description: Every role but healers on the bundled utility profile. }
+  - { id: not-dps, name: All but DPS on utility, ai_policy: null, tuning: arm, sides: [party], versions: any, hero_ai_arm: NOT_DPS, description: Every role but DPS on the bundled utility profile. }
+  - { id: not-support, name: All but supports on utility, ai_policy: null, tuning: arm, sides: [party], versions: any, hero_ai_arm: NOT_SUPPORT, description: Every role but supports on the bundled utility profile. }

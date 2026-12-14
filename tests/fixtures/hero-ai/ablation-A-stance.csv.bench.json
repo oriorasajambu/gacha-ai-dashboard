@@ -1,0 +1,28 @@
+{
+  "stamp": "gacha-ai-bench/stamp/v1",
+  "mode": "hero-ai",
+  "output": "ablation-A-stance.csv",
+  "args": [
+    "hero-ai",
+    "--party",
+    "reference",
+    "--tower-floors",
+    "800-900",
+    "--trials",
+    "40",
+    "--arms",
+    "HYBRID,HEALER_DEFENSIVE,ROLE_HEALER",
+    "--out",
+    "ablation-A-stance.csv"
+  ],
+  "game": {
+    "commit": null,
+    "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+    "content_version": 182
+  },
+  "created_at": "2026-12-14T18:00:00.000Z",
+  "origin": {
+    "kind": "hand",
+    "machine": "fixture"
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/oriorasajambu/gacha-ai-dashboard/schema/run.v1.schema.json",
+  "title": "One benchmark run, schema v1",
+  "description": "One party policy fighting one cell set against one enemy policy from one seed root. Result rows are per fight, or per cell when the source keeps only counts (hero-ai).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_minor",
+    "run_id",
+    "source",
+    "created_at",
+    "party_policy",
+    "enemy_policy",
+    "cell_set",
+    "seed_root",
+    "game",
+    "command",
+    "origin"
+  ],
+  "properties": {
+    "schema": { "const": "gacha-ai-bench/run/v1" },
+    "schema_minor": { "type": "integer", "minimum": 0 },
+    "run_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$" },
+    "source": { "enum": ["rollout", "utility-ai", "hero-ai"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "party_policy": { "$ref": "#/$defs/policy" },
+    "enemy_policy": { "$ref": "#/$defs/policy" },
+    "cell_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+      }
+    },
+    "seed_root": { "$ref": "#/$defs/int64" },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "data_hash"],
+      "properties": {
+        "commit": { "type": ["string", "null"], "pattern": "^[0-9a-f]{7,40}$" },
+        "data_hash": { "$ref": "#/$defs/sha256" },
+        "content_version": { "type": ["integer", "null"], "minimum": 0 },
+        "dirty": { "type": "boolean" }
+      }
+    },
+    "command": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["ci", "hand"] },
+        "workflow_run_id": { "type": "string", "pattern": "^[0-9]+$" },
+        "workflow_attempt": { "type": "integer", "minimum": 1 },
+        "machine": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "fights": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/fight" } },
+    "cells": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/cell" } },
+    "speed": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/speed" }] }
+  },
+  "oneOf": [
+    {
+      "properties": { "source": { "enum": ["rollout", "utility-ai"] } },
+      "required": ["fights"],
+      "not": { "required": ["cells"] }
+    },
+    {
+      "properties": { "source": { "const": "hero-ai" } },
+      "required": ["cells"],
+      "not": { "required": ["fights"] }
+    }
+  ],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "int64": { "type": "string", "pattern": "^-?[0-9]{1,19}$" },
+    "family": { "enum": ["VICTORY", "CONSTRAINED", "DAMAGE_SCORE", "BOSS_POOL", "CARRYOVER"] },
+    "count": { "type": "integer", "minimum": 0 },
+    "optionalNumber": { "type": ["number", "null"] },
+    "optionalCount": { "type": ["integer", "null"], "minimum": 0 },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "artifact_hash": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "fight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cell_id", "family", "trial", "seed", "success", "outcome", "rounds"],
+      "properties": {
+        "cell_id": { "$ref": "#/$defs/id" },
+        "family": { "$ref": "#/$defs/family" },
+        "trial": { "$ref": "#/$defs/count" },
+        "seed": { "$ref": "#/$defs/int64" },
+        "success": { "type": "boolean" },
+        "outcome": { "enum": ["win", "loss_dead", "loss_timeout", "error"] },
+        "rounds": { "$ref": "#/$defs/count" },
+        "hp": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "survivors": { "$ref": "#/$defs/optionalCount" },
+        "damage": { "$ref": "#/$defs/optionalCount" },
+        "pool_progress": { "type": ["number", "null"], "minimum": 0 },
+        "actions": { "$ref": "#/$defs/optionalCount" },
+        "error_code": { "type": ["string", "null"], "maxLength": 200 }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cell_id", "family", "fights", "successes"],
+      "properties": {
+        "cell_id": { "$ref": "#/$defs/id" },
+        "family": { "$ref": "#/$defs/family" },
+        "fights": { "type": "integer", "minimum": 1 },
+        "successes": { "$ref": "#/$defs/count" },
+        "wins": { "$ref": "#/$defs/optionalCount" },
+        "mean_rounds": { "type": ["number", "null"], "minimum": 0 },
+        "mean_survivors": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "speed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "machine", "rows"],
+      "properties": {
+        "method": { "enum": ["rollout-timing", "utility-ai-benchmark"] },
+        "machine": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "baseline_policy": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/policy" }] },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "fights", "per_fight_ns"],
+            "properties": {
+              "family": { "type": "string", "minLength": 1 },
+              "fights": { "type": "integer", "minimum": 1 },
+              "per_fight_ns": { "type": "number", "minimum": 0 },
+              "per_action_ns": { "$ref": "#/$defs/optionalNumber" },
+              "ratio_per_fight": { "$ref": "#/$defs/optionalNumber" },
+              "ratio_per_action": { "$ref": "#/$defs/optionalNumber" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
