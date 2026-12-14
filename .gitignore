@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# A local checkout of the data branch, and sweep output, never go on main.
+.data/
+sweep-out/
+sweep-work/
+*.tmp

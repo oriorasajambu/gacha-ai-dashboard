@@ -1,0 +1,672 @@
+{
+  "version": 1,
+  "seedRoot": 2026111601,
+  "screeningSeedRoot": 2026111691,
+  "trials": 200,
+  "screeningTrials": 200,
+  "split": "calibration",
+  "cells": [
+    {
+      "id": "calibration_victory_1",
+      "family": "VICTORY",
+      "source": "stage",
+      "maxGrade": "UNCOMMON",
+      "heroes": [
+        "hero_alleyne",
+        "hero_airi",
+        "hero_dola",
+        "hero_cecilia_alcott",
+        "hero_lingyin_huang"
+      ],
+      "sourceId": "stage_2_3",
+      "levelOffset": -3
+    },
+    {
+      "id": "calibration_victory_2",
+      "family": "VICTORY",
+      "source": "lab",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "stage_4_4",
+      "levelOffset": -4,
+      "manaScale": 0.65,
+      "level": 34
+    },
+    {
+      "id": "calibration_victory_3",
+      "family": "VICTORY",
+      "source": "dungeon",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "dungeon_gold_vault",
+      "tier": 3,
+      "levelOffset": -2
+    },
+    {
+      "id": "calibration_victory_4",
+      "family": "VICTORY",
+      "source": "tower",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "",
+      "floor": 55,
+      "level": 42
+    },
+    {
+      "id": "calibration_victory_5",
+      "family": "VICTORY",
+      "source": "academy",
+      "sourceId": "lesson_first_fight",
+      "manaScale": 1.0
+    },
+    {
+      "id": "calibration_victory_6",
+      "family": "VICTORY",
+      "source": "commission",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "commission_training_2_v1",
+      "levelOffset": -2
+    },
+    {
+      "id": "calibration_victory_7",
+      "family": "VICTORY",
+      "source": "episode",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "hero_2b",
+      "tier": 2,
+      "levelOffset": -3
+    },
+    {
+      "id": "calibration_victory_8",
+      "family": "VICTORY",
+      "source": "spar",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "",
+      "level": 50,
+      "startHp": 1.0
+    },
+    {
+      "id": "calibration_constrained_1",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "UNCOMMON",
+      "heroes": [
+        "hero_alleyne",
+        "hero_airi",
+        "hero_dola",
+        "hero_cecilia_alcott",
+        "hero_lingyin_huang"
+      ],
+      "sourceId": "stage_2_2",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_ten_rounds"
+    },
+    {
+      "id": "calibration_constrained_2",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "UNCOMMON",
+      "heroes": [
+        "hero_alleyne",
+        "hero_airi",
+        "hero_dola",
+        "hero_cecilia_alcott",
+        "hero_lingyin_huang"
+      ],
+      "sourceId": "stage_2_4",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_fifteen_rounds"
+    },
+    {
+      "id": "calibration_constrained_3",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "UNCOMMON",
+      "heroes": [
+        "hero_alleyne",
+        "hero_airi",
+        "hero_cecilia_alcott",
+        "hero_lingyin_huang"
+      ],
+      "sourceId": "stage_3_6",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_no_support",
+      "level": 39
+    },
+    {
+      "id": "calibration_constrained_4",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "UNCOMMON",
+      "heroes": [
+        "hero_alleyne",
+        "hero_airi",
+        "hero_dola"
+      ],
+      "sourceId": "stage_3_8",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_three_heroes"
+    },
+    {
+      "id": "calibration_constrained_5",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "stage_4_2",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_ten_rounds"
+    },
+    {
+      "id": "calibration_constrained_6",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "stage_4_4",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_fifteen_rounds"
+    },
+    {
+      "id": "calibration_constrained_7",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "stage_5_6",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_no_support"
+    },
+    {
+      "id": "calibration_constrained_8",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi"
+      ],
+      "sourceId": "stage_5_8",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_three_heroes",
+      "level": 55
+    },
+    {
+      "id": "calibration_damage_score_1",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "boss_asagi",
+      "band": 2,
+      "tier": 1,
+      "levelOffset": -4
+    },
+    {
+      "id": "calibration_damage_score_2",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "boss_ghislaine",
+      "band": 3,
+      "tier": 2,
+      "levelOffset": -4,
+      "level": 23
+    },
+    {
+      "id": "calibration_damage_score_3",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "boss_ingrid",
+      "band": 4,
+      "tier": 3,
+      "levelOffset": -4
+    },
+    {
+      "id": "calibration_damage_score_4",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "boss_meiko",
+      "band": 5,
+      "tier": 1,
+      "levelOffset": -4
+    },
+    {
+      "id": "calibration_damage_score_5",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "boss_mori",
+      "band": 6,
+      "tier": 2,
+      "levelOffset": -4
+    },
+    {
+      "id": "calibration_damage_score_6",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "boss_new_jersey",
+      "band": 7,
+      "tier": 3,
+      "levelOffset": -4,
+      "level": 18
+    },
+    {
+      "id": "calibration_damage_score_7",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "boss_tearju",
+      "band": 8,
+      "tier": 1,
+      "levelOffset": -4,
+      "level": 52
+    },
+    {
+      "id": "calibration_damage_score_8",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "sourceId": "boss_asagi",
+      "band": 9,
+      "tier": 2,
+      "levelOffset": -4,
+      "level": 46
+    },
+    {
+      "id": "calibration_boss_pool_1",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "enemy_asagi_igawa",
+      "chapter": 3,
+      "timedTier": "NORMAL",
+      "progressTarget": 0.1,
+      "levelOffset": 0
+    },
+    {
+      "id": "calibration_boss_pool_2",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "enemy_ghislaine_dedoldia",
+      "chapter": 4,
+      "timedTier": "NORMAL",
+      "progressTarget": 0.2,
+      "levelOffset": 0
+    },
+    {
+      "id": "calibration_boss_pool_3",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_aegir_housamo",
+        "hero_kuroka",
+        "hero_amagi",
+        "hero_yoruichi_shihouin",
+        "hero_alisa_ilinichina_amiella"
+      ],
+      "sourceId": "enemy_ingrid",
+      "chapter": 5,
+      "timedTier": "NORMAL",
+      "progressTarget": 0.35,
+      "levelOffset": 0
+    },
+    {
+      "id": "calibration_boss_pool_4",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_albedo",
+        "hero_orihime_inoue",
+        "hero_boa_hancock",
+        "hero_akeno_himejima",
+        "hero_rias_gremory"
+      ],
+      "sourceId": "enemy_meiko_shiraki",
+      "chapter": 6,
+      "timedTier": "NORMAL",
+      "progressTarget": 0.5,
+      "levelOffset": 0
+    },
+    {
+      "id": "calibration_boss_pool_5",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_albedo",
+        "hero_orihime_inoue",
+        "hero_boa_hancock",
+        "hero_akeno_himejima",
+        "hero_rias_gremory"
+      ],
+      "sourceId": "enemy_mori_calliope",
+      "chapter": 7,
+      "timedTier": "HARD",
+      "progressTarget": 0.1,
+      "levelOffset": 0
+    },
+    {
+      "id": "calibration_boss_pool_6",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_albedo",
+        "hero_orihime_inoue",
+        "hero_boa_hancock",
+        "hero_akeno_himejima",
+        "hero_rias_gremory"
+      ],
+      "sourceId": "enemy_new_jersey",
+      "chapter": 8,
+      "timedTier": "HARD",
+      "progressTarget": 0.2,
+      "levelOffset": 0
+    },
+    {
+      "id": "calibration_boss_pool_7",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_albedo",
+        "hero_orihime_inoue",
+        "hero_boa_hancock",
+        "hero_akeno_himejima",
+        "hero_rias_gremory"
+      ],
+      "sourceId": "enemy_tearju_lunatique",
+      "chapter": 9,
+      "timedTier": "HARD",
+      "progressTarget": 0.35,
+      "levelOffset": 0
+    },
+    {
+      "id": "calibration_boss_pool_8",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_albedo",
+        "hero_orihime_inoue",
+        "hero_boa_hancock",
+        "hero_akeno_himejima",
+        "hero_rias_gremory"
+      ],
+      "sourceId": "enemy_asagi_igawa",
+      "chapter": 10,
+      "timedTier": "HARD",
+      "progressTarget": 0.5,
+      "levelOffset": 0
+    },
+    {
+      "id": "calibration_carryover_1",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "floor": 65,
+      "level": 85,
+      "route": "safe",
+      "relicStars": 0
+    },
+    {
+      "id": "calibration_carryover_2",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "floor": 73,
+      "level": 89,
+      "route": "elite",
+      "relicStars": 0
+    },
+    {
+      "id": "calibration_carryover_3",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "floor": 81,
+      "level": 93,
+      "route": "alternate",
+      "relicStars": 0
+    },
+    {
+      "id": "calibration_carryover_4",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "floor": 89,
+      "level": 77,
+      "route": "safe",
+      "relicStars": 0
+    },
+    {
+      "id": "calibration_carryover_5",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "floor": 97,
+      "level": 101,
+      "route": "elite",
+      "relicStars": 1
+    },
+    {
+      "id": "calibration_carryover_6",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "floor": 105,
+      "level": 105,
+      "route": "alternate",
+      "relicStars": 1
+    },
+    {
+      "id": "calibration_carryover_7",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "floor": 113,
+      "level": 89,
+      "route": "safe",
+      "relicStars": 1
+    },
+    {
+      "id": "calibration_carryover_8",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_invincible_dragon",
+        "hero_tsunade",
+        "hero_akuma_homura",
+        "hero_acheron",
+        "hero_black_lilith"
+      ],
+      "floor": 121,
+      "level": 113,
+      "route": "elite",
+      "relicStars": 1
+    }
+  ]
+}

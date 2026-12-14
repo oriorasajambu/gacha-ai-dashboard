@@ -1,0 +1,84 @@
+# The cell sets: which fights a run is fought on. A run is one party policy x one cell set x one enemy
+# policy x one seed root, and two runs are compared only on the same cell set and version.
+#
+# A cell set's version is computed, never written: the first 16 hex characters of a hash over its
+# source, cells, trials, seed roots and setup. Edit any of those and every older run stays apart.
+#
+# source     rollout | utility-ai | hero-ai: which balance-cli mode fights it.
+# split      holdout | calibration | custom. Policies tuned on calibration cells are judged on holdout.
+# anchors    enemy policies whose rating is fixed (phase 4): `rating: null` until calibrated.
+# sweep      what the sweep workflow fights on it: party policies x enemy policies (name or name@version;
+#            a policy versioned by hash needs its version: utility@bundled-4 is the game's bundled profile).
+#
+# utility-ai sets name the game's own manifest, copied into registry/cellsets/ (CLAUDE.md: copy in,
+# never read the game checkout at test time); its seed roots, trials and cells come from the manifest.
+# hero-ai sets give the mode's options; their cells are the tower floors.
+# rollout sets list export-setup arguments per cell, without --seed: seeds follow from the seed root
+# (ingest/seeds.ts). `mode` is the game mode a routed policy (Fluxion) reads for the cell.
+
+cell_sets:
+  # The game's frozen stance cells (GachaGameKMP scripts/fixtures/stance_cells.txt: stages 2 to 10 at
+  # their recommended level and 5 below, the level written out here) and three tower floors. Every policy
+  # wins some and loses some of these, so they separate policies; later stages at the reference party's
+  # level are lost by all of them in a few rounds.
+  - id: ladder
+    name: Ladder, real content
+    source: rollout
+    split: holdout
+    seed_root: "2026121401"
+    trials: 200
+    cells:
+      - { id: stage_2_4_minus5, mode: stage, args: [--source, "stage:stage_2_4", --level, "8"] }
+      - { id: stage_2_4_rec, mode: stage, args: [--source, "stage:stage_2_4", --level, "13"] }
+      - { id: stage_2_10_minus5, mode: stage, args: [--source, "stage:stage_2_10", --level, "14"] }
+      - { id: stage_2_10_rec, mode: stage, args: [--source, "stage:stage_2_10", --level, "19"] }
+      - { id: stage_5_4_minus5, mode: stage, args: [--source, "stage:stage_5_4", --level, "39"] }
+      - { id: stage_5_4_rec, mode: stage, args: [--source, "stage:stage_5_4", --level, "44"] }
+      - { id: stage_5_10_minus5, mode: stage, args: [--source, "stage:stage_5_10", --level, "44"] }
+      - { id: stage_5_10_rec, mode: stage, args: [--source, "stage:stage_5_10", --level, "49"] }
+      - { id: stage_8_4_minus5, mode: stage, args: [--source, "stage:stage_8_4", --level, "77"] }
+      - { id: stage_8_4_rec, mode: stage, args: [--source, "stage:stage_8_4", --level, "82"] }
+      - { id: stage_8_10_minus5, mode: stage, args: [--source, "stage:stage_8_10", --level, "78"] }
+      - { id: stage_8_10_rec, mode: stage, args: [--source, "stage:stage_8_10", --level, "83"] }
+      - { id: stage_10_4_minus5, mode: stage, args: [--source, "stage:stage_10_4", --level, "85"] }
+      - { id: stage_10_4_rec, mode: stage, args: [--source, "stage:stage_10_4", --level, "90"] }
+      - { id: stage_10_10_minus5, mode: stage, args: [--source, "stage:stage_10_10", --level, "95"] }
+      - { id: stage_10_10_rec, mode: stage, args: [--source, "stage:stage_10_10", --level, "100"] }
+      - { id: tower_60, mode: tower, args: [--source, "tower:60", --run-seed, "9", --level, "74"] }
+      - { id: tower_120, mode: tower, args: [--source, "tower:120", --run-seed, "9", --level, "100"] }
+      - { id: tower_150, mode: tower, args: [--source, "tower:150", --run-seed, "9", --level, "100"] }
+    anchors:
+      - { policy: hybrid, version: "4", rating: 1500, fixed: true }
+      - { policy: axion, version: "1", rating: null, fixed: false }
+    sweep:
+      party: [axion, dexis, echelon, fluxion, run14, run17, utility@bundled-4]
+      enemies: [hybrid@4, axion@1]
+
+  - id: utility-holdout
+    name: Utility AI holdout
+    source: utility-ai
+    split: holdout
+    manifest: cellsets/utility-holdout.json
+    sweep: null
+
+  - id: utility-calibration
+    name: Utility AI calibration
+    source: utility-ai
+    split: calibration
+    manifest: cellsets/utility-calibration.json
+    sweep: null
+
+  # The reference party (GachaGameKMP docs/reports/AI_COMPARISON_ACHERON.md, AI_ABLATION_ROLES.md).
+  - id: hero-reference-300
+    name: Reference party, tower 300 to 350
+    source: hero-ai
+    split: custom
+    hero_ai: { party: reference, floors: [300, 350], trials: 100 }
+    sweep: null
+
+  - id: hero-reference-800
+    name: Reference party, tower 800 to 900
+    source: hero-ai
+    split: custom
+    hero_ai: { party: reference, floors: [800, 900], trials: 40 }
+    sweep: null

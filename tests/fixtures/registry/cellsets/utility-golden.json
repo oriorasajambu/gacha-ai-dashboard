@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "seedRoot": 7,
+  "screeningSeedRoot": 8,
+  "trials": 2,
+  "screeningTrials": 3,
+  "split": "custom",
+  "cells": [
+    {
+      "id": "ordinary",
+      "family": "VICTORY",
+      "source": "stage",
+      "sourceId": "stage_2_3",
+      "level": 20,
+      "levelOffset": 0,
+      "size": 5,
+      "heroes": [],
+      "maxGrade": "RARE",
+      "skillRank": 1,
+      "enhance": 0,
+      "relicStars": 0,
+      "rankUps": 0,
+      "talents": 0,
+      "artifacts": [],
+      "forks": "none",
+      "stance": "BALANCED",
+      "excludeRoles": [],
+      "startHp": 1.0,
+      "manaScale": 1.0,
+      "regenScale": 1.0,
+      "tier": 1,
+      "band": 0,
+      "floor": 1,
+      "chapter": 1,
+      "timedTier": "NORMAL",
+      "progressTarget": 1.0,
+      "ruleId": "trial_rule_ten_rounds",
+      "route": "safe",
+      "terrain": {},
+      "enemyTerrain": {}
+    }
+  ]
+}

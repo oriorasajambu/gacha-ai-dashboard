@@ -1,0 +1,100 @@
+# Ingests hand drops: stamped balance-cli output or schema v1 run files pushed to drop/ on main, or a
+# folder named when the workflow is run by hand. Only the files the push added or changed are taken,
+# so an old drop is never ingested twice, and the ledger is keyed by the pushed commit.
+name: Ingest
+
+on:
+  push:
+    branches: [main]
+    paths: ['drop/**']
+  workflow_dispatch:
+    inputs:
+      path:
+        description: Folder on main to ingest (under drop/)
+        default: drop
+        required: true
+      replace:
+        description: Replace runs already stored
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Collect the drop
+        env:
+          BEFORE: ${{ github.event.before }}
+          DROP_PATH: ${{ inputs.path }}
+        run: |
+          mkdir -p .drop
+          if [ "${{ github.event_name }}" = "push" ]; then
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              files=$(git ls-files -- drop)
+            else
+              files=$(git diff --name-only --diff-filter=AM "$BEFORE" "$GITHUB_SHA" -- drop)
+            fi
+          else
+            case "$DROP_PATH" in drop|drop/*) ;; *) echo "::error::The path must be under drop/"; exit 1 ;; esac
+            files=$(git ls-files -- "$DROP_PATH")
+          fi
+          # A stamp needs its output: take each changed file's whole folder.
+          for dir in $(printf '%s\n' $files | xargs -r -n1 dirname | sort -u); do
+            mkdir -p ".drop/$dir"
+            cp -r "$dir/." ".drop/$dir/"
+          done
+          find .drop -type f | sort
+
+      - name: Check the data branch out
+        run: |
+          if git ls-remote --exit-code origin refs/heads/data > /dev/null; then
+            git fetch --quiet --no-tags --depth 1 origin data
+            git worktree add --detach .data FETCH_HEAD
+          else
+            mkdir -p .data
+          fi
+
+      - name: Ingest
+        id: ingest
+        run: |
+          set +e
+          if [ -z "$(find .drop -type f)" ]; then echo "Nothing to ingest."; echo "status=empty" >> "$GITHUB_OUTPUT"; exit 0; fi
+          replace=()
+          [ "${{ inputs.replace }}" = "true" ] && replace=(--replace)
+          # A pushed drop is keyed by its commit, so re-running the workflow never ingests it twice.
+          if [ "${{ github.event_name }}" = "push" ]; then key=(--ci-run "commit-$GITHUB_SHA" --ci-attempt 1); else key=(--ci-run "$GITHUB_RUN_ID" --ci-attempt "$GITHUB_RUN_ATTEMPT"); fi
+          npm run --silent ingest -- --data .data "${replace[@]}" "${key[@]}" --report ingest-report.json .drop
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the data branch
+        if: steps.ingest.outputs.status == '0' || steps.ingest.outputs.status == '3'
+        run: scripts/publish-data.sh .data "Ingest ${GITHUB_SHA::12}, workflow run ${{ github.run_id }}/${{ github.run_attempt }}"
+
+      - name: Report
+        if: always()
+        run: |
+          [ -f ingest-report.json ] && { echo '```json'; cat ingest-report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Fail when ingest rejected anything
+        if: steps.ingest.outputs.status != '0' && steps.ingest.outputs.status != 'empty'
+        run: |
+          echo "::error::Ingest exited ${{ steps.ingest.outputs.status }}; rejected groups are under needs_fixing/ on the data branch."
+          exit 1

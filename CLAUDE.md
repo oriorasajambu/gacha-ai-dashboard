@@ -5,7 +5,7 @@ Working notes for this repository: the benchmark dashboard for the battle AI of
 [#1](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/1), is the plan. This file is the
 short list of things that are easy to get wrong.
 
-Nothing is built yet. Phase 1 (the data foundation) is the first work; see the epic.
+Phase 1 (the data foundation) is built; the site starts in phase 2. See the epic.
 
 ## What is benchmarked
 
@@ -29,8 +29,13 @@ evals, no reported numbers from elsewhere.
   fine-grained token limited to that one repository and to read-only contents, saved here as a
   secret. Rio creates and rotates the token.
 - `balance-cli` modes used: `rollout` (one answer line per job, each fight's outcome as `V`, `D`
-  or `R` in seed order), `utility-ai --manifest M --out DIR --benchmark` (`trials.csv` plus the
-  benchmark JSON) and `hero-ai --out FILE.csv` (win counts per arm and floor). The `ai` sweep mode
+  or `R` in seed order), `utility-ai --manifest M --out DIR` (`trials.csv`, or `screening.csv`
+  with `--screen-only`, plus `metadata.json`) and `hero-ai --out FILE.csv` (win counts per arm and
+  floor).
+- `balance-cli` output does not say what made it. Every output is ingested with a `.bench.json`
+  stamp beside it (`npm run stamp`, or the sweep writes it): the game commit, whether the checkout
+  was dirty, the game data hash (SHA-256 of `content/manifest.json`), the command line with paths
+  made relative, and a machine fingerprint. A rollout stamp also maps each arm to its policy pair. The `ai` sweep mode
   is not converted. Its source is in GachaGameKMP's
   `tools/balance-cli/src/main/kotlin/com/minion/gacha/tools/balance/` (`RolloutMode.kt`,
   `UtilityAiMode.kt`, `HeroAiMode.kt`, `AiModel.kt`, `AiManifest.kt`, `AiBenchmark.kt`).
@@ -51,17 +56,20 @@ evals, no reported numbers from elsewhere.
   blocks the comparison.
 - A cell set's version is a hash of its cells, trials and seed roots. A learned policy carries its
   artifact hash, and validation rejects one that does not match the registry.
+- `run_id` is `<party>-<cell set>-<12 hex>`, a hash of source, both policies (with artifact
+  hashes), cell set id and version, seed root, game data hash and commit. Ingest recomputes it.
 - A repeated `run_id` is rejected, never merged or overwritten; `--replace` is the one deliberate
-  way to ingest again. The ledger (`runs/.ledger.json`, keyed by workflow run id and attempt) stops
-  a sweep being ingested twice.
+  way to ingest again. The ledger (`runs/.ledger.json`, keyed by workflow run id and attempt, or by
+  commit for a pushed hand drop) stops a drop being ingested twice.
+- A group (a stamp and its output) is accepted or rejected whole, so a sweep is never half stored.
 - Every file goes through the one ingest module, in Node for CI and in the browser worker for
   dropped files. Never write to `runs/` any other way. A file that fails any check goes to
   `needs_fixing/` with its `.errors.json`; nothing is dropped silently.
 - A minor schema bump only adds optional fields. A major bump gets its own schema file and ships
   with a script that rewrites stored Parquet.
 - Fight logs, replays and raw outputs are not stored.
-- The `data` branch is written as one fresh commit per ingest; the previous commit is kept under a
-  backup tag until the next ingest succeeds. Fight rows older than 12 months are reduced to
+- The `data` branch is written as one fresh commit per ingest by `scripts/publish-data.sh`; the
+  previous commit is kept under the `data-backup` tag until the next publish succeeds. Fight rows older than 12 months are reduced to
   per-cell counts.
 
 ### Statistics
@@ -96,6 +104,20 @@ evals, no reported numbers from elsewhere.
   benchmark data: no tokens, no game source, no fight logs.
 - Local mode (`npm run dash`) binds to 127.0.0.1 only.
 
+### Registry
+
+- A policy is registered once with every version it has. Learned versions pin their artifact hash
+  (`artifacts`), and the sweep checks the game's network file against it before fighting; a new
+  network is a new version, never an edit.
+- Fluxion routes by game mode, so one policy pair can need several `balance-cli` arms. A run is the
+  policy pair, not the arm.
+- A rollout seed is `seed_root * 1e9 + cell index * 1e6 + trial`, computed as a 64-bit integer and
+  kept as a decimal string everywhere JSON would round it.
+- Changing a cell set's cells, trials, seed roots or setup changes its version, and runs on the old
+  version stop being comparable. Add a new cell set instead of editing one that holds data.
+- The `ladder` cells were picked because they separate the policies (the game's frozen stance cells
+  and three towers); later stages are lost by every policy in a few rounds.
+
 ## Stack
 
 React and TypeScript on Vite, DuckDB-Wasm in a Web Worker, Observable Plot for charts, Ajv for
@@ -108,6 +130,11 @@ Edge).
   GachaGameKMP's `tools/balance-cli/src/test/resources/golden/` and `utility-ai/`, `hero-ai` on the
   CSVs in its `docs/reports/data/`, `rollout` on a small sweep saved as a fixture in phase 1. Copy
   the fixtures in; never read them from the game checkout at test time.
+- The rollout fixture was made with GachaGameKMP's Python replica because `balance-cli` could not
+  be built where phase 1 was written. Replace it with the first CI sweep's output of the
+  `rollout-mini` cells (`tests/fixtures/README.md`).
+- Never copy a learned network or other game source into this repository: it is public. Tests use
+  stand-in files with the registered hash.
 - The stats library is tested against hand-checked fixtures before any page uses it.
 - Seeded randomness only in tests, so a bootstrap result is reproducible.
 

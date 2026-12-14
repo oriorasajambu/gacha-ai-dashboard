@@ -1,0 +1,674 @@
+{
+  "version": 1,
+  "seedRoot": 2026111602,
+  "screeningSeedRoot": 2026111692,
+  "trials": 2000,
+  "screeningTrials": 200,
+  "split": "holdout",
+  "cells": [
+    {
+      "id": "holdout_victory_1",
+      "family": "VICTORY",
+      "source": "stage",
+      "maxGrade": "UNCOMMON",
+      "heroes": [
+        "hero_abukuma",
+        "hero_alice_nakiri",
+        "hero_ako",
+        "hero_lingyin_huang",
+        "hero_rossweisse"
+      ],
+      "sourceId": "stage_3_3",
+      "levelOffset": -3,
+      "level": 30
+    },
+    {
+      "id": "holdout_victory_2",
+      "family": "VICTORY",
+      "source": "lab",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "stage_6_4",
+      "levelOffset": -4,
+      "manaScale": 0.65
+    },
+    {
+      "id": "holdout_victory_3",
+      "family": "VICTORY",
+      "source": "dungeon",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "dungeon_tome_library",
+      "tier": 3,
+      "levelOffset": -2,
+      "level": 9
+    },
+    {
+      "id": "holdout_victory_4",
+      "family": "VICTORY",
+      "source": "tower",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "",
+      "floor": 68,
+      "level": 90
+    },
+    {
+      "id": "holdout_victory_5",
+      "family": "VICTORY",
+      "source": "academy",
+      "sourceId": "lesson_first_fight",
+      "manaScale": 0.7
+    },
+    {
+      "id": "holdout_victory_6",
+      "family": "VICTORY",
+      "source": "commission",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "commission_ore_2_v1",
+      "levelOffset": -2
+    },
+    {
+      "id": "holdout_victory_7",
+      "family": "VICTORY",
+      "source": "episode",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "hero_acheron",
+      "tier": 2,
+      "levelOffset": -3
+    },
+    {
+      "id": "holdout_victory_8",
+      "family": "VICTORY",
+      "source": "spar",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "",
+      "level": 55,
+      "startHp": 0.85
+    },
+    {
+      "id": "holdout_constrained_1",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "UNCOMMON",
+      "heroes": [
+        "hero_abukuma",
+        "hero_alice_nakiri",
+        "hero_ako",
+        "hero_lingyin_huang",
+        "hero_rossweisse"
+      ],
+      "sourceId": "stage_3_3",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_ten_rounds"
+    },
+    {
+      "id": "holdout_constrained_2",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "UNCOMMON",
+      "heroes": [
+        "hero_abukuma",
+        "hero_alice_nakiri",
+        "hero_ako",
+        "hero_lingyin_huang",
+        "hero_rossweisse"
+      ],
+      "sourceId": "stage_3_5",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_fifteen_rounds"
+    },
+    {
+      "id": "holdout_constrained_3",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "stage_4_7",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_no_support",
+      "level": 41
+    },
+    {
+      "id": "holdout_constrained_4",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune"
+      ],
+      "sourceId": "stage_4_9",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_three_heroes"
+    },
+    {
+      "id": "holdout_constrained_5",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "stage_5_3",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_ten_rounds"
+    },
+    {
+      "id": "holdout_constrained_6",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "stage_5_5",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_fifteen_rounds"
+    },
+    {
+      "id": "holdout_constrained_7",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "stage_6_7",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_no_support",
+      "level": 95
+    },
+    {
+      "id": "holdout_constrained_8",
+      "family": "CONSTRAINED",
+      "source": "trial",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune"
+      ],
+      "sourceId": "stage_6_9",
+      "levelOffset": 0,
+      "ruleId": "trial_rule_three_heroes"
+    },
+    {
+      "id": "holdout_damage_score_1",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "boss_meiko",
+      "band": 2,
+      "tier": 1,
+      "levelOffset": -2
+    },
+    {
+      "id": "holdout_damage_score_2",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "boss_mori",
+      "band": 3,
+      "tier": 2,
+      "levelOffset": -2,
+      "level": 6
+    },
+    {
+      "id": "holdout_damage_score_3",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "boss_new_jersey",
+      "band": 4,
+      "tier": 3,
+      "levelOffset": -2
+    },
+    {
+      "id": "holdout_damage_score_4",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "boss_tearju",
+      "band": 5,
+      "tier": 1,
+      "levelOffset": -2,
+      "level": 35
+    },
+    {
+      "id": "holdout_damage_score_5",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "boss_asagi",
+      "band": 6,
+      "tier": 2,
+      "levelOffset": -2,
+      "level": 37
+    },
+    {
+      "id": "holdout_damage_score_6",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "boss_ghislaine",
+      "band": 7,
+      "tier": 3,
+      "levelOffset": -2
+    },
+    {
+      "id": "holdout_damage_score_7",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "boss_ingrid",
+      "band": 8,
+      "tier": 1,
+      "levelOffset": -2
+    },
+    {
+      "id": "holdout_damage_score_8",
+      "family": "DAMAGE_SCORE",
+      "source": "daily",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "sourceId": "boss_meiko",
+      "band": 9,
+      "tier": 2,
+      "levelOffset": -2
+    },
+    {
+      "id": "holdout_boss_pool_1",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "enemy_meiko_shiraki",
+      "chapter": 3,
+      "timedTier": "NORMAL",
+      "progressTarget": 0.3005884586180714,
+      "levelOffset": 2
+    },
+    {
+      "id": "holdout_boss_pool_2",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "enemy_mori_calliope",
+      "chapter": 4,
+      "timedTier": "NORMAL",
+      "progressTarget": 0.297108408023901,
+      "levelOffset": 2
+    },
+    {
+      "id": "holdout_boss_pool_3",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "RARE",
+      "heroes": [
+        "hero_agano",
+        "hero_aponia",
+        "hero_fortune",
+        "hero_alisa_ilinichina_amiella",
+        "hero_moka_akashiya"
+      ],
+      "sourceId": "enemy_new_jersey",
+      "chapter": 5,
+      "timedTier": "NORMAL",
+      "progressTarget": 0.35,
+      "levelOffset": 2
+    },
+    {
+      "id": "holdout_boss_pool_4",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_noelle",
+        "hero_serina",
+        "hero_amagi",
+        "hero_rias_gremory",
+        "hero_akagi"
+      ],
+      "sourceId": "enemy_tearju_lunatique",
+      "chapter": 6,
+      "timedTier": "NORMAL",
+      "progressTarget": 0.5,
+      "levelOffset": 2,
+      "level": 52
+    },
+    {
+      "id": "holdout_boss_pool_5",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_noelle",
+        "hero_serina",
+        "hero_amagi",
+        "hero_rias_gremory",
+        "hero_akagi"
+      ],
+      "sourceId": "enemy_asagi_igawa",
+      "chapter": 7,
+      "timedTier": "HARD",
+      "progressTarget": 0.1,
+      "levelOffset": 2,
+      "level": 89
+    },
+    {
+      "id": "holdout_boss_pool_6",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_noelle",
+        "hero_serina",
+        "hero_amagi",
+        "hero_rias_gremory",
+        "hero_akagi"
+      ],
+      "sourceId": "enemy_ghislaine_dedoldia",
+      "chapter": 8,
+      "timedTier": "HARD",
+      "progressTarget": 0.2,
+      "levelOffset": 2
+    },
+    {
+      "id": "holdout_boss_pool_7",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_noelle",
+        "hero_serina",
+        "hero_amagi",
+        "hero_rias_gremory",
+        "hero_akagi"
+      ],
+      "sourceId": "enemy_ingrid",
+      "chapter": 9,
+      "timedTier": "HARD",
+      "progressTarget": 0.35,
+      "levelOffset": 2
+    },
+    {
+      "id": "holdout_boss_pool_8",
+      "family": "BOSS_POOL",
+      "source": "timed",
+      "maxGrade": "EPIC",
+      "heroes": [
+        "hero_noelle",
+        "hero_serina",
+        "hero_amagi",
+        "hero_rias_gremory",
+        "hero_akagi"
+      ],
+      "sourceId": "enemy_meiko_shiraki",
+      "chapter": 10,
+      "timedTier": "HARD",
+      "progressTarget": 0.5,
+      "levelOffset": 2
+    },
+    {
+      "id": "holdout_carryover_1",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "floor": 68,
+      "level": 108,
+      "route": "safe",
+      "relicStars": 0
+    },
+    {
+      "id": "holdout_carryover_2",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "floor": 76,
+      "level": 77,
+      "route": "elite",
+      "relicStars": 0
+    },
+    {
+      "id": "holdout_carryover_3",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "floor": 84,
+      "level": 101,
+      "route": "alternate",
+      "relicStars": 0
+    },
+    {
+      "id": "holdout_carryover_4",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "floor": 92,
+      "level": 105,
+      "route": "safe",
+      "relicStars": 0
+    },
+    {
+      "id": "holdout_carryover_5",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "floor": 100,
+      "level": 109,
+      "route": "elite",
+      "relicStars": 1
+    },
+    {
+      "id": "holdout_carryover_6",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "floor": 108,
+      "level": 113,
+      "route": "alternate",
+      "relicStars": 1
+    },
+    {
+      "id": "holdout_carryover_7",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "floor": 116,
+      "level": 117,
+      "route": "safe",
+      "relicStars": 1
+    },
+    {
+      "id": "holdout_carryover_8",
+      "family": "CARRYOVER",
+      "source": "gauntlet",
+      "maxGrade": "UNIQUE",
+      "heroes": [
+        "hero_aegir_azur_lane",
+        "hero_jibril",
+        "hero_night_angel",
+        "hero_black_lilith",
+        "hero_2b"
+      ],
+      "floor": 124,
+      "level": 101,
+      "route": "elite",
+      "relicStars": 1
+    }
+  ]
+}

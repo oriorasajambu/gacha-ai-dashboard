@@ -1,0 +1,167 @@
+// The sweep's plan for a rollout cell set: which policy pairs to fight, the balance-cli arms that play
+// them, and the jobs. Pure, so it is tested without a game checkout; scripts/sweep.ts runs it.
+
+import { canonicalJson, sha256Hex } from '../ingest/hash.ts';
+import type { ArmFields, CellSetDef, PolicyDef, Registry } from '../ingest/registry.ts';
+import { resolvePolicy } from '../ingest/registry.ts';
+import { runIdFor } from '../ingest/run-id.ts';
+import { rolloutSeed } from '../ingest/seeds.ts';
+import type { GameRef, PolicyRef } from '../ingest/types.ts';
+import type { RolloutPlan } from '../converters/stamp.ts';
+
+export class SweepError extends Error {}
+
+export interface SweepPair {
+  party: PolicyRef;
+  enemy: PolicyRef;
+  run_id: string;
+}
+
+export interface SweepPlan {
+  set: CellSetDef;
+  pairs: SweepPair[];
+  skipped: SweepPair[];
+  plan: RolloutPlan;
+  /** The jobs file's lines: arms first, then one job per cell and arm. */
+  lines: object[];
+  fights: number;
+}
+
+export interface SweepOptions {
+  registry: Registry;
+  cellSet: string;
+  /** Overrides of the cell set's own sweep lists. */
+  party?: string[];
+  enemies?: string[];
+  game: GameRef;
+  gameDir: string;
+  /** Reads a file of the game checkout, for the learned policies' artifact check. */
+  readGame: (path: string) => Promise<string>;
+  /** Run ids already stored: a stored setup is not fought again. */
+  stored: Set<string>;
+}
+
+function versionOf(policy: PolicyDef, asked: string | undefined, name: string): string {
+  if (asked !== undefined) {
+    if (policy.versions !== 'any' && !policy.versions.includes(asked)) throw new SweepError(`${policy.id} has no version ${asked}`);
+    return asked;
+  }
+  if (policy.versions === 'any') throw new SweepError(`${name}: ${policy.id} is versioned by hash; name the version, as ${policy.id}@VERSION`);
+  return policy.latest ?? policy.versions[policy.versions.length - 1]!;
+}
+
+async function artifactHash(policy: PolicyDef, version: string, opts: SweepOptions): Promise<string | undefined> {
+  if (policy.tuning !== 'learned') return undefined;
+  const expected = policy.artifacts[version];
+  if (!policy.artifact) throw new SweepError(`${policy.id} is learned but names no artifact file to check`);
+  const text = await opts.readGame(policy.artifact.file.replace('{game}/', ''));
+  const json = JSON.parse(text) as { sha256?: unknown };
+  const found = policy.artifact.digest === 'embedded' ? String(json.sha256) : await sha256Hex(canonicalJson(json));
+  if (found !== expected) {
+    throw new SweepError(`the game ships ${policy.id} with artifact ${found}, but version ${version} is registered as ${String(expected)}; register the new network as a new version`);
+  }
+  return expected;
+}
+
+function substitute(value: unknown, gameDir: string, version: string): unknown {
+  if (typeof value === 'string') {
+    if (value === '{version}') return /^\d+$/.test(version) ? Number(version) : version;
+    return value.replaceAll('{game}', gameDir);
+  }
+  if (Array.isArray(value)) return value.map((v) => substitute(v, gameDir, version));
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, substitute(v, gameDir, version)]));
+  }
+  return value;
+}
+
+function sideFields(policy: PolicyDef, side: 'party' | 'enemy', mode: string | undefined, gameDir: string, version: string): ArmFields {
+  const r = policy.rollout?.[side];
+  if (!r) throw new SweepError(`${policy.id} has no rollout arm for the ${side} side`);
+  const fields = (mode !== undefined ? r.modes?.[mode] : undefined) ?? r.default;
+  return substitute(fields, gameDir, version) as ArmFields;
+}
+
+function merge(party: ArmFields, enemy: ArmFields, what: string): ArmFields {
+  for (const key of Object.keys(party)) {
+    if (key in enemy && canonicalJson(party[key]) !== canonicalJson(enemy[key])) {
+      throw new SweepError(`${what} cannot share a fight: both sides set ${key}, to ${canonicalJson(party[key])} and ${canonicalJson(enemy[key])}`);
+    }
+  }
+  return { ...party, ...enemy };
+}
+
+export async function planSweep(opts: SweepOptions): Promise<SweepPlan> {
+  const { registry } = opts;
+  const set = registry.cellSets.get(opts.cellSet);
+  if (!set) throw new SweepError(`no cell set ${opts.cellSet} in registry/cellsets.yaml`);
+  if (set.source !== 'rollout') throw new SweepError(`cell set ${set.id} is fought by ${set.source}; the sweep fights rollout cell sets, and the others run by hand with npm run stamp`);
+  const partyNames = opts.party ?? set.sweep?.party ?? [];
+  const enemyNames = opts.enemies ?? set.sweep?.enemies ?? [];
+  if (!partyNames.length || !enemyNames.length) throw new SweepError(`cell set ${set.id} names no sweep; give --party and --enemies`);
+
+  const resolve = async (name: string, side: 'party' | 'enemy') => {
+    const [base, asked] = name.split('@') as [string, string | undefined];
+    const policy = resolvePolicy(registry, base);
+    if (!policy) throw new SweepError(`${name} is not in registry/policies.yaml`);
+    if (!policy.sides.includes(side)) throw new SweepError(`${policy.id} never plays the ${side} side`);
+    const version = versionOf(policy, asked, name);
+    const hash = await artifactHash(policy, version, opts);
+    const ref: PolicyRef = { id: policy.id, version, ...(hash ? { artifact_hash: hash } : {}) };
+    return { policy, ref };
+  };
+  const parties = await Promise.all(partyNames.map((n) => resolve(n, 'party')));
+  const enemies = await Promise.all(enemyNames.map((n) => resolve(n, 'enemy')));
+
+  const seedRoot = set.seed_roots.main!;
+  const trials = set.trials.main!;
+  const plan: RolloutPlan = { arms: {} };
+  const armLines: object[] = [];
+  const jobLines: object[] = [];
+  const pairs: SweepPair[] = [];
+  const skipped: SweepPair[] = [];
+  for (const p of parties) {
+    for (const e of enemies) {
+      const run_id = await runIdFor({
+        source: 'rollout', party_policy: p.ref, enemy_policy: e.ref,
+        cell_set: { id: set.id, version: set.version }, seed_root: seedRoot, game: opts.game,
+      });
+      const pair = { party: p.ref, enemy: e.ref, run_id };
+      if (opts.stored.has(run_id)) {
+        skipped.push(pair);
+        continue;
+      }
+      pairs.push(pair);
+      const what = `${p.policy.id}@${p.ref.version} against ${e.policy.id}@${e.ref.version}`;
+      // One arm per distinct set of fields: a routed policy plays one per game mode.
+      const armByFields = new Map<string, string>();
+      set.cells.forEach((cell, index) => {
+        const fields = merge(
+          sideFields(p.policy, 'party', cell.mode, opts.gameDir, p.ref.version),
+          sideFields(e.policy, 'enemy', cell.mode, opts.gameDir, e.ref.version),
+          what,
+        );
+        const key = canonicalJson(fields);
+        let arm = armByFields.get(key);
+        if (arm === undefined) {
+          arm = `${p.policy.id}.${p.ref.version}~${e.policy.id}.${e.ref.version}${armByFields.size ? `~${armByFields.size}` : ''}`;
+          armByFields.set(key, arm);
+          plan.arms[arm] = { party: p.ref, enemy: e.ref };
+          armLines.push({ type: 'arm', name: arm, ...fields });
+        }
+        const seeds = Array.from({ length: trials }, (_, t) => rolloutSeed(seedRoot, index, t));
+        // Seeds stay decimal strings here: they pass 2^53, so stringifyJobLine writes them out exactly.
+        jobLines.push({ type: "job", id: `${arm}/${cell.id}#0`, arm, seeds, args: cell.args });
+      });
+    }
+  }
+  return { set, pairs, skipped, plan, lines: [...armLines, ...jobLines], fights: pairs.length * set.cells.length * trials };
+}
+
+/** One jobs-file line. Seeds are decimal strings here and go out as bare JSON numbers, exactly. */
+export function stringifyJobLine(line: object): string {
+  const l = line as { seeds?: string[] };
+  if (!Array.isArray(l.seeds)) return JSON.stringify(line);
+  const marker = '"__SEEDS__"';
+  return JSON.stringify({ ...line, seeds: '__SEEDS__' }).replace(marker, `[${l.seeds.join(',')}]`);
+}

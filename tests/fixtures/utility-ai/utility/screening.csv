@@ -1,0 +1,4 @@
+cell,family,arm,trial,seed,partySuccess,enemyCombatVictory,outcome,rounds,retainedHp,damage,poolProgress,eligible,pacingEligible,fights,survivors,executedActions
+ordinary,VICTORY,RR,0,-2680453210105980593,true,false,VICTORY,6,0.9249838906934235,1826,0.0,true,true,1,5,36
+ordinary,VICTORY,RR,1,-8879949774354887752,true,false,VICTORY,5,0.984304932735426,1825,0.0,true,true,1,5,29
+ordinary,VICTORY,RR,2,4200503950930718428,true,false,VICTORY,6,0.9153426350880423,1748,0.0,true,true,1,5,38

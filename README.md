@@ -9,7 +9,9 @@ Nothing else is benchmarked: no language models and no public evals.
 
 ## Status
 
-Planning is finished and nothing is built yet. The plan is the epic,
+Phase 1, the data foundation ([#2](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/2)),
+is built: the schema, the registry, the converters, the one ingest step, the sweep and the scripts
+around them. The site comes in phase 2. The plan is the epic,
 [#1](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/1); its four phases are its
 sub-issues.
 
@@ -39,27 +41,55 @@ policies.
 | Run history | One policy over time, with markers where the game data, cell set or enemy changed, and regression flags |
 | Needs fixing | Every rejected file with its errors and the command to ingest it again |
 
-## Repository layout (planned)
+## Repository layout
 
 | Path | What it holds |
 |---|---|
-| `schema/` | JSON Schema, one file per major version |
-| `registry/` | `cellsets.yaml` and `policies.yaml` |
-| `converters/` | `rollout`, `utility-ai` and `hero-ai` output to schema v1 |
-| `scripts/` | `sweep`, `ingest`, `stamp` |
-| `app/` | The React site |
-| `.github/workflows/` | The sweep, ingest and Pages deploy workflows |
+| `schema/` | JSON Schema, one file per major version (`run.v1.schema.json`) |
+| `registry/` | `cellsets.yaml` (cell sets, seed roots, anchors, the sweep's pairs) and `policies.yaml` (every policy, its versions, artifact hashes and how `balance-cli` plays it) |
+| `converters/` | `rollout`, `utility-ai` and `hero-ai` output to schema v1, driven by a `.bench.json` stamp |
+| `ingest/` | The one ingest step: grouping, the checks, Parquet columns, the index and ledger. No Node imports, so the browser runs the same code in phase 2 |
+| `scripts/` | `sweep`, `ingest`, `stamp` and `publish-data.sh` |
+| `tests/` | Vitest, with fixtures copied from GachaGameKMP (`tests/fixtures/README.md` says where from) |
+| `.github/workflows/` | `test`, `sweep` (by hand for now) and `ingest` (hand drops under `drop/`) |
+| `app/` | The React site, from phase 2 |
 | `runs/`, `needs_fixing/` | On the `data` branch only |
 
-## Build
+## Build and run
 
-Nothing to build yet. Once phase 2 lands:
+Node 22 (`.nvmrc`).
 
 ```bash
 npm ci
-npm test
-npm run dash      # the site on 127.0.0.1, with the drop zone
+npm test                      # typecheck, then every test
+
+# Fight a rollout cell set with a local balance-cli build (GachaGameKMP is only read):
+npm run sweep -- --game ../GachaGameKMP --cell-set ladder --data .data --dry-run
+
+# Run a utility-ai or hero-ai benchmark by hand and stamp it, so ingest knows what made it:
+npm run stamp -- --game ../GachaGameKMP -- hero-ai --party reference --tower-floors 300-350 --trials 100 --out out/a.csv
+
+# Check and store a drop in a local copy of the data branch:
+npm run ingest -- --data .data out/
 ```
+
+`ingest` exits 3 when it rejected anything; the rejected files and their `.errors.json` are under
+`needs_fixing/` in the data directory. `--replace` stores a run again on purpose.
+
+### The data branch
+
+`data` holds `runs/<cell set>/<version>/<run_id>.parquet`, `runs/index.json`, the ledger
+`runs/.ledger.json` and `needs_fixing/`. `scripts/publish-data.sh` writes it as one commit with no
+parent each time and moves the `data-backup` tag to the commit it replaced.
+
+To ingest by hand through CI, push stamped output or schema v1 run files under `drop/` on `main`;
+the `ingest` workflow takes only the files that push added or changed.
+
+### Setup the workflows need
+
+- `GAME_READ_TOKEN`: a repository secret holding a fine-grained token with read-only Contents
+  access to GachaGameKMP and nothing else. The sweep needs it to check the game out. The workflows
+  push the `data` branch with their own token; nothing else is needed.
 
 `CLAUDE.md` holds the working rules.
 

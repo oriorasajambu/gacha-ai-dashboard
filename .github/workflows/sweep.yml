@@ -1,0 +1,127 @@
+# Fights a rollout cell set's sweep with balance-cli built from a read-only checkout of GachaGameKMP,
+# ingests the answers and publishes the data branch.
+#
+# Needs the repository secret GAME_READ_TOKEN: a fine-grained token with read-only Contents access to
+# GachaGameKMP and nothing else. The game checkout keeps no credentials, so nothing can push to it.
+#
+# No schedule yet: one sweep's Actions minutes are measured first (issue #2), then the cron is set.
+name: Sweep
+
+on:
+  workflow_dispatch:
+    inputs:
+      cell_set:
+        description: Rollout cell set in registry/cellsets.yaml
+        default: ladder
+        required: true
+      party:
+        description: Party policies, comma-separated (empty for the cell set's own list)
+        required: false
+      enemies:
+        description: Enemy policies, comma-separated (empty for the cell set's own list)
+        required: false
+
+permissions:
+  contents: write
+
+# One writer of the data branch at a time; a queued sweep or ingest waits rather than being cancelled.
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GAME_DIR: ${{ github.workspace }}/game
+    steps:
+      - name: Note the start time
+        run: echo "SWEEP_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: The game token is set
+        env:
+          GAME_READ_TOKEN: ${{ secrets.GAME_READ_TOKEN }}
+        run: |
+          if [ -z "$GAME_READ_TOKEN" ]; then
+            echo "::error::Add the repository secret GAME_READ_TOKEN: a fine-grained token with read-only Contents access to GachaGameKMP."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Check GachaGameKMP out, read-only
+        uses: actions/checkout@v5
+        with:
+          repository: oriorasajambu/GachaGameKMP
+          token: ${{ secrets.GAME_READ_TOKEN }}
+          path: game
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build balance-cli
+        working-directory: game
+        run: ./gradlew :tools:balance-cli:installDist --quiet
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Check the data branch out
+        run: |
+          if git ls-remote --exit-code origin refs/heads/data > /dev/null; then
+            git fetch --quiet --no-tags --depth 1 origin data
+            git worktree add --detach .data FETCH_HEAD
+          else
+            mkdir -p .data
+          fi
+
+      - name: Sweep
+        env:
+          CELL_SET: ${{ inputs.cell_set }}
+          PARTY: ${{ inputs.party }}
+          ENEMIES: ${{ inputs.enemies }}
+        run: |
+          args=(--game "$GAME_DIR" --cell-set "$CELL_SET" --data .data --out sweep-out --work sweep-work)
+          [ -n "$PARTY" ] && args+=(--party "$PARTY")
+          [ -n "$ENEMIES" ] && args+=(--enemies "$ENEMIES")
+          npm run --silent sweep -- "${args[@]}"
+
+      - name: Ingest
+        id: ingest
+        run: |
+          set +e
+          npm run --silent ingest -- --data .data --ci-run "$GITHUB_RUN_ID" --ci-attempt "$GITHUB_RUN_ATTEMPT" --report ingest-report.json sweep-out
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the data branch
+        if: steps.ingest.outputs.status == '0' || steps.ingest.outputs.status == '3'
+        run: scripts/publish-data.sh .data "Sweep ${{ inputs.cell_set }}, workflow run ${{ github.run_id }}/${{ github.run_attempt }}"
+
+      - name: Record the Actions minutes
+        if: always()
+        run: |
+          minutes=$(( ($(date +%s) - SWEEP_STARTED + 59) / 60 ))
+          {
+            echo "### Sweep of ${{ inputs.cell_set }}"
+            echo ""
+            echo "Job time: about ${minutes} minutes on ${{ runner.os }} (${RUNNER_ARCH})."
+            [ -f ingest-report.json ] && echo "" && echo '```json' && cat ingest-report.json && echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail when ingest rejected anything
+        if: steps.ingest.outputs.status != '0'
+        run: |
+          echo "::error::Ingest exited ${{ steps.ingest.outputs.status }}; rejected groups are under needs_fixing/ on the data branch."
+          exit 1

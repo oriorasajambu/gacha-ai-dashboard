@@ -1,0 +1,59 @@
+{
+  "stamp": "gacha-ai-bench/stamp/v1",
+  "mode": "rollout",
+  "output": "rollout-mini.rollout.jsonl",
+  "args": [
+    "rollout",
+    "--jobs",
+    "sweep-work/rollout-mini.jobs.jsonl",
+    "--out",
+    "sweep-out/rollout-mini.rollout.jsonl",
+    "--timing"
+  ],
+  "game": {
+    "commit": null,
+    "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+    "content_version": 182
+  },
+  "created_at": "2026-12-14T18:00:00.000Z",
+  "origin": {
+    "kind": "hand",
+    "machine": "fixture"
+  },
+  "cell_set": "rollout-mini",
+  "rollout": {
+    "arms": {
+      "axion.1~hybrid.4": {
+        "party": {
+          "id": "axion",
+          "version": "1"
+        },
+        "enemy": {
+          "id": "hybrid",
+          "version": "4"
+        }
+      },
+      "dexis.4~hybrid.4": {
+        "party": {
+          "id": "dexis",
+          "version": "4"
+        },
+        "enemy": {
+          "id": "hybrid",
+          "version": "4"
+        }
+      },
+      "fluxion.6~hybrid.4": {
+        "party": {
+          "id": "fluxion",
+          "version": "6",
+          "artifact_hash": "d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2"
+        },
+        "enemy": {
+          "id": "hybrid",
+          "version": "4"
+        }
+      }
+    }
+  }
+}

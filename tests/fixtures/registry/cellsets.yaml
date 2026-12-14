@@ -1,0 +1,41 @@
+# The cell sets the tests fight on: small copies of registry/cellsets.yaml's kinds. The policies are the
+# real registry/policies.yaml.
+cell_sets:
+  # Three of the ladder's cells, four fights each: the rollout fixture's cell set.
+  - id: rollout-mini
+    name: Rollout fixture
+    source: rollout
+    split: custom
+    seed_root: "7"
+    trials: 4
+    cells:
+      - { id: stage_2_10_minus5, mode: stage, args: [--source, "stage:stage_2_10", --level, "14"] }
+      - { id: stage_5_4_rec, mode: stage, args: [--source, "stage:stage_5_4", --level, "44"] }
+      - { id: tower_120, mode: tower, args: [--source, "tower:120", --run-seed, "9", --level, "100"] }
+    anchors:
+      - { policy: hybrid, version: "4", rating: 1500, fixed: true }
+    sweep:
+      party: [axion, dexis, fluxion]
+      enemies: [hybrid@4]
+
+  # The manifest of balance-cli's own golden utility-ai run, as its metadata.json records it.
+  - id: utility-golden
+    name: utility-ai golden run
+    source: utility-ai
+    split: custom
+    manifest: cellsets/utility-golden.json
+    sweep: null
+
+  - id: hero-reference-300
+    name: Reference party, tower 300 to 350
+    source: hero-ai
+    split: custom
+    hero_ai: { party: reference, floors: [300, 350], trials: 100 }
+    sweep: null
+
+  - id: hero-reference-800
+    name: Reference party, tower 800 to 900
+    source: hero-ai
+    split: custom
+    hero_ai: { party: reference, floors: [800, 900], trials: 40 }
+    sweep: null
