@@ -4,6 +4,7 @@
 
 import type { Interval } from '../../../stats/winrate.ts';
 import type { LeaderRow } from './leaderboard.ts';
+import { OUTCOME_NAMES } from './fights.ts';
 
 export interface CellTile {
   label: string;
@@ -134,5 +135,65 @@ export function outcomeView(rows: readonly LeaderRow[]): OutcomeView {
     }
     if ((g.error_rate ?? 0) > 0) out.withErrors.push(r.label);
   }
+  return out;
+}
+
+/** What a count run's failures show as in the fight totals: it keeps no outcomes to split them by. */
+export const NOT_SPLIT = 'Lost (not split)';
+
+/** The fight totals' categories, in stacking order. */
+export const TOTAL_ORDER: readonly string[] = [OUTCOME_NAMES.win, OUTCOME_NAMES.loss_timeout, OUTCOME_NAMES.loss_dead, OUTCOME_NAMES.error, NOT_SPLIT];
+
+export interface TotalBar {
+  label: string;
+  outcome: string;
+  fights: number;
+}
+
+export interface FightTotals {
+  bars: TotalBar[];
+  /** The categories present, in stacking order: the colour scale's domain. */
+  outcomes: string[];
+  /** Rows whose summaries have no per-cell scores yet. */
+  missing: string[];
+  /** Rows from count runs, whose failures are one bar. */
+  countRuns: string[];
+}
+
+/**
+ * Every row's fights counted by how they ended, from its per-cell scores. Counts, not rates, so a bar
+ * is the right mark: a row's bar is as long as the fights it ran. Errors come from the stored error rate
+ * and are taken out of the losses, which hold them together with every-hero-dead losses.
+ */
+export function fightTotals(rows: readonly LeaderRow[]): FightTotals {
+  const out: FightTotals = { bars: [], outcomes: [], missing: [], countRuns: [] };
+  for (const r of rows) {
+    const g = r.group;
+    if (!g.scores) {
+      out.missing.push(r.label);
+      continue;
+    }
+    let won = 0;
+    let timeout = 0;
+    let lost = 0;
+    for (const [s, d, l] of Object.values(g.scores)) {
+      won += s;
+      timeout += d;
+      lost += l;
+    }
+    const add = (outcome: string, fights: number) => fights > 0 && out.bars.push({ label: r.label, outcome, fights });
+    add(OUTCOME_NAMES.win, won);
+    if (g.rows === 'cells') {
+      out.countRuns.push(r.label);
+      add(NOT_SPLIT, timeout + lost);
+      continue;
+    }
+    const errors = Math.min(lost, Math.round((g.error_rate ?? 0) * g.fights));
+    add(OUTCOME_NAMES.loss_timeout, timeout);
+    add(OUTCOME_NAMES.loss_dead, lost - errors);
+    add(OUTCOME_NAMES.error, errors);
+  }
+  const present = new Set(out.bars.map((b) => b.outcome));
+  out.outcomes = TOTAL_ORDER.filter((o) => present.has(o));
   return out;
 }

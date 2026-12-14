@@ -4,9 +4,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { ingest } from '../ingest/core.ts';
-import { cellMap, outcomeView, separatingCells } from '../app/src/model/cells.ts';
+import { cellMap, fightTotals, NOT_SPLIT, outcomeView, separatingCells } from '../app/src/model/cells.ts';
 import { enemyShift } from '../app/src/model/enemies.ts';
-import { medianRounds, outcomesPresent, roundBins, roundLimit, survivorCounts, type FightShape } from '../app/src/model/fights.ts';
+import { halfOver, medianRounds, outcomesPresent, roundBins, roundLimit, stillGoing, survivorCounts, type FightShape } from '../app/src/model/fights.ts';
 import { DEFAULT_FILTERS, type Filters, type LeaderRow } from '../app/src/model/leaderboard.ts';
 import type { Catalog } from '../app/src/model/catalog.ts';
 import { cellDifferences, compare, pair, type FightSide } from '../stats/paired.ts';
@@ -198,5 +198,53 @@ describe('outcome intervals at ingest', () => {
       expect(g.win_rate!.estimate + o.timeout.estimate + o.dead.estimate).toBeLessThanOrEqual(1 + 1e-9);
     }
     expect(groups.filter((g) => g.rows === 'cells').every((g) => g.outcomes === null)).toBe(true);
+  });
+});
+
+describe('fight totals', () => {
+  it("counts each row's fights by how they ended, taking errors out of the losses", () => {
+    const g = group({ party: 'fluxion', enemy: 'axion', est: 0.7, fights: 20, error_rate: 0.1, scores: { easy: [10, 0, 0], hard: [4, 3, 3] } });
+    const t = fightTotals([row(g, 'Fluxion 1')]);
+    expect(t.bars).toEqual([
+      { label: 'Fluxion 1', outcome: 'Won', fights: 14 },
+      { label: 'Fluxion 1', outcome: 'Round limit', fights: 3 },
+      { label: 'Fluxion 1', outcome: 'Every hero dead', fights: 1 },
+      { label: 'Fluxion 1', outcome: 'Error', fights: 2 },
+    ]);
+    expect(t.outcomes).toEqual(['Won', 'Round limit', 'Every hero dead', 'Error']);
+  });
+
+  it("keeps a count run's failures as one bar and lists rows with no scores", () => {
+    const count = group({ party: 'axion', enemy: 'axion', est: 0.5, rows: 'cells', error_rate: null, scores: { easy: [6, 0, 4] } });
+    const old = group({ party: 'old', enemy: 'axion', est: 0.5 });
+    const t = fightTotals([row(count, 'Axion 1'), row(old, 'Old 1')]);
+    expect(t.bars).toEqual([
+      { label: 'Axion 1', outcome: 'Won', fights: 6 },
+      { label: 'Axion 1', outcome: NOT_SPLIT, fights: 4 },
+    ]);
+    expect(t.countRuns).toEqual(['Axion 1']);
+    expect(t.missing).toEqual(['Old 1']);
+  });
+});
+
+describe('fights still going', () => {
+  const shapes: FightShape[] = [
+    { outcome: 'win', rounds: 2, survivors: 3, fights: 2 },
+    { outcome: 'loss_dead', rounds: 3, survivors: 0, fights: 1 },
+    { outcome: 'loss_timeout', rounds: 5, survivors: 2, fights: 1 },
+    { outcome: 'error', rounds: 0, survivors: null, fights: 7 },
+  ];
+
+  it('falls as fights end and reaches zero at the last round, leaving errors out', () => {
+    const line = stillGoing('A', shapes);
+    expect(line.map((p) => p.round)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(line.map((p) => p.share)).toEqual([1, 1, 0.5, 0.25, 0.25, 0]);
+    expect(line[2]).toMatchObject({ label: 'A', fights: 2 });
+    expect(halfOver(line)).toBe(2);
+  });
+
+  it('has no line for a run with no fought fights', () => {
+    expect(stillGoing('A', [{ outcome: 'error', rounds: 0, survivors: null, fights: 3 }])).toEqual([]);
+    expect(halfOver([])).toBeNull();
   });
 });

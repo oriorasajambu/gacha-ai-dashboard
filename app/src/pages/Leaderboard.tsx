@@ -1,11 +1,14 @@
-import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { Drawer } from '../components/Drawer.tsx';
 import { isCoreColumn } from '../model/labels.ts';
 import { overview, type Overview } from '../model/overview.ts';
 import type { Tuning } from '../../../ingest/registry.ts';
 import { PlotFigure } from '../components/PlotFigure.tsx';
-import { cellMapChart, cellMapWidth, enemyShiftChart, outcomeChart, winRateChart } from '../components/charts.ts';
-import { cellMap, outcomeView, separatingCells } from '../model/cells.ts';
+import { cellMapChart, cellMapWidth, enemyShiftChart, fightTotalsChart, outcomeChart, stillGoingChart, winRateChart } from '../components/charts.ts';
+import { cellMap, fightTotals, outcomeView, separatingCells } from '../model/cells.ts';
+import { halfOver, roundLimit, stillGoing, type FightShape, type StillGoing } from '../model/fights.ts';
+import { Skeleton } from '../components/Skeleton.tsx';
+import type { IndexEntry, RunIndex } from '../../../ingest/types.ts';
 import { enemyShift } from '../model/enemies.ts';
 import { useWidth } from '../components/useWidth.ts';
 import { RunDetail } from './RunDetail.tsx';
@@ -32,13 +35,23 @@ const COLUMNS: { key: SortKey | null; label: string; title?: string }[] = [
 ];
 
 /** The board's charts: one shows at a time, so the page stays short on a phone. */
-export type BoardChart = 'win' | 'cells' | 'outcomes' | 'enemies';
+export type BoardChart = 'win' | 'cells' | 'outcomes' | 'totals' | 'length' | 'enemies';
 export const BOARD_CHARTS: { key: BoardChart; label: string }[] = [
   { key: 'win', label: 'Win rate' },
   { key: 'cells', label: 'By cell' },
   { key: 'outcomes', label: 'How fights end' },
+  { key: 'totals', label: 'Fight totals' },
+  { key: 'length', label: 'Fight length' },
   { key: 'enemies', label: 'Each enemy' },
 ];
+
+/** Reads one run's fight shapes; the page passes DuckDB's, a test passes its own. */
+export type ShapeLoader = (entry: IndexEntry, index: RunIndex) => Promise<FightShape[]>;
+const duckShapes: ShapeLoader = async (entry) => {
+  // DuckDB-Wasm loads only when this chart is picked, so the board itself never waits for it.
+  const duck = await import('../data/duck.ts');
+  return duck.runFightShapes(entry);
+};
 
 const COLUMNS_KEY = 'gacha-ai-dashboard.columns';
 const readAllColumns = () => {
@@ -53,7 +66,7 @@ const readAllColumns = () => {
 export type HrefTo = (page: 'compare' | 'speed' | 'history', extra?: Record<string, string>) => string;
 const plainHref: HrefTo = (page, extra = {}) => `#/${page}${Object.keys(extra).length ? `?${new URLSearchParams(extra)}` : ''}`;
 
-export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = plainHref, chart: startChart = 'win' }: { site: Site; catalog: Catalog; filters: Filters; setFilters: Dispatch<SetStateAction<Filters>>; hrefTo?: HrefTo; chart?: BoardChart }) {
+export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = plainHref, chart: startChart = 'win', loadShapes = duckShapes }: { site: Site; catalog: Catalog; filters: Filters; setFilters: Dispatch<SetStateAction<Filters>>; hrefTo?: HrefTo; chart?: BoardChart; loadShapes?: ShapeLoader }) {
   const [split, setSplit] = useState(false);
   const [chart, setChart] = useState<BoardChart>(startChart);
   const [allColumns, setAllColumns] = useState(readAllColumns);
@@ -163,6 +176,8 @@ export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = p
           )}
           {chart === 'cells' && <CellMapView rows={view.rows} family={filters.family} width={width} />}
           {chart === 'outcomes' && <OutcomesView rows={view.rows} width={width} />}
+          {chart === 'totals' && <TotalsView rows={view.rows} width={width} />}
+          {chart === 'length' && <LengthView rows={view.rows} index={site.index} load={loadShapes} width={width} />}
           {chart === 'enemies' && <EnemyShiftView groups={groups} catalog={catalog} filters={filters} width={width} />}
           <div className="table-tools">
             <span className="muted small">Select a policy for its run details.</span>
@@ -256,6 +271,82 @@ function OutcomesView({ rows, width }: { rows: LeaderRow[]; width: number }) {
       {view.countRuns.length > 0 && (
         <p className="muted">Left out, since they keep only per-cell counts (the hero AI mode) and no outcomes: {view.countRuns.join(', ')}.</p>
       )}
+    </>
+  );
+}
+
+function TotalsView({ rows, width }: { rows: LeaderRow[]; width: number }) {
+  const view = useMemo(() => fightTotals(rows), [rows]);
+  const order = [...new Set(view.bars.map((b) => b.label))];
+  return (
+    <>
+      {order.length > 0 ? (
+        <>
+          <p className="muted small">
+            Every fight each policy ran, counted by how it ended. A count, not a rate: a longer bar means more fights were run, and the win rate above
+            stays the fair comparison.
+          </p>
+          <PlotFigure label="Fights of each policy by how they ended" deps={[view, width]} make={() => fightTotalsChart(view, order, width)} />
+        </>
+      ) : (
+        <p className="muted">No row on this board has per-cell scores yet, so there is nothing to count. Run npm run summarize on the data to add them.</p>
+      )}
+      {view.countRuns.length > 0 && <p className="note">These keep only per-cell counts (the hero AI mode), so their losses are not split by how they ended: {view.countRuns.join(', ')}.</p>}
+      {order.length > 0 && view.missing.length > 0 && <p className="muted">Left out, since their summaries have no per-cell scores yet: {view.missing.join(', ')}.</p>}
+    </>
+  );
+}
+
+type Lines = { points: StillGoing[]; order: string[]; limit: number | null; countRuns: string[] };
+
+function LengthView({ rows, index, load, width }: { rows: LeaderRow[]; index: RunIndex | null | undefined; load: ShapeLoader; width: number }) {
+  const [lines, setLines] = useState<Lines | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setLines(null);
+    setError(null);
+    if (!index) return;
+    let live = true;
+    const fought = rows.filter((r) => r.group.rows === 'fights');
+    const countRuns = rows.filter((r) => r.group.rows !== 'fights').map((r) => r.label);
+    Promise.all(
+      fought.map(async (r) => {
+        const entry = index.runs.find((e) => e.run_id === r.group.run_id);
+        return { label: r.label, shapes: entry ? await load(entry, index) : [] };
+      }),
+    ).then(
+      (got) => {
+        if (!live) return;
+        const limits = got.map((g) => roundLimit(g.shapes)).filter((l): l is number => l !== null);
+        const points = got.flatMap((g) => stillGoing(g.label, g.shapes));
+        setLines({ points, order: got.filter((g) => g.shapes.length > 0).map((g) => g.label), limit: limits.length ? Math.max(...limits) : null, countRuns });
+      },
+      (e: unknown) => live && setError(e instanceof Error ? e.message : String(e)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [rows, index, load]);
+
+  if (!index) return <p className="muted">The run index did not load, so the single fights cannot be read.</p>;
+  if (error) return <p className="error">The fights could not be read: {error}</p>;
+  if (!lines) return <Skeleton label="Reading every run's fights… The first time also loads the query engine, so it takes a little longer." rows={3} />;
+  const halves = lines.order.map((label) => [label, halfOver(lines.points.filter((p) => p.label === label))] as const);
+  return (
+    <>
+      {lines.order.length > 0 ? (
+        <>
+          <p className="muted small">
+            The share of each policy's fights still going after each round: its own line strong, the others faint behind it. A line that falls early
+            ends fights fast, won or lost; one that stays high and drops at the dashed round limit is running out the clock.
+          </p>
+          <PlotFigure label="Share of each policy's fights still going after each round" deps={[lines, width]} make={() => stillGoingChart(lines.points, lines.order, lines.limit, width)} />
+          <p className="muted small">Half the fights were over by round: {halves.map(([l, h]) => `${l} ${h ?? 'never'}`).join(', ')}.</p>
+        </>
+      ) : (
+        <p className="muted">No row on this board keeps single fights, so how long they lasted is not known.</p>
+      )}
+      {lines.countRuns.length > 0 && <p className="muted">Left out, since they keep only per-cell counts (the hero AI mode): {lines.countRuns.join(', ')}.</p>}
     </>
   );
 }

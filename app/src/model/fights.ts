@@ -93,3 +93,36 @@ export function medianRounds(shapes: readonly FightShape[], outcome: Outcome): n
   }
   return rows[rows.length - 1]!.rounds;
 }
+
+/** One point of a "fights still going" line: the share of a run's fought fights not yet over after `round`. */
+export interface StillGoing {
+  label: string;
+  round: number;
+  share: number;
+  fights: number;
+}
+
+/**
+ * How many of a run's fights were still going after each round, from 0 to the last round any fight
+ * reached, where it falls to zero. Errors were never fought, so they are left out of the count.
+ */
+export function stillGoing(label: string, shapes: readonly FightShape[]): StillGoing[] {
+  const fought = shapes.filter((s) => s.outcome !== 'error');
+  const total = fought.reduce((n, s) => n + s.fights, 0);
+  if (total === 0) return [];
+  const last = Math.max(...fought.map((s) => s.rounds));
+  const ended = new Array<number>(last + 1).fill(0);
+  for (const s of fought) ended[s.rounds]! += s.fights;
+  const out: StillGoing[] = [];
+  let going = total;
+  for (let round = 0; round <= last; round++) {
+    going -= ended[round]!;
+    out.push({ label, round, share: going / total, fights: going });
+  }
+  return out;
+}
+
+/** The first round after which no more than half of the fights were still going: the median length. */
+export function halfOver(points: readonly StillGoing[]): number | null {
+  return points.find((p) => p.share <= 0.5)?.round ?? null;
+}

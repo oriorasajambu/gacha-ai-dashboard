@@ -10,9 +10,9 @@ import type { Comparison } from '../../../stats/paired.ts';
 import { base, pct } from '../model/format.ts';
 import type { RatingPoint, RatingsView } from '../model/ratings.ts';
 import { fitLabel, labelMargin, placeLabels } from '../model/layout.ts';
-import { OUTCOME_KINDS, OUTCOME_LABELS, type CellMap, type OutcomePoint } from '../model/cells.ts';
+import { NOT_SPLIT, OUTCOME_KINDS, OUTCOME_LABELS, type CellMap, type FightTotals, type OutcomePoint } from '../model/cells.ts';
 import type { EnemyShift, ShiftPoint } from '../model/enemies.ts';
-import { OUTCOME_NAMES, type RoundBin, type SurvivorCount } from '../model/fights.ts';
+import { OUTCOME_NAMES, type RoundBin, type StillGoing, type SurvivorCount } from '../model/fights.ts';
 import type { CellDifference } from '../../../stats/paired.ts';
 import type { CellDetail } from '../data/duck.ts';
 
@@ -224,6 +224,7 @@ const OUTCOME_COLOURS: Record<string, string> = {
   [OUTCOME_NAMES.loss_timeout]: SERIES[1]!,
   [OUTCOME_NAMES.loss_dead]: SERIES[2]!,
   [OUTCOME_NAMES.error]: 'var(--error)',
+  [NOT_SPLIT]: SERIES[3]!,
 };
 const outcomeColour = (domain: readonly string[]) => ({ domain: [...domain], range: domain.map((d) => OUTCOME_COLOURS[d] ?? SERIES[4]!), legend: true, label: null });
 
@@ -401,6 +402,87 @@ export function survivorsChart(counts: readonly SurvivorCount[], outcomes: reado
     marks: [
       Plot.barY(counts, { x: 'survivors', y: 'fights', fill: 'outcome', ...TIP, title: (c: SurvivorCount) => `${c.survivors} alive, ${c.outcome.toLowerCase()}\n${c.fights.toLocaleString('en-US')} fights` }),
       Plot.ruleY([0]),
+    ],
+  });
+}
+
+/** Every row's fights, counted by how they ended: a count, so a stacked bar whose length is the fights run. */
+export function fightTotalsChart(view: FightTotals, order: readonly string[], width: number): Element {
+  const marginLeft = labelMargin(order, width);
+  return Plot.plot({
+    width,
+    height: Math.max(100, order.length * 30 + 70),
+    marginLeft,
+    marginRight: 16,
+    x: { label: 'Fights', grid: true },
+    y: { domain: [...order], label: null, padding: 0.25, tickFormat: (d: string) => fitLabel(d, marginLeft) },
+    color: outcomeColour(view.outcomes),
+    marks: [
+      Plot.barX(
+        view.bars,
+        Plot.stackX({
+          x: 'fights', y: 'label', fill: 'outcome', order: [...view.outcomes], ...TIP,
+          title: (b: FightTotals['bars'][number]) => `${b.label}: ${b.outcome.toLowerCase()}\n${b.fights.toLocaleString('en-US')} fights`,
+        }),
+      ),
+      Plot.ruleX([0]),
+    ],
+  });
+}
+
+const stillTitle = (p: StillGoing) => `${p.label}\n${pct(p.share)} still going after round ${p.round} (${p.fights.toLocaleString('en-US')} fights)`;
+const shareTicks = (d: number) => `${Math.round(d * 100)}%`;
+const limitRule = (limit: number | null) => (limit === null ? [] : [Plot.ruleX([limit], { stroke: 'var(--warn)', strokeDasharray: '4,3' })]);
+
+/**
+ * How long each row's fights lasted, as the share still going after each round: one small panel per
+ * policy, its own line strong and every other row's faint behind it, so lines never need more colours
+ * than the theme has. A line that stays high and drops at the end is a policy that runs out the clock.
+ */
+export function stillGoingChart(points: readonly StillGoing[], order: readonly string[], limit: number | null, width: number): Element {
+  const cols = width >= 900 ? 3 : width >= 560 ? 2 : 1;
+  const at = new Map(order.map((label, i) => [label, { col: i % cols, row: Math.floor(i / cols) }]));
+  const data = points.map((p) => ({ ...p, ...at.get(p.label)! }));
+  const panels = order.map((label) => ({ label, ...at.get(label)! }));
+  const rows = Math.ceil(order.length / cols);
+  const last = Math.max(limit ?? 0, ...points.map((p) => p.round));
+  return Plot.plot({
+    width,
+    height: rows * 120 + 60,
+    marginLeft: 44,
+    marginRight: 12,
+    marginTop: 18,
+    fx: { axis: null, padding: 0.1 },
+    fy: { axis: null, padding: 0.3 },
+    x: { domain: [0, last], label: 'Round', ticks: 5 },
+    // No axis label: it would sit on the first panel's title, and the note above the chart says what y is.
+    y: { domain: [0, 1], label: null, ticks: 3, grid: true, tickFormat: shareTicks },
+    marks: [
+      Plot.frame({ stroke: 'currentColor', strokeOpacity: 0.12 }),
+      Plot.lineY(data, { x: 'round', y: 'share', z: 'label', fx: 'col', fy: 'row', facet: 'exclude', curve: 'step-after', stroke: 'currentColor', strokeOpacity: 0.14 }),
+      // Over the faint lines, whose drop at the round limit would otherwise hide it.
+      ...limitRule(limit),
+      Plot.lineY(data, { x: 'round', y: 'share', fx: 'col', fy: 'row', curve: 'step-after', stroke: 'var(--data)', strokeWidth: 2 }),
+      Plot.text(panels, { fx: 'col', fy: 'row', text: (p) => fitLabel(p.label, width / cols), frameAnchor: 'top-left', dy: -12, textAnchor: 'start', fontSize: 11, fontWeight: 600 }),
+      Plot.tip(data, Plot.pointerX({ x: 'round', y: 'share', fx: 'col', fy: 'row', title: stillTitle, fontSize: 12 })),
+    ],
+  });
+}
+
+/** Two runs' "still going" lines on one panel, for head-to-head. */
+export function stillGoingPairChart(points: readonly StillGoing[], labels: readonly [string, string], limit: number | null, width: number): Element {
+  const last = Math.max(limit ?? 0, ...points.map((p) => p.round));
+  return Plot.plot({
+    width,
+    height: 240,
+    marginLeft: 50,
+    x: { domain: [0, last], label: 'Round' },
+    y: { domain: [0, 1], label: 'Fights still going', grid: true, tickFormat: shareTicks },
+    color: { domain: [...labels], range: [SERIES[0]!, SERIES[1]!], legend: true, label: null },
+    marks: [
+      ...limitRule(limit),
+      Plot.lineY(points, { x: 'round', y: 'share', z: 'label', stroke: 'label', curve: 'step-after', strokeWidth: 2 }),
+      Plot.tip(points, Plot.pointerX({ x: 'round', y: 'share', title: stillTitle, fontSize: 12 })),
     ],
   });
 }
