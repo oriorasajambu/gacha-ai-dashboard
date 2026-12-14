@@ -11,6 +11,7 @@ import { ComparePage } from './pages/Compare.tsx';
 import { HistoryPage } from './pages/History.tsx';
 import { RatingsPage } from './pages/Ratings.tsx';
 import { Skeleton } from './components/Skeleton.tsx';
+import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { PAGE_NAMES, pageTitle, SITE_NAME, type Page } from './model/labels.ts';
 
 const PAGES: readonly Page[] = ['ratings', 'speed', 'compare', 'history', 'fixing', 'drop'];
@@ -120,6 +121,7 @@ export function App() {
             </a>
           ))}
         </nav>
+        <ThemeToggle />
       </header>
       {BOARD_PAGES.includes(route.page) && sets.length > 0 && (
         <TopBar sets={sets} enemies={enemyOptions(groups, filters.cellSet, catalog)} filters={filters} onPick={pick} />

@@ -19,6 +19,9 @@ const ROW = 26;
 // answers a tap, where an SVG <title> only ever showed on hover.
 const TIP = { tip: { fontSize: 12 } } as const;
 
+/** Series colours from the theme, so a legend's swatches switch with light and dark. */
+export const SERIES = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
+
 export function winRateChart(rows: readonly LeaderRow[], split: boolean, width: number): Element {
   const order = rows.map((r) => r.label);
   const marginLeft = labelMargin(order, width);
@@ -37,7 +40,7 @@ export function winRateChart(rows: readonly LeaderRow[], split: boolean, width: 
       marks: [
         Plot.ruleY(points, { fy: 'family', y: 'label', x1: 'low', x2: 'high', stroke: 'currentColor', strokeOpacity: 0.6 }),
         Plot.dot(points, {
-          fy: 'family', y: 'label', x: 'estimate', fill: 'var(--accent)', r: 4, ...TIP,
+          fy: 'family', y: 'label', x: 'estimate', fill: 'var(--data)', r: 4, ...TIP,
           title: (p) => `${p.label}, ${p.family}\n${pct(p.estimate)} (${pct(p.low)} to ${pct(p.high)})\n${base(p.fights, p.cells)}`,
         }),
       ],
@@ -53,7 +56,7 @@ export function winRateChart(rows: readonly LeaderRow[], split: boolean, width: 
     marks: [
       Plot.ruleY(shown, { y: 'label', x1: 'low', x2: 'high', stroke: 'currentColor', strokeOpacity: 0.6, strokeWidth: 2 }),
       Plot.dot(shown, {
-        y: 'label', x: 'estimate', fill: 'var(--accent)', r: 4.5, ...TIP,
+        y: 'label', x: 'estimate', fill: 'var(--data)', r: 4.5, ...TIP,
         title: (r: LeaderRow) => `${r.label}\n${pct(r.estimate)} (${pct(r.low)} to ${pct(r.high)})\n${base(r.fights, r.cells)}`,
       }),
     ],
@@ -87,7 +90,7 @@ export function speedChart(points: readonly SpeedPoint[], metric: 'fight' | 'act
       ),
       Plot.dot(points, {
         x: 'ratio', y: 'estimate', r: 5, ...TIP,
-        fill: (p: SpeedPoint) => (p.overLimit ? 'var(--warn)' : 'var(--accent)'),
+        fill: (p: SpeedPoint) => (p.overLimit ? 'var(--warn)' : 'var(--data)'),
         title: (p: SpeedPoint) => `${p.label}\n${pct(p.estimate)} (${pct(p.low)} to ${pct(p.high)})\n${p.ratio.toFixed(2)}× per ${metric} on ${p.machine}`,
       }),
     ],
@@ -112,7 +115,7 @@ export function differenceChart(c: Comparison, a: string, b: string, width: numb
       Plot.ruleY(row, { y: 'label', x1: 'low', x2: 'high', stroke: 'currentColor', strokeOpacity: 0.6, strokeWidth: 2 }),
       Plot.tickX(row, { y: 'label', x: 'lower', stroke: 'var(--warn)', strokeWidth: 2 }),
       Plot.dot(row, {
-        y: 'label', x: 'estimate', fill: 'var(--accent)', r: 5, ...TIP,
+        y: 'label', x: 'estimate', fill: 'var(--data)', r: 5, ...TIP,
         title: () => `${pct(c.difference.estimate)} (${pct(c.difference.low)} to ${pct(c.difference.high)}); 99% lower bound ${pct(c.lower_99)}`,
       }),
     ],
@@ -140,7 +143,7 @@ export function historyChart(points: readonly HistoryPoint[], markers: readonly 
       Plot.ruleX(shown, { x: 'date', y1: 'low', y2: 'high', stroke: 'currentColor', strokeOpacity: 0.5, strokeWidth: 2 }),
       Plot.dot(shown, {
         x: 'date', y: 'estimate', r: 5, ...TIP,
-        fill: (p: HistoryPoint) => (p.flagged ? 'var(--error)' : 'var(--accent)'),
+        fill: (p: HistoryPoint) => (p.flagged ? 'var(--error)' : 'var(--data)'),
         title: (p: HistoryPoint) => `${p.label}${p.flagged ? ' (regression)' : ''}\n${pct(p.estimate)} (${pct(p.low)} to ${pct(p.high)})\n${base(p.group.fights, p.group.cells)}`,
       }),
     ],
@@ -167,7 +170,7 @@ export function ratingChart(rows: readonly RatingRow[], width: number): Element 
       Plot.dot(shown, {
         y: 'label', x: 'rating', r: 4.5, ...TIP,
         symbol: (r: RatingRow) => (r.status === 'anchor' ? 'square' : 'circle'),
-        fill: (r: RatingRow) => (r.status === 'anchor' ? 'currentColor' : 'var(--accent)'),
+        fill: (r: RatingRow) => (r.status === 'anchor' ? 'currentColor' : 'var(--data)'),
         title: (r: RatingRow) =>
           r.status === 'anchor'
             ? `${r.label}\nAnchor, fixed at ${Math.round(r.rating!)}`
@@ -190,7 +193,7 @@ export function ratingHistoryChart(points: readonly RatingPoint[], anchors: read
     marginRight: 120,
     x: { type: 'time', label: 'Rated on runs up to', grid: false },
     y: { domain: [lo, hi], grid: true, label: 'Rating (95% range)' },
-    color: { legend: true, label: 'Version' },
+    color: { legend: true, label: 'Version', range: SERIES },
     marks: [
       Plot.ruleY(anchors, { y: 'rating', stroke: 'currentColor', strokeOpacity: 0.5, strokeDasharray: '5,4' }),
       Plot.text(anchors, { y: 'rating', frameAnchor: 'right', text: (a) => `${a.label} ${Math.round(a.rating)}`, textAnchor: 'start', dx: 6, fontSize: 11 }),
