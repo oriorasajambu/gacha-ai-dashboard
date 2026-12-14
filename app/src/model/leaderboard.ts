@@ -1,0 +1,244 @@
+// The leaderboard as data: which rows a choice of cell set, enemy and filters shows, in what order,
+// with what warnings. Kept apart from React so Gate 2 can check its numbers in Node.
+
+import type { Tuning } from '../../../ingest/registry.ts';
+import type { GroupSummary } from '../../../stats/summary.ts';
+import { policyName, type Catalog } from './catalog.ts';
+import { shortHash } from './format.ts';
+
+const SPLIT_ORDER: Record<string, number> = { holdout: 0, custom: 1, calibration: 2 };
+
+export const CALIBRATION_NOTE = 'Policies were tuned on these cells, so their scores here run high. Judge them on a holdout set.';
+
+export interface CellSetOption {
+  /** "<id>@<version>": two versions of a cell set are never compared, so each is its own option. */
+  key: string;
+  id: string;
+  version: string;
+  name: string;
+  split: string;
+  /** False for a version the registry no longer describes: its cells were edited since. */
+  current: boolean;
+  note: string | null;
+  groups: number;
+}
+
+export const cellSetKey = (g: Pick<GroupSummary, 'cell_set'>): string => `${g.cell_set.id}@${g.cell_set.version}`;
+
+/** Holdout sets first, then custom ones, then calibration sets; within a split, newest version first. */
+export function cellSetOptions(groups: readonly GroupSummary[], catalog: Catalog): CellSetOption[] {
+  const byKey = new Map<string, CellSetOption>();
+  for (const g of groups) {
+    const key = cellSetKey(g);
+    const known = byKey.get(key);
+    if (known) {
+      known.groups++;
+      continue;
+    }
+    const def = catalog.cellSets.get(g.cell_set.id);
+    const split = g.cell_set.split;
+    byKey.set(key, {
+      key,
+      id: g.cell_set.id,
+      version: g.cell_set.version,
+      name: def?.name ?? g.cell_set.id,
+      split,
+      current: def?.version === g.cell_set.version,
+      note: split === 'calibration' ? CALIBRATION_NOTE : null,
+      groups: 1,
+    });
+  }
+  return [...byKey.values()].sort(
+    (a, b) =>
+      (SPLIT_ORDER[a.split] ?? 1) - (SPLIT_ORDER[b.split] ?? 1) ||
+      a.name.localeCompare(b.name) ||
+      Number(b.current) - Number(a.current) ||
+      a.version.localeCompare(b.version),
+  );
+}
+
+export interface EnemyOption {
+  id: string;
+  name: string;
+  versions: string[];
+  groups: number;
+}
+
+/** The enemy policies fought on one cell set. A different enemy policy is a different board. */
+export function enemyOptions(groups: readonly GroupSummary[], cellSet: string, catalog: Catalog): EnemyOption[] {
+  const byId = new Map<string, EnemyOption>();
+  for (const g of groups) {
+    if (cellSetKey(g) !== cellSet) continue;
+    const e = byId.get(g.enemy_policy.id) ?? { id: g.enemy_policy.id, name: policyName(catalog, g.enemy_policy.id), versions: [], groups: 0 };
+    if (!e.versions.includes(g.enemy_policy.version)) e.versions.push(g.enemy_policy.version);
+    e.groups++;
+    byId.set(e.id, e);
+  }
+  for (const e of byId.values()) e.versions.sort();
+  return [...byId.values()].sort((a, b) => b.groups - a.groups || a.name.localeCompare(b.name));
+}
+
+export type SortKey = 'win_rate' | 'policy' | 'cells' | 'fights' | 'error_rate' | 'mean_rounds' | 'mean_survivors' | 'speed';
+
+export interface Filters {
+  cellSet: string;
+  enemy: string;
+  search: string;
+  tuning: Tuning | 'all';
+  /** A game data hash, or 'all'. */
+  dataHash: string;
+  /** A cell family, or 'all' for every cell. */
+  family: string;
+  sort: SortKey;
+  descending: boolean;
+}
+
+export const DEFAULT_FILTERS: Omit<Filters, 'cellSet' | 'enemy'> = {
+  search: '',
+  tuning: 'all',
+  dataHash: 'all',
+  family: 'all',
+  sort: 'win_rate',
+  descending: true,
+};
+
+export interface LeaderRow {
+  group: GroupSummary;
+  /** Unique on the board: the policy and version, plus whatever tells it apart from a twin row. */
+  label: string;
+  policy: string;
+  tuning: Tuning | null;
+  /** The win rate this row shows: overall, or the chosen family's. */
+  estimate: number | null;
+  low: number | null;
+  high: number | null;
+  cells: number;
+  fights: number;
+}
+
+export interface DataHashOption {
+  hash: string;
+  content_version: number | null;
+  groups: number;
+}
+
+export interface Board {
+  rows: LeaderRow[];
+  /** Rows the filters hid, so the page can say so rather than look empty. */
+  hidden: number;
+  families: string[];
+  dataHashes: DataHashOption[];
+  warnings: string[];
+}
+
+function rowValue(r: LeaderRow, key: SortKey): number | string | null {
+  switch (key) {
+    case 'win_rate': return r.estimate;
+    case 'policy': return r.label.toLowerCase();
+    case 'cells': return r.cells;
+    case 'fights': return r.fights;
+    case 'error_rate': return r.group.error_rate;
+    case 'mean_rounds': return r.group.mean_rounds;
+    case 'mean_survivors': return r.group.mean_survivors;
+    case 'speed': return r.group.speed?.ratio_per_fight ?? r.group.speed?.ratio_per_action ?? null;
+  }
+}
+
+/** Sorts in place: missing values always last, ties by label so the order never jitters. */
+export function sortRows(rows: LeaderRow[], key: SortKey, descending: boolean): LeaderRow[] {
+  return rows.sort((a, b) => {
+    const x = rowValue(a, key);
+    const y = rowValue(b, key);
+    if (x === null && y !== null) return 1;
+    if (y === null && x !== null) return -1;
+    if (x !== null && y !== null && x !== y) {
+      const c = typeof x === 'string' ? x.localeCompare(String(y)) : x - (y as number);
+      return descending ? -c : c;
+    }
+    return a.label.localeCompare(b.label);
+  });
+}
+
+function labels(groups: readonly GroupSummary[], catalog: Catalog): Map<string, string> {
+  const base = (g: GroupSummary) => `${policyName(catalog, g.party_policy.id)} ${g.party_policy.version}`;
+  const counts = new Map<string, Set<string>>();
+  for (const g of groups) counts.set(base(g), (counts.get(base(g)) ?? new Set()).add(g.group_id));
+  const out = new Map<string, string>();
+  for (const g of groups) {
+    let label = base(g);
+    if (counts.get(label)!.size > 1) {
+      const twins = groups.filter((o) => base(o) === label);
+      if (new Set(twins.map((o) => o.enemy_policy.version)).size > 1) label += ` vs ${g.enemy_policy.id} ${g.enemy_policy.version}`;
+      if (new Set(twins.map((o) => o.data_hash)).size > 1) label += ` · game ${g.content_version ?? shortHash(g.data_hash)}`;
+    }
+    out.set(g.group_id, label);
+  }
+  return out;
+}
+
+export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filters): Board {
+  const onBoard = groups.filter((g) => cellSetKey(g) === f.cellSet && g.enemy_policy.id === f.enemy);
+  const names = labels(onBoard, catalog);
+  const families = [...new Set(onBoard.flatMap((g) => Object.keys(g.by_family)))].sort();
+  const hashes = new Map<string, DataHashOption>();
+  for (const g of onBoard) {
+    const h = hashes.get(g.data_hash) ?? { hash: g.data_hash, content_version: g.content_version, groups: 0 };
+    h.groups++;
+    hashes.set(g.data_hash, h);
+  }
+  const search = f.search.trim().toLowerCase();
+  const rows: LeaderRow[] = [];
+  for (const g of onBoard) {
+    const tuning = catalog.policies.get(g.party_policy.id)?.tuning ?? null;
+    const label = names.get(g.group_id)!;
+    if (search && !`${label} ${g.party_policy.id} ${g.run_id}`.toLowerCase().includes(search)) continue;
+    if (f.tuning !== 'all' && tuning !== f.tuning) continue;
+    if (f.dataHash !== 'all' && g.data_hash !== f.dataHash) continue;
+    const part = f.family === 'all' ? g.win_rate && { ...g.win_rate, cells: g.cells, fights: g.fights } : g.by_family[f.family];
+    if (f.family !== 'all' && !part) continue;
+    rows.push({
+      group: g,
+      label,
+      policy: g.party_policy.id,
+      tuning,
+      estimate: part?.estimate ?? null,
+      low: part?.low ?? null,
+      high: part?.high ?? null,
+      cells: part ? part.cells : g.cells,
+      fights: part ? part.fights : g.fights,
+    });
+  }
+  sortRows(rows, f.sort, f.descending);
+
+  const warnings: string[] = [];
+  const shown = rows.map((r) => r.group);
+  const enemyVersions = [...new Set(shown.map((g) => g.enemy_policy.version))].sort();
+  if (enemyVersions.length > 1) {
+    warnings.push(
+      `These rows face more than one version of ${policyName(catalog, f.enemy)} (${enemyVersions.join(', ')}). A gap between rows on different versions may come from the enemy, not the policy.`,
+    );
+  }
+  const shownHashes = new Set(shown.map((g) => g.data_hash));
+  if (shownHashes.size > 1) {
+    warnings.push(
+      `These rows were fought on ${shownHashes.size} versions of the game data. Pick one under Game data to compare like with like.`,
+    );
+  }
+  const partial = shown.filter((g) => g.coverage < 1).length;
+  if (partial) warnings.push(`${partial} row${partial === 1 ? ' is' : 's are'} missing some fights of the cell set (see Coverage).`);
+
+  return {
+    rows,
+    hidden: onBoard.length - rows.length,
+    families,
+    dataHashes: [...hashes.values()].sort((a, b) => (b.content_version ?? -1) - (a.content_version ?? -1) || a.hash.localeCompare(b.hash)),
+    warnings,
+  };
+}
+
+/** One point per row and family, for the chart split by family. */
+export function familyPoints(rows: readonly LeaderRow[]): { label: string; family: string; estimate: number; low: number; high: number; cells: number; fights: number }[] {
+  return rows.flatMap((r) =>
+    Object.entries(r.group.by_family).map(([family, s]) => ({ label: r.label, family, estimate: s.estimate, low: s.low, high: s.high, cells: s.cells, fights: s.fights })),
+  );
+}

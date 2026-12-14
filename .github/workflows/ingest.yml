@@ -28,6 +28,8 @@ concurrency:
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.publish.outcome == 'success' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -85,6 +87,7 @@ jobs:
           echo "status=$?" >> "$GITHUB_OUTPUT"
 
       - name: Publish the data branch
+        id: publish
         if: steps.ingest.outputs.status == '0' || steps.ingest.outputs.status == '3'
         run: scripts/publish-data.sh .data "Ingest ${GITHUB_SHA::12}, workflow run ${{ github.run_id }}/${{ github.run_attempt }}"
 
@@ -98,3 +101,13 @@ jobs:
         run: |
           echo "::error::Ingest exited ${{ steps.ingest.outputs.status }}; rejected groups are under needs_fixing/ on the data branch."
           exit 1
+
+  # Rebuild the site with the new data, even when ingest turned some files away.
+  pages:
+    needs: ingest
+    if: always() && needs.ingest.outputs.published == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

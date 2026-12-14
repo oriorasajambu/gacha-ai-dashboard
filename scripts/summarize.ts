@@ -1,0 +1,41 @@
+// npm run summarize -- --data DIR
+//
+// Rebuilds runs/summaries.json from the stored Parquet: one summary per run group, from its newest run.
+// Ingest keeps the file current by itself; this is for when the stats library changes, so every
+// published number is recomputed the same way.
+
+import { join } from 'node:path';
+import { INDEX_PATH } from '../ingest/core.ts';
+import type { IndexEntry, RunIndex } from '../ingest/types.ts';
+import { groupId, newer, SUMMARIES_PATH, summarize, type GroupSummary, type Summaries } from '../stats/summary.ts';
+import { fail, isMain, parseArgs, str } from './cli.ts';
+import { NodeStore, readParquet } from './node-store.ts';
+
+export async function rebuildSummaries(dataDir: string, now = new Date().toISOString()): Promise<Summaries> {
+  const store = new NodeStore(dataDir);
+  const text = await store.readText(INDEX_PATH);
+  const runs = text ? (JSON.parse(text) as RunIndex).runs : [];
+  const groups = new Map<string, IndexEntry[]>();
+  for (const e of runs) {
+    const id = await groupId(e);
+    groups.set(id, [...(groups.get(id) ?? []), e]);
+  }
+  const summaries: GroupSummary[] = [];
+  for (const members of groups.values()) {
+    const newest = members.reduce((best, e) => (newer(e, best) ? e : best), members[0]!);
+    summaries.push(await summarize(newest, await readParquet(join(store.dir, newest.file)), members.length));
+  }
+  summaries.sort((x, y) => x.group_id.localeCompare(y.group_id));
+  const out: Summaries = { schema: 'gacha-ai-bench/summaries/v1', generated_at: now, groups: summaries };
+  await store.writeText(SUMMARIES_PATH, `${JSON.stringify(out, null, 2)}\n`);
+  return out;
+}
+
+async function main(): Promise<void> {
+  const { options } = parseArgs(process.argv.slice(2).filter((a) => a !== '--'), []);
+  const data = str(options, 'data') ?? fail('--data DIR is required: the data branch checkout');
+  const out = await rebuildSummaries(data);
+  process.stdout.write(`Summarized ${out.groups.length} run group(s) into ${SUMMARIES_PATH}.\n`);
+}
+
+if (isMain(import.meta.url)) await main();

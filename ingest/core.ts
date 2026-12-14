@@ -7,6 +7,7 @@
 // imports a Node module.
 
 import { convert, ConvertError, parseStamp, STAMP_SUFFIX, StampError, type OutputFiles } from '../converters/index.ts';
+import { SUMMARIES_PATH, groupId, newer, summarize, type GroupSummary, type Summaries } from '../stats/summary.ts';
 import { tableOf, type Table } from './columns.ts';
 import type { Registry } from './registry.ts';
 import type { IndexEntry, Ledger, RunIndex, RunV1 } from './types.ts';
@@ -203,11 +204,92 @@ export const INDEX_PATH = 'runs/index.json';
 export const LEDGER_PATH = 'runs/.ledger.json';
 export const NEEDS_FIXING = 'needs_fixing';
 
+export const NEEDS_FIXING_INDEX = `${NEEDS_FIXING}/index.json`;
+
 export interface DataStore {
   readText(path: string): Promise<string | undefined>;
   writeText(path: string, text: string): Promise<void>;
   writeTable(path: string, table: Table): Promise<void>;
   remove(path: string): Promise<void>;
+  /** Every file path under a directory, recursively, relative to the store's root. */
+  list(dir: string): Promise<string[]>;
+}
+
+/** One rejected group as the needs-fixing page lists it. */
+export interface NeedsFixingEntry {
+  /** The folder holding the rejected files, relative to the data directory. */
+  dir: string;
+  group: string;
+  rejected_at: string;
+  files: string[];
+  problems: Problem[];
+}
+
+export interface NeedsFixingIndex {
+  schema: 'gacha-ai-bench/needs-fixing/v1';
+  generated_at: string;
+  entries: NeedsFixingEntry[];
+}
+
+/**
+ * Rebuilds needs_fixing/index.json from the folders actually there, so a folder removed once its files
+ * were fixed and ingested drops off the list. A static site cannot list a directory, hence the index.
+ */
+export async function rebuildNeedsFixingIndex(store: DataStore, now: string): Promise<NeedsFixingIndex> {
+  const paths = (await store.list(NEEDS_FIXING)).filter((p) => p !== NEEDS_FIXING_INDEX);
+  const entries: NeedsFixingEntry[] = [];
+  for (const errorsPath of paths.filter((p) => p.endsWith('.errors.json'))) {
+    const dir = errorsPath.slice(0, -'.errors.json'.length);
+    const text = await store.readText(errorsPath);
+    if (text === undefined) continue;
+    const errors = JSON.parse(text) as { group: string; rejected_at: string; problems: Problem[] };
+    entries.push({
+      dir,
+      group: errors.group,
+      rejected_at: errors.rejected_at,
+      files: paths.filter((p) => p.startsWith(`${dir}/`)).map((p) => p.slice(dir.length + 1)).sort(),
+      problems: errors.problems,
+    });
+  }
+  entries.sort((a, b) => b.rejected_at.localeCompare(a.rejected_at) || a.dir.localeCompare(b.dir));
+  const index: NeedsFixingIndex = { schema: 'gacha-ai-bench/needs-fixing/v1', generated_at: now, entries };
+  if (entries.length || (await store.readText(NEEDS_FIXING_INDEX)) !== undefined) {
+    await store.writeText(NEEDS_FIXING_INDEX, `${JSON.stringify(index, null, 2)}\n`);
+  }
+  return index;
+}
+
+/** Table rows as objects keyed by column, as Parquet reads back. */
+export function rowObjects(table: Table): Record<string, unknown>[] {
+  return table.rows.map((row) => Object.fromEntries(table.columns.map((c, i) => [c.name, row[i]])));
+}
+
+/**
+ * Brings runs/summaries.json up to date for the groups this ingest touched. A group's summary follows
+ * its newest run; when the run just stored is older than one already there, only the run count moves.
+ */
+async function updateSummaries(store: DataStore, runs: IndexEntry[], accepted: Accepted[], now: string): Promise<void> {
+  const text = await store.readText(SUMMARIES_PATH);
+  const stored = text ? (JSON.parse(text) as Summaries).groups : [];
+  const byGroup = new Map<string, GroupSummary>(stored.map((g) => [g.group_id, g]));
+  const members = new Map<string, IndexEntry[]>();
+  for (const e of runs) {
+    const id = await groupId(e);
+    members.set(id, [...(members.get(id) ?? []), e]);
+  }
+  for (const a of accepted) {
+    const id = await groupId(a.entry);
+    const group = members.get(id) ?? [];
+    const newest = group.reduce((best, e) => (newer(e, best) ? e : best), group[0]!);
+    if (newest.run_id === a.run.run_id) {
+      byGroup.set(id, await summarize(newest, rowObjects(a.table), group.length));
+    } else {
+      const old = byGroup.get(id);
+      if (old) byGroup.set(id, { ...old, runs: group.length });
+    }
+  }
+  const groups = [...byGroup.values()].sort((x, y) => x.group_id.localeCompare(y.group_id));
+  await store.writeText(SUMMARIES_PATH, `${JSON.stringify({ schema: 'gacha-ai-bench/summaries/v1', generated_at: now, groups } satisfies Summaries, null, 2)}\n`);
 }
 
 export function emptyIndex(now: string): RunIndex {
@@ -260,7 +342,9 @@ export async function ingest(files: InputFile[], options: IngestOptions): Promis
   if (plan.accepted.length) {
     const runs = [...byId.values()].sort((x, y) => x.run_id.localeCompare(y.run_id));
     await store.writeText(INDEX_PATH, `${JSON.stringify({ schema: 'gacha-ai-bench/index/v1', generated_at: now, runs } satisfies RunIndex, null, 2)}\n`);
+    await updateSummaries(store, runs, plan.accepted.map((a) => ({ ...a, entry: byId.get(a.run.run_id)! })), now);
   }
+  if (plan.rejected.length) await rebuildNeedsFixingIndex(store, now);
   if (options.ledgerKey) {
     ledger[options.ledgerKey] = { ingested_at: now, run_ids: plan.accepted.map((a) => a.run.run_id) };
     await store.writeText(LEDGER_PATH, `${JSON.stringify(ledger, null, 2)}\n`);

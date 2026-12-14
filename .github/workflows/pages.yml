@@ -1,0 +1,66 @@
+# Builds the site and publishes it with the data branch's runs to GitHub Pages. Runs on a push to main,
+# by hand, and after every sweep or ingest that published data: a push made with the workflow's own
+# token starts no workflow, so those two call this one directly.
+#
+# The site is public (agreed on 14 December 2026), so it carries the benchmark data and nothing else:
+# runs/ without the ledger, and the needs-fixing list without the rejected files themselves.
+#
+# Needs Settings > Pages > Source set to "GitHub Actions".
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['drop/**']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - name: Add the data
+        run: |
+          mkdir -p dist/runs dist/needs_fixing
+          if git ls-remote --exit-code origin refs/heads/data > /dev/null; then
+            git fetch --quiet --no-tags --depth 1 origin data
+            if git cat-file -e FETCH_HEAD:runs 2> /dev/null; then git archive FETCH_HEAD runs | tar -x -C dist; fi
+            git show FETCH_HEAD:needs_fixing/index.json > dist/needs_fixing/index.json 2> /dev/null || rm -f dist/needs_fixing/index.json
+          fi
+          rm -f dist/runs/.ledger.json
+          echo "Published files:"; find dist/runs dist/needs_fixing -type f | sort | head -50
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One deployment at a time; a newer one waits rather than cancelling one under way.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

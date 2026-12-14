@@ -5,7 +5,8 @@ Working notes for this repository: the benchmark dashboard for the battle AI of
 [#1](https://github.com/oriorasajambu/gacha-ai-dashboard/issues/1), is the plan. This file is the
 short list of things that are easy to get wrong.
 
-Phase 1 (the data foundation) is built; the site starts in phase 2. See the epic.
+Phase 1 (the data foundation) is merged; phase 2 (the stats library, the site and local mode) is
+the current work. See the epic and README's Status.
 
 ## What is benchmarked
 
@@ -93,6 +94,12 @@ evals, no reported numbers from elsewhere.
   limit.
 - Summaries, intervals and ratings are computed at ingest. Only head-to-head computes in the
   browser, on two run groups.
+- A run group is party policy (id, version) x enemy policy (id, version) x cell set (id, version) x
+  game data hash. Its summary in `runs/summaries.json` comes from its newest run; the bootstrap is
+  seeded with the group id (or `<group id>/<family>`), so the same rows always give the same
+  interval. `npm run summarize` rebuilds the file from Parquet when `stats/` changes.
+- A count run (hero AI) bootstraps like a fight run: drawing a cell's n fights with replacement
+  only depends on how many succeeded. Seed pairing only matters in head-to-head.
 
 ### Site
 
@@ -103,6 +110,11 @@ evals, no reported numbers from elsewhere.
 - The Pages site is public, which Rio agreed to on 14 December 2026. Publish nothing beyond the
   benchmark data: no tokens, no game source, no fight logs.
 - Local mode (`npm run dash`) binds to 127.0.0.1 only.
+- The Pages site publishes `runs/` without `.ledger.json`, and `needs_fixing/index.json` without
+  the rejected files.
+- Page logic lives in `app/src/model/` as plain functions with Node tests; React components only
+  render. The browser writes Parquet through `ingest/sql.ts`, whose output a test compares with the
+  Node writer's.
 
 ### Registry
 
@@ -136,6 +148,10 @@ Edge).
 - Never copy a learned network or other game source into this repository: it is public. Tests use
   stand-in files with the registered hash.
 - The stats library is tested against hand-checked fixtures before any page uses it.
+- Gate 2: `tests/fixtures/leaderboard/expected.json` holds leaderboard rows worked out by hand from
+  the fixtures (its README shows the working); `tests/leaderboard.test.ts` must match it.
+- No browser runs in CI or in this sandbox; `tests/pages.test.tsx` renders the pages to HTML in
+  Node.
 - Seeded randomness only in tests, so a bootstrap result is reproducible.
 
 ## Plans, issues and pull requests
