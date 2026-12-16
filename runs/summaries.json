@@ -1,0 +1,2310 @@
+{
+  "schema": "gacha-ai-bench/summaries/v1",
+  "generated_at": "2026-12-16T02:41:00.433Z",
+  "groups": [
+    {
+      "group_id": "007985118aa74a7d",
+      "run_id": "echelon-ladder-f79bab29973b",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.68,
+        "low": 0.546578947368421,
+        "high": 0.8050065789473684
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.68,
+          "low": 0.5541973684210526,
+          "high": 0.8008157894736841,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 30.885,
+      "mean_hp": null,
+      "mean_survivors": 3.848684210526316,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1.6674155237185402,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.19368421052631576,
+          "low": 0.0978815789473684,
+          "high": 0.31080263157894733
+        },
+        "dead": {
+          "estimate": 0.12631578947368421,
+          "low": 0.031835526315789474,
+          "high": 0.2513552631578945
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          115,
+          85,
+          0
+        ],
+        "stage_10_10_rec": [
+          182,
+          17,
+          1
+        ],
+        "stage_10_4_minus5": [
+          81,
+          110,
+          9
+        ],
+        "stage_10_4_rec": [
+          153,
+          47,
+          0
+        ],
+        "stage_2_10_minus5": [
+          63,
+          134,
+          3
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          28,
+          0,
+          172
+        ],
+        "stage_5_10_rec": [
+          174,
+          0,
+          26
+        ],
+        "stage_5_4_minus5": [
+          74,
+          4,
+          122
+        ],
+        "stage_5_4_rec": [
+          195,
+          0,
+          5
+        ],
+        "stage_8_10_minus5": [
+          64,
+          128,
+          8
+        ],
+        "stage_8_10_rec": [
+          165,
+          35,
+          0
+        ],
+        "stage_8_4_minus5": [
+          78,
+          98,
+          24
+        ],
+        "stage_8_4_rec": [
+          165,
+          34,
+          1
+        ],
+        "tower_120": [
+          162,
+          38,
+          0
+        ],
+        "tower_150": [
+          85,
+          6,
+          109
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "27ef1a23a29ab3a1",
+      "run_id": "fluxion-ladder-220c44409b8a",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.7300000000000001,
+        "low": 0.6113092105263157,
+        "high": 0.8431776315789473
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.7300000000000001,
+          "low": 0.6044473684210527,
+          "high": 0.852111842105263,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 30.07368421052631,
+      "mean_hp": null,
+      "mean_survivors": 4.137894736842106,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1.5690881431194668,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.1673684210526316,
+          "low": 0.06999342105263158,
+          "high": 0.27368421052631575
+        },
+        "dead": {
+          "estimate": 0.10263157894736841,
+          "low": 0.010526315789473684,
+          "high": 0.22213815789473665
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          139,
+          61,
+          0
+        ],
+        "stage_10_10_rec": [
+          193,
+          7,
+          0
+        ],
+        "stage_10_4_minus5": [
+          85,
+          114,
+          1
+        ],
+        "stage_10_4_rec": [
+          171,
+          29,
+          0
+        ],
+        "stage_2_10_minus5": [
+          48,
+          151,
+          1
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          95,
+          1,
+          104
+        ],
+        "stage_5_10_rec": [
+          192,
+          0,
+          8
+        ],
+        "stage_5_4_minus5": [
+          71,
+          1,
+          128
+        ],
+        "stage_5_4_rec": [
+          194,
+          0,
+          6
+        ],
+        "stage_8_10_minus5": [
+          100,
+          95,
+          5
+        ],
+        "stage_8_10_rec": [
+          182,
+          18,
+          0
+        ],
+        "stage_8_4_minus5": [
+          101,
+          92,
+          7
+        ],
+        "stage_8_4_rec": [
+          179,
+          21,
+          0
+        ],
+        "tower_120": [
+          158,
+          41,
+          1
+        ],
+        "tower_150": [
+          66,
+          5,
+          129
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "328d01e509f6074d",
+      "run_id": "fluxion-ladder-3168035abe7c",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.6697368421052632,
+        "low": 0.5357763157894736,
+        "high": 0.7968486842105263
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.6697368421052632,
+          "low": 0.5368421052631579,
+          "high": 0.8000131578947366,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 30.845263157894735,
+      "mean_hp": null,
+      "mean_survivors": 3.995,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1.102766441193041,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.22157894736842101,
+          "low": 0.11656578947368423,
+          "high": 0.3392171052631579
+        },
+        "dead": {
+          "estimate": 0.10868421052631576,
+          "low": 0.016032894736842104,
+          "high": 0.21789473684210525
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          115,
+          85,
+          0
+        ],
+        "stage_10_10_rec": [
+          187,
+          13,
+          0
+        ],
+        "stage_10_4_minus5": [
+          50,
+          143,
+          7
+        ],
+        "stage_10_4_rec": [
+          137,
+          60,
+          3
+        ],
+        "stage_2_10_minus5": [
+          47,
+          147,
+          6
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          107,
+          0,
+          93
+        ],
+        "stage_5_10_rec": [
+          193,
+          0,
+          7
+        ],
+        "stage_5_4_minus5": [
+          75,
+          0,
+          125
+        ],
+        "stage_5_4_rec": [
+          198,
+          0,
+          2
+        ],
+        "stage_8_10_minus5": [
+          80,
+          120,
+          0
+        ],
+        "stage_8_10_rec": [
+          168,
+          31,
+          1
+        ],
+        "stage_8_4_minus5": [
+          75,
+          110,
+          15
+        ],
+        "stage_8_4_rec": [
+          165,
+          32,
+          3
+        ],
+        "tower_120": [
+          100,
+          96,
+          4
+        ],
+        "tower_150": [
+          48,
+          5,
+          147
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "3d8fcff688322f1e",
+      "run_id": "axion-ladder-b9a865886934",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.3031578947368421,
+        "low": 0.14943421052631575,
+        "high": 0.48424999999999974
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.3031578947368421,
+          "low": 0.14051973684210528,
+          "high": 0.47317763157894727,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 28.53,
+      "mean_hp": null,
+      "mean_survivors": 2.2723684210526316,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.2831578947368421,
+          "low": 0.14787499999999998,
+          "high": 0.4360723684210525
+        },
+        "dead": {
+          "estimate": 0.41368421052631577,
+          "low": 0.263671052631579,
+          "high": 0.5797434210526317
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          0,
+          148,
+          52
+        ],
+        "stage_10_10_rec": [
+          98,
+          95,
+          7
+        ],
+        "stage_10_4_minus5": [
+          0,
+          49,
+          151
+        ],
+        "stage_10_4_rec": [
+          6,
+          117,
+          77
+        ],
+        "stage_2_10_minus5": [
+          28,
+          115,
+          57
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          161,
+          0,
+          39
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          0,
+          3,
+          197
+        ],
+        "stage_5_10_rec": [
+          54,
+          3,
+          143
+        ],
+        "stage_5_4_minus5": [
+          13,
+          6,
+          181
+        ],
+        "stage_5_4_rec": [
+          127,
+          1,
+          72
+        ],
+        "stage_8_10_minus5": [
+          0,
+          135,
+          65
+        ],
+        "stage_8_10_rec": [
+          18,
+          171,
+          11
+        ],
+        "stage_8_4_minus5": [
+          1,
+          14,
+          185
+        ],
+        "stage_8_4_rec": [
+          22,
+          59,
+          119
+        ],
+        "tower_120": [
+          14,
+          159,
+          27
+        ],
+        "tower_150": [
+          10,
+          1,
+          189
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "508f928028f053bd",
+      "run_id": "axion-ladder-75da0afc1df5",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.2889473684210527,
+        "low": 0.1273486842105263,
+        "high": 0.46816447368421055
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.2889473684210527,
+          "low": 0.13155921052631578,
+          "high": 0.4592302631578946,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 27.464210526315792,
+      "mean_hp": null,
+      "mean_survivors": 2.1000000000000005,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.2592105263157895,
+          "low": 0.13603947368421052,
+          "high": 0.39552631578947367
+        },
+        "dead": {
+          "estimate": 0.45184210526315793,
+          "low": 0.2960131578947368,
+          "high": 0.6121118421052631
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          0,
+          148,
+          52
+        ],
+        "stage_10_10_rec": [
+          79,
+          116,
+          5
+        ],
+        "stage_10_4_minus5": [
+          0,
+          50,
+          150
+        ],
+        "stage_10_4_rec": [
+          0,
+          102,
+          98
+        ],
+        "stage_2_10_minus5": [
+          27,
+          112,
+          61
+        ],
+        "stage_2_10_rec": [
+          178,
+          22,
+          0
+        ],
+        "stage_2_4_minus5": [
+          169,
+          0,
+          31
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          0,
+          1,
+          199
+        ],
+        "stage_5_10_rec": [
+          57,
+          10,
+          133
+        ],
+        "stage_5_4_minus5": [
+          15,
+          2,
+          183
+        ],
+        "stage_5_4_rec": [
+          133,
+          0,
+          67
+        ],
+        "stage_8_10_minus5": [
+          0,
+          122,
+          78
+        ],
+        "stage_8_10_rec": [
+          14,
+          172,
+          14
+        ],
+        "stage_8_4_minus5": [
+          0,
+          3,
+          197
+        ],
+        "stage_8_4_rec": [
+          9,
+          33,
+          158
+        ],
+        "tower_120": [
+          8,
+          92,
+          100
+        ],
+        "tower_150": [
+          9,
+          0,
+          191
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "50f1add5f2ac5b01",
+      "run_id": "echelon-ladder-0468bc143b8a",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.6115789473684211,
+        "low": 0.4799802631578947,
+        "high": 0.7505460526315788
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.6115789473684211,
+          "low": 0.46971710526315785,
+          "high": 0.7481644736842106,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 31.42921052631579,
+      "mean_hp": null,
+      "mean_survivors": 3.6950000000000007,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1.748806725321763,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.255,
+          "low": 0.13631578947368422,
+          "high": 0.37818421052631573
+        },
+        "dead": {
+          "estimate": 0.13342105263157897,
+          "low": 0.033947368421052636,
+          "high": 0.2507960526315789
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          75,
+          124,
+          1
+        ],
+        "stage_10_10_rec": [
+          168,
+          31,
+          1
+        ],
+        "stage_10_4_minus5": [
+          33,
+          149,
+          18
+        ],
+        "stage_10_4_rec": [
+          116,
+          83,
+          1
+        ],
+        "stage_2_10_minus5": [
+          65,
+          126,
+          9
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          38,
+          0,
+          162
+        ],
+        "stage_5_10_rec": [
+          180,
+          0,
+          20
+        ],
+        "stage_5_4_minus5": [
+          79,
+          2,
+          119
+        ],
+        "stage_5_4_rec": [
+          192,
+          0,
+          8
+        ],
+        "stage_8_10_minus5": [
+          38,
+          156,
+          6
+        ],
+        "stage_8_10_rec": [
+          148,
+          52,
+          0
+        ],
+        "stage_8_4_minus5": [
+          55,
+          115,
+          30
+        ],
+        "stage_8_4_rec": [
+          143,
+          54,
+          3
+        ],
+        "tower_120": [
+          126,
+          70,
+          4
+        ],
+        "tower_150": [
+          68,
+          7,
+          125
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "54bda10c53421cbf",
+      "run_id": "utility-ladder-7d4ec547d1c2",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.5597368421052632,
+        "low": 0.4128881578947369,
+        "high": 0.7055328947368421
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.5597368421052632,
+          "low": 0.40156578947368426,
+          "high": 0.6989605263157895,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 31.944999999999997,
+      "mean_hp": null,
+      "mean_survivors": 3.352631578947368,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 3.8633165498662168,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.2618421052631579,
+          "low": 0.14209868421052632,
+          "high": 0.3897434210526315
+        },
+        "dead": {
+          "estimate": 0.17842105263157895,
+          "low": 0.06314473684210528,
+          "high": 0.3144802631578947
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          111,
+          89,
+          0
+        ],
+        "stage_10_10_rec": [
+          164,
+          36,
+          0
+        ],
+        "stage_10_4_minus5": [
+          17,
+          176,
+          7
+        ],
+        "stage_10_4_rec": [
+          104,
+          96,
+          0
+        ],
+        "stage_2_10_minus5": [
+          7,
+          96,
+          97
+        ],
+        "stage_2_10_rec": [
+          175,
+          25,
+          0
+        ],
+        "stage_2_4_minus5": [
+          170,
+          0,
+          30
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          62,
+          21,
+          117
+        ],
+        "stage_5_10_rec": [
+          151,
+          6,
+          43
+        ],
+        "stage_5_4_minus5": [
+          31,
+          15,
+          154
+        ],
+        "stage_5_4_rec": [
+          166,
+          4,
+          30
+        ],
+        "stage_8_10_minus5": [
+          46,
+          151,
+          3
+        ],
+        "stage_8_10_rec": [
+          133,
+          67,
+          0
+        ],
+        "stage_8_4_minus5": [
+          45,
+          136,
+          19
+        ],
+        "stage_8_4_rec": [
+          153,
+          47,
+          0
+        ],
+        "tower_120": [
+          176,
+          24,
+          0
+        ],
+        "tower_150": [
+          16,
+          6,
+          178
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "721e546b4f81f436",
+      "run_id": "utility-ladder-643fa8a185ac",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.5068421052631579,
+        "low": 0.35077631578947366,
+        "high": 0.6584934210526312
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.5068421052631579,
+          "low": 0.34736184210526316,
+          "high": 0.6579078947368421,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 32.21631578947368,
+      "mean_hp": null,
+      "mean_survivors": 3.2263157894736842,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 3.957875715909121,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.3110526315789473,
+          "low": 0.16973026315789477,
+          "high": 0.4528947368421052
+        },
+        "dead": {
+          "estimate": 0.18210526315789474,
+          "low": 0.07157894736842105,
+          "high": 0.3181578947368421
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          78,
+          120,
+          2
+        ],
+        "stage_10_10_rec": [
+          157,
+          42,
+          1
+        ],
+        "stage_10_4_minus5": [
+          5,
+          184,
+          11
+        ],
+        "stage_10_4_rec": [
+          52,
+          147,
+          1
+        ],
+        "stage_2_10_minus5": [
+          8,
+          98,
+          94
+        ],
+        "stage_2_10_rec": [
+          173,
+          27,
+          0
+        ],
+        "stage_2_4_minus5": [
+          172,
+          0,
+          28
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          73,
+          15,
+          112
+        ],
+        "stage_5_10_rec": [
+          153,
+          8,
+          39
+        ],
+        "stage_5_4_minus5": [
+          24,
+          17,
+          159
+        ],
+        "stage_5_4_rec": [
+          178,
+          4,
+          18
+        ],
+        "stage_8_10_minus5": [
+          32,
+          166,
+          2
+        ],
+        "stage_8_10_rec": [
+          126,
+          74,
+          0
+        ],
+        "stage_8_4_minus5": [
+          23,
+          140,
+          37
+        ],
+        "stage_8_4_rec": [
+          119,
+          77,
+          4
+        ],
+        "tower_120": [
+          137,
+          60,
+          3
+        ],
+        "tower_150": [
+          16,
+          3,
+          181
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "7f260413c4495025",
+      "run_id": "run14-ladder-49fa7ad23c04",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.6697368421052632,
+        "low": 0.5370921052631578,
+        "high": 0.7960526315789473
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.6697368421052632,
+          "low": 0.5413092105263158,
+          "high": 0.7976513157894737,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 30.845263157894735,
+      "mean_hp": null,
+      "mean_survivors": 3.995,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1.1010766294773995,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.22157894736842101,
+          "low": 0.11207236842105263,
+          "high": 0.3484407894736842
+        },
+        "dead": {
+          "estimate": 0.10868421052631576,
+          "low": 0.015782894736842107,
+          "high": 0.21790131578947367
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          115,
+          85,
+          0
+        ],
+        "stage_10_10_rec": [
+          187,
+          13,
+          0
+        ],
+        "stage_10_4_minus5": [
+          50,
+          143,
+          7
+        ],
+        "stage_10_4_rec": [
+          137,
+          60,
+          3
+        ],
+        "stage_2_10_minus5": [
+          47,
+          147,
+          6
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          107,
+          0,
+          93
+        ],
+        "stage_5_10_rec": [
+          193,
+          0,
+          7
+        ],
+        "stage_5_4_minus5": [
+          75,
+          0,
+          125
+        ],
+        "stage_5_4_rec": [
+          198,
+          0,
+          2
+        ],
+        "stage_8_10_minus5": [
+          80,
+          120,
+          0
+        ],
+        "stage_8_10_rec": [
+          168,
+          31,
+          1
+        ],
+        "stage_8_4_minus5": [
+          75,
+          110,
+          15
+        ],
+        "stage_8_4_rec": [
+          165,
+          32,
+          3
+        ],
+        "tower_120": [
+          100,
+          96,
+          4
+        ],
+        "tower_150": [
+          48,
+          5,
+          147
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "8ed8d2776ffeb9b4",
+      "run_id": "dexis-ladder-09defd0ca221",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.3802631578947368,
+        "low": 0.21498026315789473,
+        "high": 0.5626578947368419
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.3802631578947368,
+          "low": 0.21761842105263154,
+          "high": 0.5605526315789472,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 31.47447368421052,
+      "mean_hp": null,
+      "mean_survivors": 2.9184210526315786,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 0.41569536402394386,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.35605263157894734,
+          "low": 0.19674342105263157,
+          "high": 0.5242763157894734
+        },
+        "dead": {
+          "estimate": 0.2636842105263158,
+          "low": 0.12051315789473685,
+          "high": 0.42398026315789455
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          1,
+          192,
+          7
+        ],
+        "stage_10_10_rec": [
+          138,
+          60,
+          2
+        ],
+        "stage_10_4_minus5": [
+          0,
+          147,
+          53
+        ],
+        "stage_10_4_rec": [
+          22,
+          172,
+          6
+        ],
+        "stage_2_10_minus5": [
+          47,
+          135,
+          18
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          0,
+          0,
+          200
+        ],
+        "stage_5_10_rec": [
+          92,
+          25,
+          83
+        ],
+        "stage_5_4_minus5": [
+          43,
+          8,
+          149
+        ],
+        "stage_5_4_rec": [
+          147,
+          5,
+          48
+        ],
+        "stage_8_10_minus5": [
+          0,
+          183,
+          17
+        ],
+        "stage_8_10_rec": [
+          56,
+          141,
+          3
+        ],
+        "stage_8_4_minus5": [
+          2,
+          49,
+          149
+        ],
+        "stage_8_4_rec": [
+          50,
+          65,
+          85
+        ],
+        "tower_120": [
+          29,
+          169,
+          2
+        ],
+        "tower_150": [
+          18,
+          2,
+          180
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "9f341f95d52e6b07",
+      "run_id": "run17-ladder-53e134926942",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.6723684210526317,
+        "low": 0.549921052631579,
+        "high": 0.8002631578947369
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.6723684210526317,
+          "low": 0.5538947368421053,
+          "high": 0.797375,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 31.06368421052632,
+      "mean_hp": null,
+      "mean_survivors": 4.015000000000001,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1.1428241068178433,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.22894736842105262,
+          "low": 0.1118421052631579,
+          "high": 0.3453026315789472
+        },
+        "dead": {
+          "estimate": 0.09868421052631578,
+          "low": 0.016315789473684214,
+          "high": 0.1929144736842104
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          94,
+          104,
+          2
+        ],
+        "stage_10_10_rec": [
+          185,
+          15,
+          0
+        ],
+        "stage_10_4_minus5": [
+          54,
+          135,
+          11
+        ],
+        "stage_10_4_rec": [
+          132,
+          66,
+          2
+        ],
+        "stage_2_10_minus5": [
+          76,
+          118,
+          6
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          107,
+          7,
+          86
+        ],
+        "stage_5_10_rec": [
+          196,
+          1,
+          3
+        ],
+        "stage_5_4_minus5": [
+          86,
+          0,
+          114
+        ],
+        "stage_5_4_rec": [
+          199,
+          0,
+          1
+        ],
+        "stage_8_10_minus5": [
+          60,
+          136,
+          4
+        ],
+        "stage_8_10_rec": [
+          167,
+          33,
+          0
+        ],
+        "stage_8_4_minus5": [
+          58,
+          118,
+          24
+        ],
+        "stage_8_4_rec": [
+          155,
+          43,
+          2
+        ],
+        "tower_120": [
+          108,
+          91,
+          1
+        ],
+        "tower_150": [
+          78,
+          3,
+          119
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "cd1b0c94e638d9b2",
+      "run_id": "run14-ladder-ee984537f4d8",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.7300000000000001,
+        "low": 0.6044605263157893,
+        "high": 0.8439539473684209
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.7300000000000001,
+          "low": 0.6081513157894737,
+          "high": 0.8389473684210526,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 30.07368421052631,
+      "mean_hp": null,
+      "mean_survivors": 4.137894736842106,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1.592845872593056,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.1673684210526316,
+          "low": 0.07183552631578946,
+          "high": 0.2744736842105263
+        },
+        "dead": {
+          "estimate": 0.10263157894736841,
+          "low": 0.009736842105263158,
+          "high": 0.20947368421052628
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          139,
+          61,
+          0
+        ],
+        "stage_10_10_rec": [
+          193,
+          7,
+          0
+        ],
+        "stage_10_4_minus5": [
+          85,
+          114,
+          1
+        ],
+        "stage_10_4_rec": [
+          171,
+          29,
+          0
+        ],
+        "stage_2_10_minus5": [
+          48,
+          151,
+          1
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          95,
+          1,
+          104
+        ],
+        "stage_5_10_rec": [
+          192,
+          0,
+          8
+        ],
+        "stage_5_4_minus5": [
+          71,
+          1,
+          128
+        ],
+        "stage_5_4_rec": [
+          194,
+          0,
+          6
+        ],
+        "stage_8_10_minus5": [
+          100,
+          95,
+          5
+        ],
+        "stage_8_10_rec": [
+          182,
+          18,
+          0
+        ],
+        "stage_8_4_minus5": [
+          101,
+          92,
+          7
+        ],
+        "stage_8_4_rec": [
+          179,
+          21,
+          0
+        ],
+        "tower_120": [
+          158,
+          41,
+          1
+        ],
+        "tower_150": [
+          66,
+          5,
+          129
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "cf4a5d33397f27c1",
+      "run_id": "run17-ladder-0c08d17a325c",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.7531578947368422,
+        "low": 0.6449934210526315,
+        "high": 0.851578947368421
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.7531578947368422,
+          "low": 0.643671052631579,
+          "high": 0.8539473684210526,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 30.483157894736845,
+      "mean_hp": null,
+      "mean_survivors": 4.198157894736842,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 1.6875006904817593,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.1628947368421053,
+          "low": 0.07894736842105263,
+          "high": 0.2603026315789472
+        },
+        "dead": {
+          "estimate": 0.0839473684210526,
+          "low": 0.005263157894736842,
+          "high": 0.1736907894736842
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          142,
+          58,
+          0
+        ],
+        "stage_10_10_rec": [
+          193,
+          7,
+          0
+        ],
+        "stage_10_4_minus5": [
+          107,
+          90,
+          3
+        ],
+        "stage_10_4_rec": [
+          163,
+          37,
+          0
+        ],
+        "stage_2_10_minus5": [
+          77,
+          120,
+          3
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          113,
+          3,
+          84
+        ],
+        "stage_5_10_rec": [
+          199,
+          0,
+          1
+        ],
+        "stage_5_4_minus5": [
+          79,
+          0,
+          121
+        ],
+        "stage_5_4_rec": [
+          199,
+          0,
+          1
+        ],
+        "stage_8_10_minus5": [
+          94,
+          103,
+          3
+        ],
+        "stage_8_10_rec": [
+          180,
+          20,
+          0
+        ],
+        "stage_8_4_minus5": [
+          94,
+          101,
+          5
+        ],
+        "stage_8_4_rec": [
+          173,
+          27,
+          0
+        ],
+        "tower_120": [
+          160,
+          40,
+          0
+        ],
+        "tower_150": [
+          89,
+          13,
+          98
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    },
+    {
+      "group_id": "f937c9f22cd7ec2a",
+      "run_id": "dexis-ladder-240e14224ff3",
+      "runs": 2,
+      "source": "rollout",
+      "rows": "fights",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+      "content_version": 182,
+      "cells": 19,
+      "fights": 3800,
+      "coverage": 1,
+      "win_rate": {
+        "estimate": 0.3439473684210526,
+        "low": 0.17577631578947372,
+        "high": 0.5202697368421052
+      },
+      "by_family": {
+        "VICTORY": {
+          "estimate": 0.3439473684210526,
+          "low": 0.16919736842105262,
+          "high": 0.5276513157894737,
+          "cells": 19,
+          "fights": 3800
+        }
+      },
+      "mean_rounds": 30.38526315789474,
+      "mean_hp": null,
+      "mean_survivors": 2.6839473684210535,
+      "error_rate": 0,
+      "speed": {
+        "machine": "c0948727ed9c",
+        "ratio_per_fight": 0.6324737052993116,
+        "ratio_per_action": null,
+        "baseline": {
+          "id": "axion",
+          "version": "1"
+        }
+      },
+      "resamples": 2000,
+      "outcomes": {
+        "timeout": {
+          "estimate": 0.3494736842105263,
+          "low": 0.1947236842105263,
+          "high": 0.5247499999999999
+        },
+        "dead": {
+          "estimate": 0.30657894736842106,
+          "low": 0.16605263157894737,
+          "high": 0.4660526315789473
+        }
+      },
+      "scores": {
+        "stage_10_10_minus5": [
+          3,
+          184,
+          13
+        ],
+        "stage_10_10_rec": [
+          106,
+          93,
+          1
+        ],
+        "stage_10_4_minus5": [
+          0,
+          129,
+          71
+        ],
+        "stage_10_4_rec": [
+          2,
+          157,
+          41
+        ],
+        "stage_2_10_minus5": [
+          42,
+          147,
+          11
+        ],
+        "stage_2_10_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_minus5": [
+          200,
+          0,
+          0
+        ],
+        "stage_2_4_rec": [
+          200,
+          0,
+          0
+        ],
+        "stage_5_10_minus5": [
+          0,
+          2,
+          198
+        ],
+        "stage_5_10_rec": [
+          96,
+          27,
+          77
+        ],
+        "stage_5_4_minus5": [
+          41,
+          5,
+          154
+        ],
+        "stage_5_4_rec": [
+          152,
+          3,
+          45
+        ],
+        "stage_8_10_minus5": [
+          0,
+          184,
+          16
+        ],
+        "stage_8_10_rec": [
+          24,
+          173,
+          3
+        ],
+        "stage_8_4_minus5": [
+          1,
+          20,
+          179
+        ],
+        "stage_8_4_rec": [
+          17,
+          68,
+          115
+        ],
+        "tower_120": [
+          6,
+          136,
+          58
+        ],
+        "tower_150": [
+          17,
+          0,
+          183
+        ],
+        "tower_60": [
+          200,
+          0,
+          0
+        ]
+      },
+      "regression": null
+    }
+  ]
+}
