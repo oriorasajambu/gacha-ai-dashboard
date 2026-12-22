@@ -167,13 +167,24 @@ describe('time per fight', () => {
     expect(hero.every((r) => r.group.speed === null)).toBe(true);
   });
 
-  it('warns when the rows were timed on different machines', async () => {
+  it('shows only the times from the newest sweep\'s machine, and says how many it hid', async () => {
     const { registry, groups } = await fixtureSummaries();
     const dexis = groups.find((g) => g.cell_set.id === 'rollout-mini' && g.party_policy.id === 'dexis')!;
-    const moved: GroupSummary = { ...dexis, speed: { ...dexis.speed!, machine: 'other' } };
-    const view = board(groups.map((g) => (g === dexis ? moved : g)), registry, filtersFor(groups, 'rollout-mini', 'hybrid'));
-    expect(view.warnings.join(' ')).toMatch(/timed on 2 different machines/);
-    expect(board(groups, registry, filtersFor(groups, 'rollout-mini', 'hybrid')).warnings.join(' ')).not.toMatch(/machines/);
+    const all = board(groups, registry, filtersFor(groups, 'rollout-mini', 'hybrid'));
+    expect(all.rows.every((r) => r.timeShown)).toBe(true);
+    expect(all.warnings.join(' ')).not.toMatch(/another machine/);
+
+    // An older sweep on another machine: its time is hidden, and sorts with the untimed rows.
+    const older: GroupSummary = { ...dexis, created_at: '2026-01-01T00:00:00Z', speed: { ...dexis.speed!, machine: 'other' } };
+    const mixed = board(groups.map((g) => (g === dexis ? older : g)), registry, filtersFor(groups, 'rollout-mini', 'hybrid', { sort: 'time', descending: false }));
+    expect(mixed.rows.map((r) => [r.label, r.timeShown])).toEqual([['Axion 1', true], ['Fluxion 6', true], ['Dexis 4', false]]);
+    expect(mixed.warnings.join(' ')).toMatch(/1 row was timed on another machine than the newest sweep/);
+
+    // The newest sweep's machine wins, even when it timed fewer rows.
+    const newer: GroupSummary = { ...dexis, created_at: '2099-01-01T00:00:00Z', speed: { ...dexis.speed!, machine: 'other' } };
+    const flipped = board(groups.map((g) => (g === dexis ? newer : g)), registry, filtersFor(groups, 'rollout-mini', 'hybrid'));
+    expect(flipped.rows.filter((r) => r.timeShown).map((r) => r.label)).toEqual(['Dexis 4']);
+    expect(flipped.warnings.join(' ')).toMatch(/2 rows were timed on another machine/);
   });
 
   it('takes an older summary\'s time from the index, without a range', async () => {

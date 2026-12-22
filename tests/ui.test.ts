@@ -16,6 +16,7 @@ function row(policy: string, version: string, estimate: number, opts: { rating?:
     high: estimate + 0.05,
     cells: 19,
     fights: 3800,
+    timeShown: false,
     rating: opts.rating === undefined ? null : ({ status: opts.status ?? 'rated', rating: opts.rating, low: opts.rating - 30, high: opts.rating + 30 } as LeaderRow['rating']),
     group: {
       group_id: `${policy}-${version}`,

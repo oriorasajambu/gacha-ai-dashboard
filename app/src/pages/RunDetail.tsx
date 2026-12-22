@@ -67,7 +67,7 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
             <dd><code title={g.party_policy.artifact_hash}>{shortHash(g.party_policy.artifact_hash)}</code></dd>
           </>
         )}
-        <dt>Speed</dt>
+        <dt>Time vs Axion</dt>
         <dd>
           {g.speed
             ? `${ratio(g.speed.ratio_per_fight)} per fight${g.speed.ratio_per_action != null ? `, ${ratio(g.speed.ratio_per_action)} per action` : ''} against ${g.speed.baseline ? `${policyName(catalog, g.speed.baseline.id)} ${g.speed.baseline.version}` : 'the rules'} on ${g.speed.machine}`
