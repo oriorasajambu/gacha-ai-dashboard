@@ -11,6 +11,21 @@ import type { RolloutPlan } from '../converters/stamp.ts';
 
 export class SweepError extends Error {}
 
+/**
+ * Each cell's trials are fought as this many jobs. balance-cli times a job, not a fight, so one job per
+ * cell gives a single total per cell; several give the spread that time per fight's range comes from
+ * (stats/speed.ts). The seeds, the answers and the run ids are the same however a cell is cut.
+ */
+export const TIMING_PARTS = 8;
+
+/** The first trial of each part: [0, 25, 50, ...] for 200 trials. */
+export function partStarts(trials: number, parts = TIMING_PARTS): number[] {
+  const size = Math.ceil(trials / Math.max(1, Math.min(parts, trials)));
+  const starts: number[] = [];
+  for (let t = 0; t < trials; t += size) starts.push(t);
+  return starts;
+}
+
 export interface SweepPair {
   party: PolicyRef;
   enemy: PolicyRef;
@@ -22,7 +37,7 @@ export interface SweepPlan {
   pairs: SweepPair[];
   skipped: SweepPair[];
   plan: RolloutPlan;
-  /** The jobs file's lines: arms first, then one job per cell and arm. */
+  /** The jobs file's lines: arms first, then TIMING_PARTS jobs per cell and arm. */
   lines: object[];
   fights: number;
 }
@@ -166,9 +181,13 @@ export async function planSweep(opts: SweepOptions): Promise<SweepPlan> {
           plan.arms[arm] = { party: p.ref, enemy: e.ref };
           armLines.push({ type: 'arm', name: arm, ...fields });
         }
-        const seeds = Array.from({ length: trials }, (_, t) => rolloutSeed(seedRoot, index, t));
-        // Seeds stay decimal strings here: they pass 2^53, so stringifyJobLine writes them out exactly.
-        jobLines.push({ type: "job", id: `${arm}/${cell.id}#0`, arm, seeds, args: cell.args });
+        const starts = partStarts(trials);
+        starts.forEach((start, k) => {
+          const end = starts[k + 1] ?? trials;
+          const seeds = Array.from({ length: end - start }, (_, i) => rolloutSeed(seedRoot, index, start + i));
+          // Seeds stay decimal strings here: they pass 2^53, so stringifyJobLine writes them out exactly.
+          jobLines.push({ type: 'job', id: `${arm}/${cell.id}#${start}`, arm, seeds, args: cell.args });
+        });
       });
     }
   }

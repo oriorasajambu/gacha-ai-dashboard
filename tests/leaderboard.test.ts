@@ -5,7 +5,8 @@ import { ingest, NEEDS_FIXING_INDEX, type NeedsFixingIndex } from '../ingest/cor
 import { SUMMARIES_PATH, type Summaries } from '../stats/summary.ts';
 import { board, CALIBRATION_NOTE, cellSetOptions, DEFAULT_FILTERS, enemyOptions, familyPoints, type Filters } from '../app/src/model/leaderboard.ts';
 import { fixingItems } from '../app/src/model/fixing.ts';
-import { speedView, SPEED_LIMIT } from '../app/src/model/speed.ts';
+import { speedView, SPEED_LIMIT, withIndexTimes } from '../app/src/model/speed.ts';
+import type { RunIndex } from '../ingest/types.ts';
 import type { GroupSummary } from '../stats/summary.ts';
 import { FIXTURES, fixtureDrop, MemoryStore, testRegistry } from './helpers.ts';
 
@@ -151,6 +152,41 @@ describe('win rate against speed', () => {
     expect(perAction.missing).toHaveLength(3);
     const hero = board(groups, registry, filtersFor(groups, 'hero-reference-300', 'hybrid')).rows;
     expect(speedView(hero, 'fight').missing).toHaveLength(3);
+  });
+});
+
+describe('time per fight', () => {
+  it('sorts by time, untimed rows last', async () => {
+    const { registry, groups } = await fixtureSummaries();
+    const rows = board(groups, registry, filtersFor(groups, 'rollout-mini', 'hybrid', { sort: 'time', descending: false })).rows;
+    const times = rows.map((r) => r.group.speed!.per_fight_ns!);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    // The fixture times each cell as one job, so there is a time and no range.
+    expect(rows.every((r) => r.group.speed!.per_fight_low_ns === null)).toBe(true);
+    const hero = board(groups, registry, filtersFor(groups, 'hero-reference-300', 'hybrid', { sort: 'time' })).rows;
+    expect(hero.every((r) => r.group.speed === null)).toBe(true);
+  });
+
+  it('warns when the rows were timed on different machines', async () => {
+    const { registry, groups } = await fixtureSummaries();
+    const dexis = groups.find((g) => g.cell_set.id === 'rollout-mini' && g.party_policy.id === 'dexis')!;
+    const moved: GroupSummary = { ...dexis, speed: { ...dexis.speed!, machine: 'other' } };
+    const view = board(groups.map((g) => (g === dexis ? moved : g)), registry, filtersFor(groups, 'rollout-mini', 'hybrid'));
+    expect(view.warnings.join(' ')).toMatch(/timed on 2 different machines/);
+    expect(board(groups, registry, filtersFor(groups, 'rollout-mini', 'hybrid')).warnings.join(' ')).not.toMatch(/machines/);
+  });
+
+  it('takes an older summary\'s time from the index, without a range', async () => {
+    const { groups } = await fixtureSummaries();
+    const axion = groups.find((g) => g.cell_set.id === 'rollout-mini' && g.party_policy.id === 'axion')!;
+    const { machine, ratio_per_fight, ratio_per_action, baseline } = axion.speed!;
+    const old: GroupSummary = { ...axion, speed: { machine, ratio_per_fight, ratio_per_action, baseline } };
+    const index = { runs: [{ run_id: axion.run_id, speed: { rows: [{ family: 'pooled', fights: 12, per_fight_ns: 621_000 }] } }] } as unknown as RunIndex;
+    const [filled] = withIndexTimes([old], index);
+    expect(filled!.speed).toMatchObject({ per_fight_ns: 621_000, per_fight_low_ns: null, per_fight_high_ns: null, timed: null, ratio_per_fight: 1 });
+    // A summary that has its own time keeps it, and no index leaves the summaries as they are.
+    expect(withIndexTimes([axion], index)[0]).toBe(axion);
+    expect(withIndexTimes([old], null)[0]).toBe(old);
   });
 });
 

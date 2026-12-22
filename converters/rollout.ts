@@ -1,12 +1,14 @@
 // rollout --jobs FILE --out FILE [--timing]: one JSON answer line per job (RolloutMode.kt), each
 // fight's outcome a letter, V, D or R, in the order of the job's seeds. The sweep writes the jobs from
-// a registry cell set (scripts/sweep.ts): one job per cell and arm, its id `<arm>/<cell id>#<first trial>`,
-// its seeds from ingest/seeds.ts. The answer repeats neither the seeds nor the policies, so the stamp
-// carries the arms' policies and the cell set, and the seeds are derived again here.
+// a registry cell set (scripts/sweep.ts): TIMING_PARTS jobs per cell and arm, each id
+// `<arm>/<cell id>#<first trial>`, its seeds from ingest/seeds.ts. The answer repeats neither the seeds
+// nor the policies, so the stamp carries the arms' policies and the cell set, and the seeds are derived
+// again here. Each job's `nanos` is kept as one timed part of its cell (speed.cells), which time per
+// fight's range redraws (stats/speed.ts).
 
 import type { CellDef, CellSetDef, Registry } from '../ingest/registry.ts';
 import { rolloutSeed } from '../ingest/seeds.ts';
-import type { FightRow, Outcome, PolicyRef, RunV1, SpeedReport, SpeedRow } from '../ingest/types.ts';
+import type { FightRow, Outcome, PolicyRef, RunV1, SpeedReport, SpeedRow, TimedCell } from '../ingest/types.ts';
 import { buildRun, cellSetOf, ConvertError, type OutputFiles } from './common.ts';
 import type { Stamp } from './stamp.ts';
 
@@ -60,7 +62,22 @@ function jobCell(id: string, set: CellSetDef): { cell: CellDef; index: number; s
   return { cell: set.cells[index]!, index, start: Number(m[2]) };
 }
 
-function speedOf(timed: Map<string, { fights: number; nanos: number; family: Map<string, { fights: number; nanos: number }> }>, arm: string, baselineArm: string | undefined, machine: string, baseline: PolicyRef | null): SpeedReport | null {
+interface Timed {
+  fights: number;
+  nanos: number;
+  family: Map<string, { fights: number; nanos: number }>;
+  /** Each job's fights and time, by cell in the cell set's order: the parts time per fight's range redraws. */
+  parts: Map<string, { start: number; fights: number; nanos: number }[]>;
+}
+
+function timedCells(t: Timed): TimedCell[] {
+  return [...t.parts].filter(([, parts]) => parts.length > 0).map(([cell_id, parts]) => {
+    const sorted = [...parts].sort((a, b) => a.start - b.start);
+    return { cell_id, fights: sorted.map((p) => p.fights), nanos: sorted.map((p) => p.nanos) };
+  });
+}
+
+function speedOf(timed: Map<string, Timed>, arm: string, baselineArm: string | undefined, machine: string, baseline: PolicyRef | null): SpeedReport | null {
   const mine = timed.get(arm);
   if (!mine || mine.fights === 0) return null;
   const base = baselineArm ? timed.get(baselineArm) : undefined;
@@ -71,7 +88,7 @@ function speedOf(timed: Map<string, { fights: number; nanos: number; family: Map
   };
   const rows = [...mine.family].map(([f, v]) => row(f, v.fights, v.nanos, base?.family.get(f)?.fights, base?.family.get(f)?.nanos));
   rows.push(row('pooled', mine.fights, mine.nanos, base?.fights, base?.nanos));
-  return { method: 'rollout-timing', machine, baseline_policy: base ? baseline : null, rows };
+  return { method: 'rollout-timing', machine, baseline_policy: base ? baseline : null, rows, cells: timedCells(mine) };
 }
 
 export async function convertRollout(stamp: Stamp, files: OutputFiles, registry: Registry): Promise<RunV1[]> {
@@ -95,7 +112,7 @@ export async function convertRollout(stamp: Stamp, files: OutputFiles, registry:
   }
 
   const fightsByPair = new Map<string, FightRow[]>();
-  const timed = new Map<string, { fights: number; nanos: number; family: Map<string, { fights: number; nanos: number }> }>();
+  const timed = new Map<string, Timed>();
   for (const a of answers) {
     const pair = pairOf.get(a.arm);
     if (!pair) throw new ConvertError(`answer ${a.id} plays arm ${a.arm}, which the stamp does not describe`);
@@ -121,13 +138,14 @@ export async function convertRollout(stamp: Stamp, files: OutputFiles, registry:
     });
     fightsByPair.set(pair, rows);
     if (typeof a.nanos === 'number') {
-      const t = timed.get(pair) ?? { fights: 0, nanos: 0, family: new Map() };
+      const t = timed.get(pair) ?? { fights: 0, nanos: 0, family: new Map(), parts: new Map(set.cells.map((c) => [c.id, []])) };
       t.fights += a.outcomes.length;
       t.nanos += a.nanos;
       const f = t.family.get(cell.family) ?? { fights: 0, nanos: 0 };
       f.fights += a.outcomes.length;
       f.nanos += a.nanos;
       t.family.set(cell.family, f);
+      if (a.outcomes.length > 0) t.parts.get(cell.id)!.push({ start, fights: a.outcomes.length, nanos: a.nanos });
       timed.set(pair, t);
     }
   }

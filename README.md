@@ -51,7 +51,7 @@ policies.
 
 | Page | What it shows | Phase |
 |---|---|---|
-| Leaderboard | One row per run group on the chosen cell set and enemy: rating, win rate as a point with its 95% whisker, cells and fights, coverage, error rate, rounds, survivors, speed, game data. Sorted by rating (by win rate when nothing is rated), with the anchors and their lock mark above. Filters, a split by cell family, and each row's per-cell detail | 2, 4 |
+| Leaderboard | One row per run group on the chosen cell set and enemy: rating, win rate as a point with its 95% whisker, cells and fights, coverage, error rate, rounds, survivors, speed, time per fight with its 95% range, game data. Sorted by rating (by win rate when nothing is rated), with the anchors and their lock mark above. Filters, a split by cell family, and each row's per-cell detail | 2, 4 |
 | Win rate vs speed | Each timed run group's win rate against its time per fight or per action, as a multiple of the rules policy on the same machine, with GachaGameKMP's 2x limit | 2 |
 | Needs fixing | Every rejected group with its errors and the command to ingest it again | 2 |
 | Drop files | Local mode only: drop stamped output or run files, checked and stored into your data checkout | 2 |

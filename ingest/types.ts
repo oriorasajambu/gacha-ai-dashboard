@@ -87,11 +87,24 @@ export interface SpeedRow {
   ratio_per_action?: number | null;
 }
 
+/**
+ * One cell's timed parts: the fights in each job the cell was cut into and the nanoseconds balance-cli
+ * timed for it, in the same order. Added in schema minor 1, so an older run has none; a cell the
+ * sweep fought as one job has one part.
+ */
+export interface TimedCell {
+  cell_id: string;
+  fights: number[];
+  nanos: number[];
+}
+
 export interface SpeedReport {
   method: 'rollout-timing' | 'utility-ai-benchmark';
   machine: string;
   baseline_policy?: PolicyRef | null;
   rows: SpeedRow[];
+  /** The timed parts behind the pooled row, for its range (stats/speed.ts). */
+  cells?: TimedCell[] | null;
 }
 
 export interface RunV1 {

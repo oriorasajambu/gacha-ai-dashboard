@@ -77,7 +77,8 @@ export async function buildRun(parts: {
 }): Promise<RunV1> {
   const run: RunV1 = {
     schema: SCHEMA_ID,
-    schema_minor: 0,
+    // Minor 1 added speed.cells, the timed parts behind time per fight's range.
+    schema_minor: 1,
     run_id: '',
     source: parts.source,
     created_at: parts.stamp.created_at,

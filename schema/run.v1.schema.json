@@ -136,6 +136,25 @@
         "method": { "enum": ["rollout-timing", "utility-ai-benchmark"] },
         "machine": { "type": "string", "minLength": 1, "maxLength": 64 },
         "baseline_policy": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/policy" }] },
+        "cells": {
+          "description": "Minor 1: each cell's timed parts, the fights and nanoseconds of every job the cell was cut into, in the same order.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["cell_id", "fights", "nanos"],
+                "properties": {
+                  "cell_id": { "$ref": "#/$defs/id" },
+                  "fights": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 } },
+                  "nanos": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 } }
+                }
+              }
+            }
+          ]
+        },
         "rows": {
           "type": "array",
           "minItems": 1,

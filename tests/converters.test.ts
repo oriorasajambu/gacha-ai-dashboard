@@ -129,6 +129,56 @@ describe('rollout converter', () => {
     expect(dexis.speed!.rows.find((r) => r.family === 'pooled')!.ratio_per_fight).toBeGreaterThan(0);
   });
 
+  it('keeps each job\'s timing, and gives the same run however a cell is cut into jobs', async () => {
+    const registry = await testRegistry();
+    const stampText = await readFile(join(FIXTURES, 'rollout/rollout-mini.rollout.jsonl.bench.json'), 'utf8');
+    const text = await readFile(join(FIXTURES, 'rollout/rollout-mini.rollout.jsonl'), 'utf8');
+    // The sweep now cuts a cell into parts: cut each fixture job in two, at its third fight.
+    const cut = text.split('\n').filter((l) => l.trim()).flatMap((line) => {
+      const a = JSON.parse(line) as Record<string, unknown> & { id: string; outcomes: string; nanos: number };
+      const halves = [0, 2].map((from, k) => {
+        const to = k === 0 ? 2 : a.outcomes.length;
+        const part: Record<string, unknown> = { ...a, id: a.id.replace(/#0$/, `#${from}`), outcomes: a.outcomes.slice(from, to), nanos: k === 0 ? 300 : a.nanos - 300 };
+        for (const field of ['rounds', 'survivors', 'deaths', 'dealt', 'taken', 'healed', 'firstKill']) part[field] = (a[field] as number[]).slice(from, to);
+        if (a.scored) part.scored = (a.scored as number[]).slice(from, to);
+        return JSON.stringify(part);
+      });
+      // Answers come back in any order across threads; the parts are put back in trial order.
+      return halves.reverse();
+    }).join('\n');
+    const run = async (answers: string) => convert(parseStamp(stampText, 's'), new Map([['rollout-mini.rollout.jsonl', answers]]), registry);
+    const whole = await run(text);
+    const parts = await run(cut);
+    const byPolicy = (runs: RunV1[]) => new Map(runs.map((r) => [r.party_policy.id, r]));
+    const [w, p] = [byPolicy(whole), byPolicy(parts)];
+    for (const [id, r] of p) {
+      const before = w.get(id)!;
+      expect(r.run_id).toBe(before.run_id);
+      const order = (x: RunV1) => [...x.fights!].sort((m, n) => m.cell_id.localeCompare(n.cell_id) || m.trial - n.trial);
+      expect(order(r)).toEqual(order(before));
+      const pooled = (x: RunV1) => x.speed!.rows.find((row) => row.family === 'pooled')!;
+      expect(pooled(r).per_fight_ns).toBeCloseTo(pooled(before).per_fight_ns, 6);
+      expect(pooled(r).ratio_per_fight).toBeCloseTo(pooled(before).ratio_per_fight!, 9);
+      expect(checkShape(JSON.parse(JSON.stringify(r)))).toEqual([]);
+      expect(await checkIntegrity(r, registry.cellSets.get(r.cell_set.id))).toEqual([]);
+    }
+    const axion = p.get('axion')!.speed!.cells!;
+    expect(axion).toHaveLength(3);
+    expect(axion[0]!.fights).toEqual([2, 2]);
+    expect(axion[0]!.nanos[0]).toBe(300);
+    expect(w.get('axion')!.speed!.cells!.every((c) => c.fights.length === 1)).toBe(true);
+  });
+
+  it('refuses timed parts whose fights and timings do not line up', async () => {
+    const runs = await convertFixture('rollout/rollout-mini.rollout.jsonl.bench.json', {
+      'rollout-mini.rollout.jsonl': 'rollout/rollout-mini.rollout.jsonl',
+    });
+    const run = structuredClone(runs[0]!);
+    run.speed!.cells![0]!.nanos.push(5);
+    const registry = await testRegistry();
+    expect((await checkIntegrity(run, registry.cellSets.get(run.cell_set.id))).map((x) => x.path)).toEqual(['/speed/cells/0']);
+  });
+
   it('refuses an answer for an arm the stamp does not describe', async () => {
     const registry = await testRegistry();
     const stamp = parseStamp(await readFile(join(FIXTURES, 'rollout/rollout-mini.rollout.jsonl.bench.json'), 'utf8'), 's');

@@ -163,6 +163,30 @@ describe('a run group summary', () => {
       ],
     };
     const s = await summarize(entry({ speed }), rows, 1);
-    expect(s.speed).toEqual({ machine: 'm1', ratio_per_fight: 1.5, ratio_per_action: null, baseline: { id: 'axion', version: '1' } });
+    expect(s.speed).toEqual({
+      machine: 'm1', ratio_per_fight: 1.5, ratio_per_action: null, baseline: { id: 'axion', version: '1' },
+      // Timed as one total per cell, the run keeps no parts, so its time has no range.
+      per_fight_ns: 9, per_fight_low_ns: null, per_fight_high_ns: null, timed: null,
+    });
+  });
+
+  it('gives the time per fight a range from the timed parts, the same every time', async () => {
+    const speed = {
+      method: 'rollout-timing' as const,
+      machine: 'm1',
+      baseline_policy: { id: 'axion', version: '1' },
+      rows: [{ family: 'pooled', fights: 8, per_fight_ns: 1000, ratio_per_fight: 1.5 }],
+      cells: [
+        { cell_id: 'v1', fights: [2, 2], nanos: [1800, 2200] },
+        { cell_id: 'v2', fights: [2, 2], nanos: [1600, 2400] },
+      ],
+    };
+    const a = await summarize(entry({ speed }), rows, 1);
+    const b = await summarize(entry({ speed }), rows, 1);
+    expect(a.speed!.per_fight_ns).toBe(1000);
+    expect(a.speed!.per_fight_low_ns).toBeLessThan(1000);
+    expect(a.speed!.per_fight_high_ns).toBeGreaterThan(1000);
+    expect(a.speed!.timed).toEqual({ fights: 8, cells: 2, parts: 4 });
+    expect(b.speed).toEqual(a.speed);
   });
 });

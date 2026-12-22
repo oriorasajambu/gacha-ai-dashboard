@@ -160,6 +160,9 @@ export async function checkIntegrity(run: RunV1, set: CellSetDef | undefined): P
       if (trials !== undefined && c.fights > trials) at(`/cells/${i}/fights`, `more fights than the cell set's ${trials} trials`);
     });
   }
+  run.speed?.cells?.forEach((c, i) => {
+    if (c.fights.length !== c.nanos.length) at(`/speed/cells/${i}`, `${c.cell_id} has ${c.fights.length} timed parts but ${c.nanos.length} timings`);
+  });
   return problems;
 }
 
