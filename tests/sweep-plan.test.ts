@@ -107,6 +107,17 @@ describe('planning a sweep', () => {
     await expect(planSweep({ ...opts, readGame })).rejects.toThrow(/register the new network as a new version/);
   });
 
+  it('accepts a former artifact hash only when asked, for an older game checkout', async () => {
+    const opts = await options();
+    const former = 'e'.repeat(64);
+    opts.registry.policies.get('fluxion')!.formerArtifacts = { '6': [former] };
+    const readGame = async (p: string) => (p.includes('fluxion') ? text(JSON.stringify({ sha256: former })) : opts.readGame(p));
+    await expect(planSweep({ ...opts, readGame })).rejects.toThrow(/register the new network/);
+    const plan = await planSweep({ ...opts, readGame, formerArtifacts: true });
+    // The run is still named by the registered hash, so both engines plan the same pairs.
+    expect(plan.pairs[2]!.party.artifact_hash).toBe(FIXTURE_FLUXION);
+  });
+
   it('reads a network\'s own hash from a safetensors header as from a JSON network', async () => {
     const sha = 'c'.repeat(64);
     expect(embeddedSha256(safetensors({ version: 5, sha256: sha }))).toBe(sha);

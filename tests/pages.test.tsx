@@ -19,6 +19,7 @@ import { RatingsPage } from '../app/src/pages/Ratings.tsx';
 import { cellDifferences, compare, pair, type Side } from '../stats/paired.ts';
 import { fixtureDrop, MemoryStore, testRegistry } from './helpers.ts';
 import { RATINGS_PATH } from '../stats/ratings.ts';
+import { addComparison, summarizePairs } from '../stats/engines.ts';
 
 let shared: Promise<Site> | undefined;
 const fixtureSite = () => (shared ??= loadFixtureSite());
@@ -71,6 +72,23 @@ describe('the pages', () => {
     expect(timed).toContain('Fluxion 6');
     const untimed = renderToStaticMarkup(<SpeedPage site={site} catalog={site.registry!} filters={filtersFor(site, 'hero-reference-300')} />);
     expect(untimed).toContain('3 of 3 rows on this board have no per-fight speed report');
+  });
+
+  it('put Kotlin against Rust under the speed chart, once a comparison is stored', async () => {
+    const site = await fixtureSite();
+    expect(renderToStaticMarkup(<SpeedPage site={site} catalog={site.registry!} filters={filtersFor(site, 'rollout-mini')} />)).not.toContain('Kotlin against Rust');
+    const parts = (nanos: number[]) => [{ cell_id: 'c', fights: nanos.map(() => 25), nanos }];
+    const engines = addComparison(null, {
+      id: 'x', created_at: '2026-12-22T08:00:00Z', machine: 'm1', threads: 1, cell_set: { id: 'ladder', version: 'a'.repeat(16) },
+      data_hash: 'd'.repeat(64), content_version: 186, origin: { kind: 'hand' },
+      engines: { kotlin: { commit: 'ccf4f5afafe0', version: '4.37.1' }, rust: { commit: 'e0b9e6f1aaaa', version: '4.38.0' } },
+      pairs: summarizePairs('x', [{ party: { id: 'axion', version: '1' }, enemy: { id: 'axion', version: '1' }, fights: 50, mismatched: 0,
+        parts: { kotlin: parts([23.1e6, 23.2e6]), rust: parts([15.5e6, 15.6e6]) } }]),
+    });
+    const html = renderToStaticMarkup(<SpeedPage site={{ ...site, engines }} catalog={site.registry!} filters={filtersFor(site, 'rollout-mini')} />);
+    expect(html).toContain('Kotlin against Rust');
+    expect(html).toContain('Kotlin 4.37.1 (ccf4f5af) against Rust 4.38.0 (e0b9e6f1)');
+    expect(html).toMatch(/924µs.*?622µs.*?1\.49× faster/);
   });
 
   it('render the needs-fixing list with its command', async () => {

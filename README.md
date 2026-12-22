@@ -52,7 +52,7 @@ policies.
 | Page | What it shows | Phase |
 |---|---|---|
 | Leaderboard | One row per run group on the chosen cell set and enemy: rating, win rate as a point with its 95% whisker, cells and fights, coverage, error rate, rounds, survivors, time vs Axion, time per fight with its 95% range (only for rows timed on the newest sweep's machine), game data. Sorted by rating (by win rate when nothing is rated), with the anchors and their lock mark above. Filters, a split by cell family, and each row's per-cell detail | 2, 4 |
-| Win rate vs speed | Each timed run group's win rate against its time per fight or per action, as a multiple of the rules policy on the same machine, with GachaGameKMP's 2x limit | 2 |
+| Win rate vs speed | Each timed run group's win rate against its time per fight or per action, as a multiple of the rules policy on the same machine, with GachaGameKMP's 2x limit. Below it, Kotlin against Rust: each policy's time per fight on both battle engines, timed on one machine, and how many times faster or slower Rust is | 2 |
 | Needs fixing | Every rejected group with its errors and the command to ingest it again | 2 |
 | Drop files | Local mode only: drop stamped output or run files, checked and stored into your data checkout | 2 |
 | Head-to-head | Two run groups, paired fight by fight: the difference, its interval, the 99% lower bound, the cells where they disagree, and the rating gap with its range | 3, 4 |
@@ -73,10 +73,10 @@ a warning; different cell sets or enemy policies are never on one board.
 | `ingest/` | The one ingest step: grouping, the checks, Parquet columns, the index, ledger, summaries and needs-fixing list. No Node imports, so the browser's drop zone runs the same code |
 | `stats/` | Seeded randomness, the per-cell win rate and its two-level bootstrap, the run group summary, the paired head-to-head statistics, the regression flags, the rating fit (`ratings.ts`) and Axion's calibration (`calibration.ts`) |
 | `app/` | The site: React and TypeScript on Vite. `app/src/model/` holds the pages' logic as plain functions, tested in Node |
-| `scripts/` | `sweep`, `ingest`, `stamp`, `summarize`, `calibrate`, `dash` and `publish-data.sh` |
+| `scripts/` | `sweep`, `engines`, `ingest`, `stamp`, `summarize`, `calibrate`, `dash` and `publish-data.sh` |
 | `tests/` | Vitest, with fixtures copied from GachaGameKMP (`tests/fixtures/README.md` says where from). `tests/fixtures/leaderboard/` is Gate 2's hand-checked leaderboard, `tests/fixtures/regression/` Gate 3's planted regression; `tests/ratings.test.ts` is Gate 4 |
-| `.github/workflows/` | `test`, `sweep` (by hand for now), `ingest` (hand drops under `drop/`), `calibrate` (Axion's rating, by hand) and `pages` (the site) |
-| `runs/`, `needs_fixing/` | On the `data` branch only |
+| `.github/workflows/` | `test`, `sweep` (by hand for now), `ingest` (hand drops under `drop/`), `calibrate` (Axion's rating, by hand), `engines` (Kotlin against Rust, by hand) and `pages` (the site) |
+| `runs/`, `needs_fixing/`, `engines/` | On the `data` branch only |
 
 ## Build and run
 

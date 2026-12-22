@@ -5,6 +5,7 @@
 import type { NeedsFixingIndex } from '../../../ingest/core.ts';
 import { loadRegistry, type Registry } from '../../../ingest/registry.ts';
 import type { RunIndex } from '../../../ingest/types.ts';
+import type { EnginesFile } from '../../../stats/engines.ts';
 import type { RatingsFile } from '../../../stats/ratings.ts';
 import type { Summaries } from '../../../stats/summary.ts';
 
@@ -19,6 +20,8 @@ export interface Site {
   summaries: Summaries | null;
   /** Written at ingest from phase 4 on; null before the first rated ingest. */
   ratings: RatingsFile | null;
+  /** Kotlin against Rust, written by the engines workflow; missing before its first run. */
+  engines?: EnginesFile | null;
   fixing: NeedsFixingIndex | null;
   registry: Registry | null;
   registryError: string | null;
@@ -50,10 +53,11 @@ export function readRegistry(base?: string): Promise<Registry> {
 }
 
 export async function loadSite(): Promise<Site> {
-  const [index, summaries, ratings, fixing, local, registry] = await Promise.all([
+  const [index, summaries, ratings, engines, fixing, local, registry] = await Promise.all([
     getJson<RunIndex>('runs/index.json'),
     getJson<Summaries>('runs/summaries.json'),
     getJson<RatingsFile>('runs/ratings.json'),
+    getJson<EnginesFile>('engines/index.json'),
     getJson<NeedsFixingIndex>('needs_fixing/index.json'),
     getJson<LocalInfo>('local.json').catch(() => null),
     readRegistry().then(
@@ -61,5 +65,5 @@ export async function loadSite(): Promise<Site> {
       (e: unknown) => ({ r: null, e: e instanceof Error ? e.message : String(e) }),
     ),
   ]);
-  return { index, summaries, ratings, fixing, local: local?.mode === 'local' ? local : null, registry: registry.r, registryError: registry.e };
+  return { index, summaries, ratings, engines, fixing, local: local?.mode === 'local' ? local : null, registry: registry.r, registryError: registry.e };
 }
