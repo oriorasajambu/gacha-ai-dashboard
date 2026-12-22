@@ -34,6 +34,17 @@ describe('the real registry', () => {
 describe('registry checks', () => {
   const policy = (extra: string) => `policies:\n  - { id: p, name: P, tuning: hand_tuned, sides: [party], versions: ["1"]${extra} }\n`;
 
+  it('keeps Fluxion\'s JSON-era routing hash as a former artifact of version 6', async () => {
+    const fluxion = (await loadRepoRegistry()).policies.get('fluxion')!;
+    expect(fluxion.formerArtifacts?.['6']).toEqual(['d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2']);
+    expect(fluxion.artifacts['6']).not.toBe(fluxion.formerArtifacts?.['6']?.[0]);
+  });
+
+  it('refuses former artifacts for a version with no artifact', () => {
+    const text = `policies:\n  - { id: n, name: N, tuning: learned, sides: [party], versions: ["1"], artifacts: { "1": ${'a'.repeat(64)} }, former_artifacts: { "2": [${'b'.repeat(64)}] } }\n`;
+    expect(() => parsePolicies(text)).toThrow(/former artifacts/);
+  });
+
   it('refuses a learned policy without an artifact hash', () => {
     expect(() => parsePolicies('policies:\n  - { id: n, name: N, tuning: learned, sides: [party], versions: ["1"] }\n')).toThrow(/artifact hash/);
   });

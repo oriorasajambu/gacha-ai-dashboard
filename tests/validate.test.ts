@@ -57,6 +57,18 @@ describe('registry', () => {
     expect(checkRegistry(run, await testRegistry()).map((p) => p.path)).toEqual(['/party_policy/artifact_hash']);
   });
 
+  it('accepts the hash a version had before the game re-encoded its networks', async () => {
+    const registry = await testRegistry();
+    const run = await fluxionRun();
+    const stored = run.party_policy.artifact_hash!;
+    const fluxion = registry.policies.get('fluxion')!;
+    fluxion.formerArtifacts = { '6': [stored] };
+    fluxion.artifacts['6'] = 'e'.repeat(64);
+    expect(checkRegistry(run, registry)).toEqual([]);
+    fluxion.formerArtifacts = {};
+    expect(checkRegistry(run, registry).map((p) => p.path)).toEqual(['/party_policy/artifact_hash']);
+  });
+
   it('refuses a learned policy with no network hash', async () => {
     const run = await fluxionRun();
     delete run.party_policy.artifact_hash;

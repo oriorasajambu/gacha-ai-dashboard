@@ -2,17 +2,33 @@ import { describe, expect, it } from 'vitest';
 import type { Registry } from '../ingest/registry.ts';
 import { rolloutSeed } from '../ingest/seeds.ts';
 import type { GameRef } from '../ingest/types.ts';
-import { planSweep, stringifyJobLine, SweepError, type SweepOptions } from '../scripts/sweep-plan.ts';
+import { embeddedSha256, planSweep, stringifyJobLine, SweepError, type SweepOptions } from '../scripts/sweep-plan.ts';
 import { rolloutRuns, testRegistry } from './helpers.ts';
 
 const GAME: GameRef = { commit: null, data_hash: '53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34', content_version: 182 };
 
+const text = (s: string) => new TextEncoder().encode(s);
+
+/** A `.safetensors` file with no tensors whose `policy` metadata holds `policy`. */
+function safetensors(policy: object): Uint8Array {
+  const header = text(JSON.stringify({ __metadata__: { policy: JSON.stringify(policy) } }));
+  const out = new Uint8Array(8 + header.length);
+  new DataView(out.buffer).setBigUint64(0, BigInt(header.length), true);
+  out.set(header, 8);
+  return out;
+}
+
+/** The Fluxion hash the rollout fixture's stamp carries: it was written before the game's safetensors. */
+const FIXTURE_FLUXION = 'd46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2';
+
 /**
  * The tests never read the game checkout, so the learned policies' network files are stand-ins: each
- * policy is pointed at a stand-in whose embedded hash is the one registered.
+ * policy is pointed at a stand-in whose embedded hash is the one registered. Fluxion is registered with
+ * the fixture's hash, so the plan's run ids are the converter's.
  */
-async function registryWithStandIns(): Promise<{ registry: Registry; readGame: (p: string) => Promise<string> }> {
+async function registryWithStandIns(): Promise<{ registry: Registry; readGame: (p: string) => Promise<Uint8Array> }> {
   const registry = await testRegistry();
+  registry.policies.get('fluxion')!.artifacts['6'] = FIXTURE_FLUXION;
   const files = new Map<string, string>();
   for (const policy of registry.policies.values()) {
     if (policy.tuning !== 'learned' || !policy.artifact) continue;
@@ -22,9 +38,9 @@ async function registryWithStandIns(): Promise<{ registry: Registry; readGame: (
     files.set(file, JSON.stringify({ sha256: policy.artifacts[version] }));
   }
   const readGame = async (p: string) => {
-    const text = files.get(p);
-    if (text === undefined) throw new Error(`no stand-in for ${p}`);
-    return text;
+    const found = files.get(p);
+    if (found === undefined) throw new Error(`no stand-in for ${p}`);
+    return text(found);
   };
   return { registry, readGame };
 }
@@ -42,7 +58,7 @@ describe('planning a sweep', () => {
     expect(plan.fights).toBe(3 * 3 * 4);
     const converted = (await rolloutRuns()).map((r) => r.run_id).sort();
     expect(plan.pairs.map((p) => p.run_id).sort()).toEqual(converted);
-    expect(plan.pairs[2]!.party.artifact_hash).toBe('d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2');
+    expect(plan.pairs[2]!.party.artifact_hash).toBe(FIXTURE_FLUXION);
   });
 
   it('writes arms with the game path and version filled in, and jobs with the derived seeds', async () => {
@@ -50,7 +66,7 @@ describe('planning a sweep', () => {
     const arms = plan.lines.filter((l) => (l as { type: string }).type === 'arm') as Record<string, unknown>[];
     expect(arms.map((a) => a.name)).toEqual(['axion.1~hybrid.4', 'dexis.4~hybrid.4', 'fluxion.6~hybrid.4']);
     const fluxion = arms[2]!;
-    expect(fluxion.partyLearned).toBe('/work/game/core/content/src/commonMain/resources/policies/networks/run14_iter900.json');
+    expect(fluxion.partyLearned).toBe('/work/game/core/content/src/commonMain/resources/policies/networks/run14_iter900.safetensors');
     expect(fluxion.aiPolicy).toBe(4);
     expect(fluxion.enemySelector).toBe('HYBRID');
     const jobs = plan.lines.filter((l) => (l as { type: string }).type === 'job') as { id: string; seeds: string[]; args: string[] }[];
@@ -86,8 +102,18 @@ describe('planning a sweep', () => {
 
   it('refuses a learned policy when the game ships another network', async () => {
     const opts = await options();
-    const readGame = async (p: string) => (p.includes('fluxion') ? JSON.stringify({ sha256: 'f'.repeat(64) }) : opts.readGame(p));
+    const readGame = async (p: string) => (p.includes('fluxion') ? text(JSON.stringify({ sha256: 'f'.repeat(64) })) : opts.readGame(p));
     await expect(planSweep({ ...opts, readGame })).rejects.toThrow(/register the new network as a new version/);
+  });
+
+  it('reads a network\'s own hash from a safetensors header as from a JSON network', async () => {
+    const sha = 'c'.repeat(64);
+    expect(embeddedSha256(safetensors({ version: 5, sha256: sha }))).toBe(sha);
+    expect(embeddedSha256(text(JSON.stringify({ version: 5, sha256: sha })))).toBe(sha);
+    expect(() => embeddedSha256(safetensors({ version: 5 }).subarray(0, 12))).toThrow(SweepError);
+    const opts = await options();
+    const readGame = async (p: string) => (p.includes('echelon') ? safetensors({ sha256: 'f'.repeat(64) }) : opts.readGame(p));
+    await expect(planSweep({ ...opts, party: ['echelon'], readGame })).rejects.toThrow(/register the new network/);
   });
 
   it('refuses unknown names, wrong sides, missing versions and non-rollout sets', async () => {

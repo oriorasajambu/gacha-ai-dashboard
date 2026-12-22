@@ -8,8 +8,11 @@
 # sides        which side of a fight it can play.
 # versions     the versions a run may name; `any` for a profile versioned by hash.
 # artifacts    for a learned policy, the digest each version must carry: a network's own embedded `sha256`
-#              field, or for Fluxion the SHA-256 of learned_v6.json's canonical JSON (sorted keys, no spaces).
+#              (a .safetensors network keeps it in its `policy` metadata), or for Fluxion the SHA-256 of
+#              learned_v6.json's canonical JSON (sorted keys, no spaces).
 #              A retrained network is a new version, never a new hash under an old one.
+# former_artifacts  hashes a version also answers to, from before the game re-encoded the same networks;
+#              runs stored with one stay valid, and the sweep checks only `artifacts`.
 # rollout      the balance-cli rollout arm fields the sweep gives a side (RolloutMode.kt). {game} is the
 #              GachaGameKMP checkout, {version} the version being fought. `modes` replace `default` in a
 #              cell whose `mode` they name, as Fluxion routes its party by game mode.
@@ -87,10 +90,10 @@ policies:
     versions: ["5"]
     artifacts:
       "5": fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1
-    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json", digest: embedded }
+    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/learned_v5.safetensors", digest: embedded }
     aliases: ["5", LEARNED_V1, learned_v5]
     description: >
-      The first learned network (policies/learned_v5.json). As an enemy it plays behind its tower blunder
+      The first learned network (policies/learned_v5.safetensors). As an enemy it plays behind its tower blunder
       knob, and behind the tower boss knob in a towerboss cell.
     rollout:
       party:
@@ -98,16 +101,16 @@ policies:
           selector: HYBRID
           aiPolicy: 4
           partyPolicy: LEARNED_V1
-          partyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json"
+          partyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.safetensors"
       enemy:
         default:
           enemyPolicy: LEARNED_V1
-          enemyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json"
+          enemyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.safetensors"
           enemyBlunder: { epsilon: 0.3, topM: 8 }
         modes:
           towerboss:
             enemyPolicy: LEARNED_V1
-            enemyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json"
+            enemyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.safetensors"
             enemyBlunder: { epsilon: 0.2, topM: 8 }
 
   - id: fluxion
@@ -117,7 +120,11 @@ policies:
     sides: [party]
     versions: ["6"]
     artifacts:
-      "6": d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2
+      "6": fc3bdbd451dbc674c826c6062945b49b2a27edc554ce8bc9b7d508766eff4a16
+    # The same routing and networks, as learned_v6.json named them before the game moved its networks
+    # to safetensors (GachaGameKMP #682): the runs stored then carry it.
+    former_artifacts:
+      "6": [d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2]
     artifact: { file: "{game}/core/content/src/commonMain/resources/policies/learned_v6.json", digest: canonical }
     aliases: ["6", LEARNED_V2, learned_v6, current]
     description: >
@@ -129,20 +136,20 @@ policies:
           selector: HYBRID
           aiPolicy: 4
           partyPolicy: LEARNED_V1
-          partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.json"
-          partyLearnedStances: { FOCUSED: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json" }
+          partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.safetensors"
+          partyLearnedStances: { FOCUSED: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.safetensors" }
         modes:
           trial:
             selector: HYBRID
             aiPolicy: 4
             partyPolicy: LEARNED_V1
-            partyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.json"
-            partyLearnedStances: { FOCUSED: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json" }
+            partyLearned: "{game}/core/content/src/commonMain/resources/policies/learned_v5.safetensors"
+            partyLearnedStances: { FOCUSED: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.safetensors" }
           gauntlet:
             selector: HYBRID
             aiPolicy: 4
             partyPolicy: LEARNED_V1
-            partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json"
+            partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.safetensors"
             partyLearnedStances: null
 
   - id: run14
@@ -153,7 +160,7 @@ policies:
     versions: ["900"]
     artifacts:
       "900": 325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315
-    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.json", digest: embedded }
+    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.safetensors", digest: embedded }
     aliases: [run14_iter900]
     description: Self-play run 14 at iteration 900, alone; Fluxion's default party network.
     rollout:
@@ -162,11 +169,11 @@ policies:
           selector: HYBRID
           aiPolicy: 4
           partyPolicy: LEARNED_V1
-          partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.json"
+          partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.safetensors"
       enemy:
         default:
           enemyPolicy: LEARNED_V1
-          enemyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.json"
+          enemyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run14_iter900.safetensors"
 
   - id: run17
     name: Run 17
@@ -176,7 +183,7 @@ policies:
     versions: ["1000"]
     artifacts:
       "1000": bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc
-    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json", digest: embedded }
+    artifact: { file: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.safetensors", digest: embedded }
     aliases: [run17_iter1000]
     description: Self-play run 17 at iteration 1000, alone; Fluxion's network for gauntlets and Focused heroes.
     rollout:
@@ -185,11 +192,11 @@ policies:
           selector: HYBRID
           aiPolicy: 4
           partyPolicy: LEARNED_V1
-          partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json"
+          partyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.safetensors"
       enemy:
         default:
           enemyPolicy: LEARNED_V1
-          enemyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.json"
+          enemyLearned: "{game}/core/content/src/commonMain/resources/policies/networks/run17_iter1000.safetensors"
 
   - id: utility
     name: Utility AI

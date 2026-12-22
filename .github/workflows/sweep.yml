@@ -85,9 +85,26 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # Since GachaGameKMP 4.38.0 balance-cli fights on the game's Rust library, which its Gradle build
+      # compiles with the release game/rust/rust-toolchain.toml pins. Hosted runners ship rustup; this
+      # installs that release, so a missing toolchain fails here and not as a fight that cannot run.
+      - name: The game's Rust toolchain
+        working-directory: game/rust
+        run: |
+          rustup toolchain install
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+          cargo --version
+
+      # One more try after a minute: Maven Central answers a burst of downloads with 429 now and then.
       - name: Build balance-cli
         working-directory: game
-        run: ./gradlew :tools:balance-cli:installDist --quiet
+        run: |
+          ./gradlew :tools:balance-cli:installDist --quiet || {
+            echo "::warning::The build failed once; trying again in 60 s."
+            sleep 60
+            ./gradlew :tools:balance-cli:installDist --quiet
+          }
 
       - uses: actions/setup-node@v4
         with:

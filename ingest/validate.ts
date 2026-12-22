@@ -79,13 +79,15 @@ function checkPolicy(ref: PolicyRef, side: Side, registry: Registry, field: stri
     at('/version', `${policy.id} has no version ${ref.version}; registered: ${policy.versions.join(', ')}`);
   }
   const expected = policy.artifacts[ref.version];
+  const former = policy.formerArtifacts?.[ref.version] ?? [];
+  const known = (hash: string) => hash === expected || former.includes(hash);
   if (policy.tuning === 'learned') {
     if (ref.artifact_hash === undefined) {
       at('/artifact_hash', `${policy.id} is learned, so the run must carry the hash of the network it played`);
-    } else if (expected !== undefined && ref.artifact_hash !== expected) {
+    } else if (expected !== undefined && !known(ref.artifact_hash)) {
       at('/artifact_hash', `${policy.id} ${ref.version} was registered with artifact ${expected}, not ${ref.artifact_hash}; register a retrained network as a new version`);
     }
-  } else if (ref.artifact_hash !== undefined && expected !== undefined && ref.artifact_hash !== expected) {
+  } else if (ref.artifact_hash !== undefined && expected !== undefined && !known(ref.artifact_hash)) {
     at('/artifact_hash', `${policy.id} ${ref.version} carries artifact ${expected}, not ${ref.artifact_hash}`);
   }
   return problems;

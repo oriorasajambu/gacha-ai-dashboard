@@ -189,6 +189,10 @@ evals, no reported numbers from elsewhere.
 - A policy is registered once with every version it has. Learned versions pin their artifact hash
   (`artifacts`), and the sweep checks the game's network file against it before fighting; a new
   network is a new version, never an edit.
+- The game ships its networks as `.safetensors` (GachaGameKMP #682); a network's own `sha256` sits in
+  the header's `policy` metadata and is unchanged. When the game re-encodes the same networks, the old
+  hash moves to `former_artifacts`, so stored runs stay valid; this happened once, for Fluxion's
+  routing file.
 - Fluxion routes by game mode, so one policy pair can need several `balance-cli` arms. A run is the
   policy pair, not the arm.
 - A rollout seed is `seed_root * 1e9 + cell index * 1e6 + trial`, computed as a 64-bit integer and
