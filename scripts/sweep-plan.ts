@@ -36,7 +36,7 @@ export interface SweepOptions {
   game: GameRef;
   gameDir: string;
   /** Reads a file of the game checkout, for the learned policies' artifact check. */
-  readGame: (path: string) => Promise<string>;
+  readGame: (path: string) => Promise<Uint8Array>;
   /** Run ids already stored: a stored setup is not fought again. */
   stored: Set<string>;
 }
@@ -54,13 +54,30 @@ async function artifactHash(policy: PolicyDef, version: string, opts: SweepOptio
   if (policy.tuning !== 'learned') return undefined;
   const expected = policy.artifacts[version];
   if (!policy.artifact) throw new SweepError(`${policy.id} is learned but names no artifact file to check`);
-  const text = await opts.readGame(policy.artifact.file.replace('{game}/', ''));
-  const json = JSON.parse(text) as { sha256?: unknown };
-  const found = policy.artifact.digest === 'embedded' ? String(json.sha256) : await sha256Hex(canonicalJson(json));
+  const bytes = await opts.readGame(policy.artifact.file.replace('{game}/', ''));
+  const found = policy.artifact.digest === 'embedded' ? embeddedSha256(bytes) : await sha256Hex(canonicalJson(JSON.parse(utf8(bytes))));
   if (found !== expected) {
     throw new SweepError(`the game ships ${policy.id} with artifact ${found}, but version ${version} is registered as ${String(expected)}; register the new network as a new version`);
   }
   return expected;
+}
+
+const utf8 = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+
+/**
+ * A network's own `sha256`, the hash of its tensors: a JSON network's field, or a `.safetensors`
+ * network's, in the JSON its header's `__metadata__.policy` holds (GachaGameKMP's
+ * `LearnedSafetensors.kt`). The same network gives the same hash in either format.
+ */
+export function embeddedSha256(bytes: Uint8Array): string {
+  if (bytes[0] === 0x7b) return String((JSON.parse(utf8(bytes)) as { sha256?: unknown }).sha256);
+  if (bytes.length < 8) throw new SweepError('a network file shorter than a safetensors header');
+  const size = Number(new DataView(bytes.buffer, bytes.byteOffset, 8).getBigUint64(0, true));
+  if (8 + size > bytes.length) throw new SweepError('a safetensors header that runs past the file');
+  const header = JSON.parse(utf8(bytes.subarray(8, 8 + size))) as { __metadata__?: { policy?: string } };
+  const policy = header.__metadata__?.policy;
+  if (typeof policy !== 'string') throw new SweepError('a safetensors network with no policy metadata');
+  return String((JSON.parse(policy) as { sha256?: unknown }).sha256);
 }
 
 function substitute(value: unknown, gameDir: string, version: string): unknown {

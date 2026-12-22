@@ -48,7 +48,7 @@ async function main(): Promise<void> {
     try {
       plan = await planSweep({
         registry, cellSet: id, party: list('party'), enemies: list('enemies'), game, gameDir,
-        readGame: async (p) => readFileSync(join(gameDir, p), 'utf8'), stored,
+        readGame: async (p) => readFileSync(join(gameDir, p)), stored,
       });
     } catch (e) {
       if (e instanceof SweepError) fail(`${id}: ${e.message}`);

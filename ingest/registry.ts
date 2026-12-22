@@ -32,9 +32,16 @@ export interface PolicyDef {
   /** For a learned policy: the artifact hash each version must carry. */
   artifacts: Record<string, string>;
   /**
+   * Hashes a version also answers to: what the game shipped the same networks as before it changed
+   * their file format (GachaGameKMP #682, safetensors). Stored runs that carry one stay valid; the
+   * sweep checks the checkout against `artifacts` alone.
+   */
+  formerArtifacts?: Record<string, string[]>;
+  /**
    * For a learned policy: the game file its newest version is read from, so the sweep can check the
-   * checkout still ships that version. `embedded` reads a network's own `sha256` field; `canonical`
-   * hashes the file's canonical JSON (a routing file, which carries none).
+   * checkout still ships that version. `embedded` reads a network's own `sha256`: the field of a
+   * JSON network, or the `policy` metadata of a `.safetensors` one; `canonical` hashes the file's
+   * canonical JSON (a routing file).
    */
   artifact?: { file: string; digest: 'embedded' | 'canonical' };
   aliases: string[];
@@ -184,6 +191,14 @@ export function parsePolicies(text: string): Map<string, PolicyDef> {
       if (typeof hash !== 'string' || !SHA256.test(hash)) fail(where, `artifact for version ${v} must be a SHA-256`);
       if (versions !== 'any' && !versions.includes(v)) fail(where, `artifact names version ${v}, which it does not list`);
     }
+    const formerRaw = raw.former_artifacts === undefined ? {} : record(raw.former_artifacts, `${where}.former_artifacts`);
+    const formerArtifacts: Record<string, string[]> = {};
+    for (const [v, hashes] of Object.entries(formerRaw)) {
+      const list = strList(hashes, `${where}.former_artifacts.${v}`);
+      if (list.some((h) => !SHA256.test(h))) fail(where, `former artifacts for version ${v} must be SHA-256s`);
+      if (!(v in artifacts)) fail(where, `former artifacts name version ${v}, which has no artifact`);
+      formerArtifacts[v] = list;
+    }
     if (tuning === 'learned' && versions !== 'any') {
       const missing = versions.filter((v) => !(v in artifacts));
       if (missing.length) fail(where, `a learned policy needs an artifact hash for version ${missing.join(', ')}`);
@@ -211,6 +226,7 @@ export function parsePolicies(text: string): Map<string, PolicyDef> {
       versions,
       ...(latest !== undefined ? { latest } : {}),
       artifacts: artifacts as Record<string, string>,
+      ...(Object.keys(formerArtifacts).length ? { formerArtifacts } : {}),
       aliases: strList(raw.aliases, `${where}.aliases`),
       description: typeof raw.description === 'string' ? raw.description.trim() : '',
       ...(rollout ? { rollout } : {}),
