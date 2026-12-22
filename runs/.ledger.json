@@ -1,0 +1,78 @@
+{
+  "49374377728/1": {
+    "ingested_at": "2026-12-14T19:40:24.339Z",
+    "run_ids": [
+      "axion-ladder-badace0abc0b",
+      "axion-ladder-51927a8d7c49",
+      "dexis-ladder-0184e18799d9",
+      "dexis-ladder-71311124355b",
+      "echelon-ladder-2789e3745e42",
+      "echelon-ladder-f29b50dd6141",
+      "fluxion-ladder-df84a3bf3955",
+      "fluxion-ladder-aa44b61d6dc6",
+      "run14-ladder-1de845cf33c4",
+      "run14-ladder-5f59824b2d14",
+      "run17-ladder-0698f039a1a4",
+      "run17-ladder-b3f7c775db19",
+      "utility-ladder-b6a895da83c4",
+      "utility-ladder-4563823b6b85"
+    ]
+  },
+  "49703313708/1": {
+    "ingested_at": "2026-12-16T02:41:00.433Z",
+    "run_ids": [
+      "axion-ladder-75da0afc1df5",
+      "axion-ladder-b9a865886934",
+      "dexis-ladder-240e14224ff3",
+      "dexis-ladder-09defd0ca221",
+      "echelon-ladder-0468bc143b8a",
+      "echelon-ladder-f79bab29973b",
+      "fluxion-ladder-3168035abe7c",
+      "fluxion-ladder-220c44409b8a",
+      "run14-ladder-49fa7ad23c04",
+      "run14-ladder-ee984537f4d8",
+      "run17-ladder-53e134926942",
+      "run17-ladder-0c08d17a325c",
+      "utility-ladder-643fa8a185ac",
+      "utility-ladder-7d4ec547d1c2"
+    ]
+  },
+  "50848171898/1": {
+    "ingested_at": "2026-12-21T16:40:41.252Z",
+    "run_ids": [
+      "axion-ladder-32a343179735",
+      "axion-ladder-beb1b9bd7de8",
+      "dexis-ladder-ec8ed8e6fbc0",
+      "dexis-ladder-b1bf3289f315",
+      "echelon-ladder-026397121fa4",
+      "echelon-ladder-1e1399e7df89",
+      "fluxion-ladder-52d7d98135e4",
+      "fluxion-ladder-fe92a0f9685a",
+      "run14-ladder-9faa54cf6a7d",
+      "run14-ladder-a49df8a3b495",
+      "run17-ladder-e27ea30985c2",
+      "run17-ladder-f17f955513b7",
+      "utility-ladder-01a53294690d",
+      "utility-ladder-0007a344049b"
+    ]
+  },
+  "50941140577/1": {
+    "ingested_at": "2026-12-22T01:12:42.585Z",
+    "run_ids": [
+      "axion-ladder-13783c9612c1",
+      "axion-ladder-e12f2c2099c5",
+      "dexis-ladder-67039b133d5f",
+      "dexis-ladder-9352c873af36",
+      "echelon-ladder-39b3534716a4",
+      "echelon-ladder-c1ddd62000a8",
+      "fluxion-ladder-32a6d4caadaa",
+      "fluxion-ladder-4cbefd942e78",
+      "run14-ladder-a6be19a6cbc7",
+      "run14-ladder-23a3a1f083cb",
+      "run17-ladder-21fe2aa2401c",
+      "run17-ladder-43401ab0696e",
+      "utility-ladder-935bd983dca9",
+      "utility-ladder-473cd7b05916"
+    ]
+  }
+}

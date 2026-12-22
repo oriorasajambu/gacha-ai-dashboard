@@ -1,0 +1,4294 @@
+{
+  "schema": "gacha-ai-bench/index/v1",
+  "generated_at": "2026-12-22T01:12:42.585Z",
+  "runs": [
+    {
+      "run_id": "axion-ladder-13783c9612c1",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/axion-ladder-13783c9612c1.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 1073394.967894737,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 1073394.967894737,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "axion-ladder-32a343179735",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/axion-ladder-32a343179735.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2875936.1384210526,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2875936.1384210526,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "axion-ladder-51927a8d7c49",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/axion-ladder-51927a8d7c49.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 1946417.032368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 1946417.032368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "axion-ladder-75da0afc1df5",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/axion-ladder-75da0afc1df5.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2338551.1036842107,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2338551.1036842107,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "axion-ladder-b9a865886934",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/axion-ladder-b9a865886934.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 1587993.0910526316,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 1587993.0910526316,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "axion-ladder-badace0abc0b",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/axion-ladder-badace0abc0b.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 3289714.5115789473,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 3289714.5115789473,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "axion-ladder-beb1b9bd7de8",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/axion-ladder-beb1b9bd7de8.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 1480519.4534210525,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 1480519.4534210525,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "axion-ladder-e12f2c2099c5",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/axion-ladder-e12f2c2099c5.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 763546.4813157895,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 763546.4813157895,
+            "per_action_ns": null,
+            "ratio_per_fight": 1,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "dexis-ladder-0184e18799d9",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/dexis-ladder-0184e18799d9.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2200971.064210526,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.6690462216291643,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2200971.064210526,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.6690462216291643,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "dexis-ladder-09defd0ca221",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/dexis-ladder-09defd0ca221.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 660121.3660526315,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.41569536402394386,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 660121.3660526315,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.41569536402394386,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "dexis-ladder-240e14224ff3",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/dexis-ladder-240e14224ff3.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 1479072.0815789474,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.6324737052993116,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 1479072.0815789474,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.6324737052993116,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "dexis-ladder-67039b133d5f",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/dexis-ladder-67039b133d5f.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 1119829.0234210526,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.0432590583290953,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 1119829.0234210526,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.0432590583290953,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "dexis-ladder-71311124355b",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/dexis-ladder-71311124355b.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 1103267.1355263158,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.5668195033126321,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 1103267.1355263158,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.5668195033126321,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "dexis-ladder-9352c873af36",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/dexis-ladder-9352c873af36.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 969788.0713157895,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.2701100653945676,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 969788.0713157895,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.2701100653945676,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "dexis-ladder-b1bf3289f315",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/dexis-ladder-b1bf3289f315.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 804024.2115789474,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.5430689949538183,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 804024.2115789474,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.5430689949538183,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "dexis-ladder-ec8ed8e6fbc0",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/dexis-ladder-ec8ed8e6fbc0.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "dexis",
+        "version": "4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 1951875.0855263157,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.6786920820147052,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 1951875.0855263157,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.6786920820147052,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "echelon-ladder-026397121fa4",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/echelon-ladder-026397121fa4.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 4803431.707631579,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.6702150105004627,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 4803431.707631579,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.6702150105004627,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "echelon-ladder-0468bc143b8a",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/echelon-ladder-0468bc143b8a.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 4089673.897631579,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.748806725321763,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 4089673.897631579,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.748806725321763,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "echelon-ladder-1e1399e7df89",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/echelon-ladder-1e1399e7df89.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2932572.1371052633,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.9807724446503805,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2932572.1371052633,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.9807724446503805,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "echelon-ladder-2789e3745e42",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/echelon-ladder-2789e3745e42.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 9500533.909210525,
+            "per_action_ns": null,
+            "ratio_per_fight": 2.8879508771266,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 9500533.909210525,
+            "per_action_ns": null,
+            "ratio_per_fight": 2.8879508771266,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "echelon-ladder-39b3534716a4",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/echelon-ladder-39b3534716a4.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 3916228.821842105,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.64845088618503,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 3916228.821842105,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.64845088618503,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "echelon-ladder-c1ddd62000a8",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/echelon-ladder-c1ddd62000a8.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 3743734.9984210525,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.903087225246093,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 3743734.9984210525,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.903087225246093,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "echelon-ladder-f29b50dd6141",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/echelon-ladder-f29b50dd6141.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 8151261.049473684,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.187828668738653,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 8151261.049473684,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.187828668738653,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "echelon-ladder-f79bab29973b",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/echelon-ladder-f79bab29973b.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "echelon",
+        "version": "5",
+        "artifact_hash": "fca587a31345271f9b052c75a73edabadebf1cda0c2ccd7319782c38aafb02c1"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2647844.331578947,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.6674155237185402,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2647844.331578947,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.6674155237185402,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "fluxion-ladder-220c44409b8a",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/fluxion-ladder-220c44409b8a.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2491701.130526316,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.5690881431194668,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2491701.130526316,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.5690881431194668,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "fluxion-ladder-3168035abe7c",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/fluxion-ladder-3168035abe7c.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2578875.678157895,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.102766441193041,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2578875.678157895,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.102766441193041,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "fluxion-ladder-32a6d4caadaa",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/fluxion-ladder-32a6d4caadaa.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "fc3bdbd451dbc674c826c6062945b49b2a27edc554ce8bc9b7d508766eff4a16"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 3990212.025526316,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.71737537893658,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 3990212.025526316,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.71737537893658,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "fluxion-ladder-4cbefd942e78",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/fluxion-ladder-4cbefd942e78.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "fc3bdbd451dbc674c826c6062945b49b2a27edc554ce8bc9b7d508766eff4a16"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 3736804.9131578947,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.894011045297997,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 3736804.9131578947,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.894011045297997,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "fluxion-ladder-52d7d98135e4",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/fluxion-ladder-52d7d98135e4.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2855363.381842105,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.992846587827836,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2855363.381842105,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.992846587827836,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "fluxion-ladder-aa44b61d6dc6",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/fluxion-ladder-aa44b61d6dc6.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 8091197.354736842,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.156970073823998,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 8091197.354736842,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.156970073823998,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "fluxion-ladder-df84a3bf3955",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/fluxion-ladder-df84a3bf3955.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 8165973.830789474,
+            "per_action_ns": null,
+            "ratio_per_fight": 2.482274313484453,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 8165973.830789474,
+            "per_action_ns": null,
+            "ratio_per_fight": 2.482274313484453,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "fluxion-ladder-fe92a0f9685a",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/fluxion-ladder-fe92a0f9685a.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "fluxion",
+        "version": "6",
+        "artifact_hash": "d46f14bfe56c86e90feebed78d6687eb38c7862c27ff21c9e6403152686acbb2"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2767641.142368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.8693716830084213,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2767641.142368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.8693716830084213,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "run14-ladder-1de845cf33c4",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run14-ladder-1de845cf33c4.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 8161945.9031578945,
+            "per_action_ns": null,
+            "ratio_per_fight": 2.4810499131246644,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 8161945.9031578945,
+            "per_action_ns": null,
+            "ratio_per_fight": 2.4810499131246644,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "run14-ladder-23a3a1f083cb",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run14-ladder-23a3a1f083cb.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 3760131.33,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.924561139382522,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 3760131.33,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.924561139382522,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "run14-ladder-49fa7ad23c04",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run14-ladder-49fa7ad23c04.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2574923.9671052634,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.1010766294773995,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2574923.9671052634,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.1010766294773995,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "run14-ladder-5f59824b2d14",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run14-ladder-5f59824b2d14.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 8023299.283421053,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.122086454236488,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 8023299.283421053,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.122086454236488,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "run14-ladder-9faa54cf6a7d",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run14-ladder-9faa54cf6a7d.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2812619.6094736843,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.9779840281912066,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2812619.6094736843,
+            "per_action_ns": null,
+            "ratio_per_fight": 0.9779840281912066,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "run14-ladder-a49df8a3b495",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run14-ladder-a49df8a3b495.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2764151.8173684212,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.867014858184582,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2764151.8173684212,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.867014858184582,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "run14-ladder-a6be19a6cbc7",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run14-ladder-a6be19a6cbc7.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 3956027.197368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.6855279889446724,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 3956027.197368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.6855279889446724,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "run14-ladder-ee984537f4d8",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run14-ladder-ee984537f4d8.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "run14",
+        "version": "900",
+        "artifact_hash": "325d3dcd1dc375b8e6d85bd10091219788f955670a1abdf054394db81c8f5315"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2529428.2407894735,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.592845872593056,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2529428.2407894735,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.592845872593056,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "run17-ladder-0698f039a1a4",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run17-ladder-0698f039a1a4.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 8442309.57131579,
+            "per_action_ns": null,
+            "ratio_per_fight": 2.56627422884297,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 8442309.57131579,
+            "per_action_ns": null,
+            "ratio_per_fight": 2.56627422884297,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "run17-ladder-0c08d17a325c",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run17-ladder-0c08d17a325c.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2679739.437631579,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.6875006904817593,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2679739.437631579,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.6875006904817593,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "run17-ladder-21fe2aa2401c",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run17-ladder-21fe2aa2401c.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 4101583.635526316,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.8211317904450435,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 4101583.635526316,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.8211317904450435,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "run17-ladder-43401ab0696e",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run17-ladder-43401ab0696e.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 3817028.73,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.999078410291754,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 3817028.73,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.999078410291754,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "run17-ladder-53e134926942",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run17-ladder-53e134926942.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2672552.5763157895,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.1428241068178433,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2672552.5763157895,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.1428241068178433,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "run17-ladder-b3f7c775db19",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run17-ladder-b3f7c775db19.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 8226049.902368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.226252527372757,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 8226049.902368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.226252527372757,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "run17-ladder-e27ea30985c2",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run17-ladder-e27ea30985c2.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 3059149.845263158,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.063705763279811,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 3059149.845263158,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.063705763279811,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "run17-ladder-f17f955513b7",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/run17-ladder-f17f955513b7.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "run17",
+        "version": "1000",
+        "artifact_hash": "bb153e882e6ae60a692e93b6e6afabc44296c2a8564a03617576365e6b7cdebc"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 2855076.022631579,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.9284285768986849,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 2855076.022631579,
+            "per_action_ns": null,
+            "ratio_per_fight": 1.9284285768986849,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "utility-ladder-0007a344049b",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/utility-ladder-0007a344049b.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 6388891.475,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.315303969993179,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 6388891.475,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.315303969993179,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "utility-ladder-01a53294690d",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/utility-ladder-01a53294690d.parquet",
+      "created_at": "2026-12-21T16:40:40.880Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "ccf4f5afafe0a0ec19526410ad9dab45045e8dd3",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50848171898",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 10870798.545789473,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.7799165289385606,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 10870798.545789473,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.7799165289385606,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-21T16:40:41.252Z"
+    },
+    {
+      "run_id": "utility-ladder-4563823b6b85",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/utility-ladder-4563823b6b85.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 8450194.34131579,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.341409986036498,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 8450194.34131579,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.341409986036498,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    },
+    {
+      "run_id": "utility-ladder-473cd7b05916",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/utility-ladder-473cd7b05916.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 30714881.18473684,
+            "per_action_ns": null,
+            "ratio_per_fight": 40.226603011524716,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 30714881.18473684,
+            "per_action_ns": null,
+            "ratio_per_fight": 40.226603011524716,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "utility-ladder-643fa8a185ac",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/utility-ladder-643fa8a185ac.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 9255694.62368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.957875715909121,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 9255694.62368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.957875715909121,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "utility-ladder-7d4ec547d1c2",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/utility-ladder-7d4ec547d1c2.parquet",
+      "created_at": "2026-12-16T02:41:00.095Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "axion",
+        "version": "1"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "376fe8111bc3f3b572a9561a17268a3a34ad77dd",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49703313708",
+        "workflow_attempt": 1,
+        "machine": "c0948727ed9c"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "c0948727ed9c",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 6134919.989736842,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.8633165498662168,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 6134919.989736842,
+            "per_action_ns": null,
+            "ratio_per_fight": 3.8633165498662168,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-16T02:41:00.433Z"
+    },
+    {
+      "run_id": "utility-ladder-935bd983dca9",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/utility-ladder-935bd983dca9.parquet",
+      "created_at": "2026-12-22T01:12:42.018Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "3534222be0c11e1734c26871c98e0fc2408f8407",
+        "data_hash": "70717907d18ffb69623f6cef060265fcd45ef73a36a4f004a8cc0c78a87022e7",
+        "content_version": 186,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "50941140577",
+        "workflow_attempt": 1,
+        "machine": "4d0b83d1f5a3"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "4d0b83d1f5a3",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 30283027.50368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 28.21238072606088,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 30283027.50368421,
+            "per_action_ns": null,
+            "ratio_per_fight": 28.21238072606088,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-22T01:12:42.585Z"
+    },
+    {
+      "run_id": "utility-ladder-b6a895da83c4",
+      "source": "rollout",
+      "rows": "fights",
+      "file": "runs/ladder/a2ac19befe5b1dda/utility-ladder-b6a895da83c4.parquet",
+      "created_at": "2026-12-14T19:40:23.862Z",
+      "party_policy": {
+        "id": "utility",
+        "version": "bundled-4"
+      },
+      "enemy_policy": {
+        "id": "hybrid",
+        "version": "4"
+      },
+      "cell_set": {
+        "id": "ladder",
+        "version": "a2ac19befe5b1dda",
+        "split": "holdout"
+      },
+      "seed_root": "2026121401",
+      "game": {
+        "commit": "e541bc08803e8489130e56b147416ac6e63b0a8f",
+        "data_hash": "53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34",
+        "content_version": 182,
+        "dirty": false
+      },
+      "command": [
+        "rollout",
+        "--jobs",
+        "sweep-work/ladder.jobs.jsonl",
+        "--out",
+        "sweep-out/ladder.rollout.jsonl",
+        "--timing"
+      ],
+      "origin": {
+        "kind": "ci",
+        "workflow_run_id": "49374377728",
+        "workflow_attempt": 1,
+        "machine": "247f67f025ed"
+      },
+      "coverage": {
+        "cells_expected": 19,
+        "cells_present": 19,
+        "fights_expected": 3800,
+        "fights_present": 3800,
+        "share": 1
+      },
+      "error_rate": 0,
+      "speed": {
+        "method": "rollout-timing",
+        "machine": "247f67f025ed",
+        "baseline_policy": {
+          "id": "axion",
+          "version": "1"
+        },
+        "rows": [
+          {
+            "family": "VICTORY",
+            "fights": 3800,
+            "per_fight_ns": 14745545.732894737,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.482317745504729,
+            "ratio_per_action": null
+          },
+          {
+            "family": "pooled",
+            "fights": 3800,
+            "per_fight_ns": 14745545.732894737,
+            "per_action_ns": null,
+            "ratio_per_fight": 4.482317745504729,
+            "ratio_per_action": null
+          }
+        ]
+      },
+      "ingested_at": "2026-12-14T19:40:24.339Z"
+    }
+  ]
+}
