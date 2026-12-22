@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       kotlin_ref:
-        description: GachaGameKMP commit on the Kotlin engine (default: 4.37.1's last commit, before the Rust engine)
+        description: "GachaGameKMP commit on the Kotlin engine (default 4.37.1's last commit, before the Rust engine)"
         default: ccf4f5afafe0a0ec19526410ad9dab45045e8dd3
         required: true
       rust_ref:
