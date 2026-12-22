@@ -43,5 +43,5 @@ export const SITE_NAME = 'Battle AI benchmark';
 export const pageTitle = (page: Page): string => (page === 'leaderboard' ? `${SITE_NAME} · GachaGameKMP` : `${PAGE_NAMES[page]} · ${SITE_NAME}`);
 
 /** Leaderboard columns: the core ones show by default, the rest behind "More columns". */
-export const CORE_COLUMNS = ['Policy', 'Rating', 'Win rate', 'Fights', 'Errors', 'Speed'] as const;
+export const CORE_COLUMNS = ['Policy', 'Rating', 'Win rate', 'Fights', 'Errors', 'Speed', 'Time per fight'] as const;
 export const isCoreColumn = (label: string): boolean => (CORE_COLUMNS as readonly string[]).includes(label);

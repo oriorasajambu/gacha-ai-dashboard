@@ -8,7 +8,7 @@ import { cellRateChart, heatChart, roundsChart, survivorsChart } from '../compon
 import { medianRounds, outcomesPresent, roundBins, roundLimit, roundsBySurvivors, survivorCounts, type FightShape } from '../model/fights.ts';
 import { policyName, type Catalog } from '../model/catalog.ts';
 import { cellSetKey, type LeaderRow } from '../model/leaderboard.ts';
-import { base, count, fixed, pct, points, ratio, shortHash } from '../model/format.ts';
+import { base, count, duration, fixed, pct, points, ratio, shortHash } from '../model/format.ts';
 
 export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; index: RunIndex; catalog: Catalog; onClose: () => void }) {
   const g = row.group;
@@ -73,6 +73,18 @@ export function RunDetail({ row, index, catalog, onClose }: { row: LeaderRow; in
             ? `${ratio(g.speed.ratio_per_fight)} per fight${g.speed.ratio_per_action != null ? `, ${ratio(g.speed.ratio_per_action)} per action` : ''} against ${g.speed.baseline ? `${policyName(catalog, g.speed.baseline.id)} ${g.speed.baseline.version}` : 'the rules'} on ${g.speed.machine}`
             : 'not timed'}
         </dd>
+        {g.speed?.per_fight_ns != null && (
+          <>
+            <dt>Time per fight</dt>
+            <dd>
+              {duration(g.speed.per_fight_ns)}
+              {g.speed.per_fight_low_ns != null && g.speed.per_fight_high_ns != null
+                ? ` (95% range ${duration(g.speed.per_fight_low_ns, g.speed.per_fight_ns)}-${duration(g.speed.per_fight_high_ns, g.speed.per_fight_ns)}${g.speed.timed ? `, ${count(g.speed.timed.fights)} fights in ${count(g.speed.timed.parts)} timed parts` : ''})`
+                : ', no range: timed as one total per cell'}
+              {' '}on {g.speed.machine}
+            </dd>
+          </>
+        )}
         <dt>Previous version</dt>
         <dd>
           {g.regression ? (

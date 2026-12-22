@@ -5,8 +5,9 @@
 // commit), its newest run is the one summarized.
 
 import { shortHash } from '../ingest/hash.ts';
-import type { IndexEntry, PolicyRef } from '../ingest/types.ts';
+import type { IndexEntry, PolicyRef, SpeedReport, SpeedRow } from '../ingest/types.ts';
 import type { Regression } from './regression.ts';
+import { timePerFight } from './speed.ts';
 import { bootstrapWinRate, cellMean, RESAMPLES, type CellTally, type Interval } from './winrate.ts';
 
 export const SUMMARIES_PATH = 'runs/summaries.json';
@@ -14,6 +15,23 @@ export const SUMMARIES_PATH = 'runs/summaries.json';
 export interface FamilySummary extends Interval {
   cells: number;
   fights: number;
+}
+
+export interface GroupSpeed {
+  machine: string;
+  ratio_per_fight: number | null;
+  ratio_per_action: number | null;
+  baseline: PolicyRef | null;
+  /**
+   * Time per fight in nanoseconds on `machine`, and its 95% range from the run's timed parts
+   * (stats/speed.ts, seeded `<group id>/time`); the range is null for a run timed as one job per cell.
+   * Missing from summaries written before it was added.
+   */
+  per_fight_ns?: number | null;
+  per_fight_low_ns?: number | null;
+  per_fight_high_ns?: number | null;
+  /** How many fights, cells and timed parts the time rests on; null when the run kept no parts. */
+  timed?: { fights: number; cells: number; parts: number } | null;
 }
 
 export interface GroupSummary {
@@ -40,7 +58,7 @@ export interface GroupSummary {
   /** Errors as a share of fights; null for a count run, which keeps no outcomes. */
   error_rate: number | null;
   /** Pooled speed against the rules policy on the same machine; null when the run was not timed. */
-  speed: { machine: string; ratio_per_fight: number | null; ratio_per_action: number | null; baseline: PolicyRef | null } | null;
+  speed: GroupSpeed | null;
   resamples: number;
   /**
    * Against the previous group of the same party policy under the same comparability key; null for the
@@ -170,12 +188,25 @@ export async function summarize(entry: IndexEntry, rows: readonly Row[], runsInG
     mean_hp: measure((a) => a.hp),
     mean_survivors: measure((a) => a.survivors),
     error_rate: entry.rows === 'fights' && fights > 0 ? errors / fights : null,
-    speed: entry.speed && pooled
-      ? { machine: entry.speed.machine, ratio_per_fight: pooled.ratio_per_fight ?? null, ratio_per_action: pooled.ratio_per_action ?? null, baseline: entry.speed.baseline_policy ?? null }
-      : null,
+    speed: entry.speed && pooled ? groupSpeed(entry.speed, pooled, group_id) : null,
     resamples: RESAMPLES,
     outcomes: entry.rows === 'fights' ? outcomeShares(group_id, cells) : null,
     scores: Object.fromEntries([...cells].sort(([x], [y]) => x.localeCompare(y)).map(([id, a]) => [id, [a.successes, a.draws, a.fights - a.successes - a.draws]])),
+  };
+}
+
+function groupSpeed(speed: SpeedReport, pooled: SpeedRow, group_id: string): GroupSpeed {
+  const time = speed.cells?.length ? timePerFight(speed.cells, `${group_id}/time`) : null;
+  return {
+    machine: speed.machine,
+    ratio_per_fight: pooled.ratio_per_fight ?? null,
+    ratio_per_action: pooled.ratio_per_action ?? null,
+    baseline: speed.baseline_policy ?? null,
+    // The pooled row is the time over every fight; the parts give the same total, and only add its range.
+    per_fight_ns: pooled.per_fight_ns,
+    per_fight_low_ns: time?.low_ns ?? null,
+    per_fight_high_ns: time?.high_ns ?? null,
+    timed: time ? { fights: time.fights, cells: time.cells, parts: time.parts } : null,
   };
 }
 

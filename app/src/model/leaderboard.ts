@@ -80,7 +80,7 @@ export function enemyOptions(groups: readonly GroupSummary[], cellSet: string, c
   return [...byId.values()].sort((a, b) => b.groups - a.groups || a.name.localeCompare(b.name));
 }
 
-export type SortKey = 'rating' | 'win_rate' | 'policy' | 'cells' | 'fights' | 'error_rate' | 'mean_rounds' | 'mean_survivors' | 'speed';
+export type SortKey = 'rating' | 'win_rate' | 'policy' | 'cells' | 'fights' | 'error_rate' | 'mean_rounds' | 'mean_survivors' | 'speed' | 'time';
 
 export interface Filters {
   cellSet: string;
@@ -149,6 +149,7 @@ function rowValue(r: LeaderRow, key: SortKey): number | string | null {
     case 'mean_rounds': return r.group.mean_rounds;
     case 'mean_survivors': return r.group.mean_survivors;
     case 'speed': return r.group.speed?.ratio_per_fight ?? r.group.speed?.ratio_per_action ?? null;
+    case 'time': return r.group.speed?.per_fight_ns ?? null;
   }
 }
 
@@ -233,6 +234,13 @@ export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filt
   if (shownHashes.size > 1) {
     warnings.push(
       `These rows were fought on ${shownHashes.size} versions of the game data. Pick one under Game data to compare like with like.`,
+    );
+  }
+  // A time per fight is that machine's; Speed, the ratio to Axion on the same machine, is what travels.
+  const machines = new Set(shown.filter((g) => g.speed?.per_fight_ns != null).map((g) => g.speed!.machine));
+  if (machines.size > 1) {
+    warnings.push(
+      `These rows were timed on ${machines.size} different machines, so their times per fight are not comparable with each other. Speed compares each with Axion on its own machine.`,
     );
   }
   const partial = shown.filter((g) => g.coverage < 1).length;

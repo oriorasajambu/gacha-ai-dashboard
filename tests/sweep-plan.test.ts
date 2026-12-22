@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Registry } from '../ingest/registry.ts';
 import { rolloutSeed } from '../ingest/seeds.ts';
 import type { GameRef } from '../ingest/types.ts';
-import { embeddedSha256, planSweep, stringifyJobLine, SweepError, type SweepOptions } from '../scripts/sweep-plan.ts';
+import { embeddedSha256, partStarts, planSweep, stringifyJobLine, SweepError, type SweepOptions } from '../scripts/sweep-plan.ts';
 import { rolloutRuns, testRegistry } from './helpers.ts';
 
 const GAME: GameRef = { commit: null, data_hash: '53b24f56bc0289e0d8e6d4b8815a566ddb51a2d7e03b82bb26fa25e79ba94a34', content_version: 182 };
@@ -70,9 +70,10 @@ describe('planning a sweep', () => {
     expect(fluxion.aiPolicy).toBe(4);
     expect(fluxion.enemySelector).toBe('HYBRID');
     const jobs = plan.lines.filter((l) => (l as { type: string }).type === 'job') as { id: string; seeds: string[]; args: string[] }[];
-    expect(jobs).toHaveLength(9);
-    expect(jobs[1]!.id).toBe('axion.1~hybrid.4/stage_5_4_rec#0');
-    expect(jobs[1]!.seeds).toEqual([0, 1, 2, 3].map((t) => rolloutSeed('7', 1, t)));
+    // Four trials a cell, so each trial is its own timed part.
+    expect(jobs).toHaveLength(9 * 4);
+    expect(jobs.slice(4, 8).map((j) => j.id)).toEqual([0, 1, 2, 3].map((t) => `axion.1~hybrid.4/stage_5_4_rec#${t}`));
+    expect(jobs.slice(4, 8).flatMap((j) => j.seeds)).toEqual([0, 1, 2, 3].map((t) => rolloutSeed('7', 1, t)));
     expect(plan.plan.arms['fluxion.6~hybrid.4']!.party.id).toBe('fluxion');
   });
 
@@ -121,6 +122,16 @@ describe('planning a sweep', () => {
     await expect(planSweep(await options({ party: ['hybrid@4'] }))).rejects.toThrow(/never plays the party side/);
     await expect(planSweep(await options({ party: ['utility'] }))).rejects.toThrow(/name the version/);
     await expect(planSweep(await options({ cellSet: 'hero-reference-300' }))).rejects.toThrow(/npm run stamp/);
+  });
+});
+
+describe('timed parts', () => {
+  it('cuts a cell into eight parts that cover every trial once', () => {
+    expect(partStarts(200)).toEqual([0, 25, 50, 75, 100, 125, 150, 175]);
+    // An uneven count leaves a shorter last part, never a missing trial.
+    expect(partStarts(30)).toEqual([0, 4, 8, 12, 16, 20, 24, 28]);
+    expect(partStarts(4)).toEqual([0, 1, 2, 3]);
+    expect(partStarts(1)).toEqual([0]);
   });
 });
 

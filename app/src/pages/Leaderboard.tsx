@@ -11,11 +11,12 @@ import { Skeleton } from '../components/Skeleton.tsx';
 import type { IndexEntry, RunIndex } from '../../../ingest/types.ts';
 import { enemyShift } from '../model/enemies.ts';
 import { useWidth } from '../components/useWidth.ts';
+import { withIndexTimes } from '../model/speed.ts';
 import { RunDetail } from './RunDetail.tsx';
 import type { Site } from '../data/site.ts';
 import { TUNING_LABELS, type Catalog } from '../model/catalog.ts';
 import { board, type Filters, type LeaderRow, type SortKey } from '../model/leaderboard.ts';
-import { base, count, fixed, pct, ratio, shortHash } from '../model/format.ts';
+import { base, count, duration, fixed, pct, ratio, shortHash } from '../model/format.ts';
 import { boardAnchors, elo, statusText } from '../model/ratings.ts';
 import { MIN_ANCHOR_FIGHTS } from '../../../stats/ratings.ts';
 import type { GroupSummary } from '../../../stats/summary.ts';
@@ -30,7 +31,8 @@ const COLUMNS: { key: SortKey | null; label: string; title?: string }[] = [
   { key: 'error_rate', label: 'Errors', title: 'Fights that could not be fought; each also counts as a failure' },
   { key: 'mean_rounds', label: 'Rounds', title: 'Mean rounds per fight, averaged over cells' },
   { key: 'mean_survivors', label: 'Survivors', title: 'Mean heroes alive at the end, averaged over cells' },
-  { key: 'speed', label: 'Speed', title: 'Time per fight as a multiple of Axion’s rules on the same machine' },
+  { key: 'speed', label: 'Speed', title: 'Time per fight as a multiple of Axion’s rules on the same machine: higher is slower' },
+  { key: 'time', label: 'Time per fight', title: 'Time to fight one fight on the machine that ran the sweep, with its 95% range. Compare times only between rows timed on the same machine' },
   { key: null, label: 'Game data' },
 ];
 
@@ -107,7 +109,7 @@ export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = p
   const [allColumns, setAllColumns] = useState(readAllColumns);
   const [selected, setSelected] = useState<string | null>(null);
   const width = useWidth();
-  const groups = site.summaries?.groups ?? [];
+  const groups = useMemo(() => withIndexTimes(site.summaries?.groups ?? [], site.index), [site.summaries, site.index]);
   const view = useMemo(() => board(groups, catalog, filters, site.ratings), [groups, catalog, filters, site.ratings]);
   const anchors = boardAnchors(catalog, filters.cellSet.split('@')[0]!);
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
@@ -494,8 +496,25 @@ function BoardRow({ row: r, show, selected, onSelect }: { row: LeaderRow; show: 
           {speed === null ? <span className="muted">–</span> : ratio(speed)}
         </td>
       )}
+      {show('Time per fight') && <TimeCell speed={g.speed} />}
       {show('Game data') && <td className="muted" title={g.data_hash}>{g.content_version ?? shortHash(g.data_hash)}</td>}
     </tr>
+  );
+}
+
+function TimeCell({ speed }: { speed: GroupSummary['speed'] }) {
+  const ns = speed?.per_fight_ns ?? null;
+  if (ns === null) return <td className="num"><span className="muted" title="Not timed">–</span></td>;
+  const low = speed!.per_fight_low_ns ?? null;
+  const high = speed!.per_fight_high_ns ?? null;
+  const t = speed!.timed;
+  const note = low === null || high === null
+    ? `Timed on machine ${speed!.machine} as one total per cell, so it has no range. A sweep from now on times each cell in parts.`
+    : `95% range from redrawing each cell's timed parts: ${count(t?.fights)} fights on ${count(t?.cells)} cells in ${count(t?.parts)} parts, timed on machine ${speed!.machine}`;
+  return (
+    <td className="num" title={note}>
+      {duration(ns)}{low !== null && high !== null && <> <span className="muted">({duration(low, ns)}-{duration(high, ns)})</span></>}
+    </td>
   );
 }
 
