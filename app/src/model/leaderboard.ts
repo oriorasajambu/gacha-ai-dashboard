@@ -119,6 +119,11 @@ export interface LeaderRow {
   fights: number;
   /** The party policy's rating in this row's scope (cell set version and game data); null before any. */
   rating: PlayerRating | null;
+  /**
+   * False when the row was timed on another machine than the board's newest timed row: a time is that
+   * machine's, so the board shows only the times it can set side by side.
+   */
+  timeShown: boolean;
 }
 
 export interface DataHashOption {
@@ -149,8 +154,26 @@ function rowValue(r: LeaderRow, key: SortKey): number | string | null {
     case 'mean_rounds': return r.group.mean_rounds;
     case 'mean_survivors': return r.group.mean_survivors;
     case 'speed': return r.group.speed?.ratio_per_fight ?? r.group.speed?.ratio_per_action ?? null;
-    case 'time': return r.group.speed?.per_fight_ns ?? null;
+    case 'time': return r.timeShown ? (r.group.speed?.per_fight_ns ?? null) : null;
   }
+}
+
+/**
+ * Keeps the times of the rows timed on the same machine as the newest timed row and hides the rest, so
+ * every time on the board compares with every other. Returns how many it hid.
+ */
+export function keepOneMachine(rows: LeaderRow[]): number {
+  const timed = rows.filter((r) => r.timeShown);
+  if (timed.length === 0) return 0;
+  const newest = timed.reduce((a, b) => (b.group.created_at > a.group.created_at ? b : a));
+  let hidden = 0;
+  for (const r of timed) {
+    if (r.group.speed!.machine !== newest.group.speed!.machine) {
+      r.timeShown = false;
+      hidden++;
+    }
+  }
+  return hidden;
 }
 
 /** Sorts in place: missing values always last, ties by label so the order never jitters. */
@@ -217,8 +240,10 @@ export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filt
       cells: part ? part.cells : g.cells,
       fights: part ? part.fights : g.fights,
       rating: partyRating(ratings, g),
+      timeShown: g.speed?.per_fight_ns != null,
     });
   }
+  const hiddenTimes = keepOneMachine(rows);
   const sort: SortKey = f.sort === 'rating' && !rows.some((r) => r.rating?.rating != null) ? 'win_rate' : f.sort;
   sortRows(rows, sort, sort === f.sort ? f.descending : true);
 
@@ -236,11 +261,9 @@ export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filt
       `These rows were fought on ${shownHashes.size} versions of the game data. Pick one under Game data to compare like with like.`,
     );
   }
-  // A time per fight is that machine's; Speed, the ratio to Axion on the same machine, is what travels.
-  const machines = new Set(shown.filter((g) => g.speed?.per_fight_ns != null).map((g) => g.speed!.machine));
-  if (machines.size > 1) {
+  if (hiddenTimes) {
     warnings.push(
-      `These rows were timed on ${machines.size} different machines, so their times per fight are not comparable with each other. Speed compares each with Axion on its own machine.`,
+      `${hiddenTimes} row${hiddenTimes === 1 ? ' was' : 's were'} timed on another machine than the newest sweep, so ${hiddenTimes === 1 ? 'its time per fight is' : 'their times per fight are'} hidden: a time only compares with times from the same machine. Pick ${hiddenTimes === 1 ? 'its' : 'their'} game data to see ${hiddenTimes === 1 ? 'it' : 'them'}. Time vs Axion compares every row, each with Axion on its own machine.`,
     );
   }
   const partial = shown.filter((g) => g.coverage < 1).length;

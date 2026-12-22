@@ -103,9 +103,9 @@ describe('the pages', () => {
     expect(html).toContain('Over the 2× speed limit');
     expect(html).toContain('More columns (5)');
     expect(html).not.toContain('>Coverage<');
-    expect(html).toContain('<button type="button" class="sort">Speed');
+    expect(html).toContain('<button type="button" class="sort">Time vs Axion');
     // Time per fight sits right after Speed, as a core column, with the time in its own unit.
-    expect(html).toMatch(/>Speed<.*?<\/th><th[^>]*>.*?Time per fight/);
+    expect(html).toMatch(/>Time vs Axion<.*?<\/th><th[^>]*>.*?Time per fight/);
     expect(html).toMatch(/<td class="num" title="Timed on machine fixture as one total per cell[^"]*">\d+(\.\d)?(µs|ms|s)<\/td>/);
     expect(html).toContain('aria-haspopup="dialog"');
     expect(html).toContain('class="table-scroll"');

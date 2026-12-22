@@ -31,8 +31,8 @@ const COLUMNS: { key: SortKey | null; label: string; title?: string }[] = [
   { key: 'error_rate', label: 'Errors', title: 'Fights that could not be fought; each also counts as a failure' },
   { key: 'mean_rounds', label: 'Rounds', title: 'Mean rounds per fight, averaged over cells' },
   { key: 'mean_survivors', label: 'Survivors', title: 'Mean heroes alive at the end, averaged over cells' },
-  { key: 'speed', label: 'Speed', title: 'Time per fight as a multiple of Axion’s rules on the same machine: higher is slower' },
-  { key: 'time', label: 'Time per fight', title: 'Time to fight one fight on the machine that ran the sweep, with its 95% range. Compare times only between rows timed on the same machine' },
+  { key: 'speed', label: 'Time vs Axion', title: 'Time per fight divided by Axion’s, timed in the same sweep on the same machine. 2× takes twice as long as Axion; higher is slower' },
+  { key: 'time', label: 'Time per fight', title: 'Time to fight one fight, with its 95% range. Shown only for rows timed on the same machine as the newest sweep, so every time compares with every other' },
   { key: null, label: 'Game data' },
 ];
 
@@ -491,20 +491,21 @@ function BoardRow({ row: r, show, selected, onSelect }: { row: LeaderRow; show: 
       {show('Errors') && <td className="num">{g.error_rate === null ? <span className="muted" title="A count run keeps no single fights">n/a</span> : pct(g.error_rate)}</td>}
       {show('Rounds') && <td className="num">{fixed(g.mean_rounds)}</td>}
       {show('Survivors') && <td className="num">{fixed(g.mean_survivors, 2)}</td>}
-      {show('Speed') && (
+      {show('Time vs Axion') && (
         <td className={`num${speed !== null && speed > 2 ? ' over' : ''}`} title={speed !== null && speed > 2 ? 'Over the 2× limit' : undefined}>
           {speed === null ? <span className="muted">–</span> : ratio(speed)}
         </td>
       )}
-      {show('Time per fight') && <TimeCell speed={g.speed} />}
+      {show('Time per fight') && <TimeCell speed={g.speed} shown={r.timeShown} />}
       {show('Game data') && <td className="muted" title={g.data_hash}>{g.content_version ?? shortHash(g.data_hash)}</td>}
     </tr>
   );
 }
 
-function TimeCell({ speed }: { speed: GroupSummary['speed'] }) {
+function TimeCell({ speed, shown }: { speed: GroupSummary['speed']; shown: boolean }) {
   const ns = speed?.per_fight_ns ?? null;
   if (ns === null) return <td className="num"><span className="muted" title="Not timed">–</span></td>;
+  if (!shown) return <td className="num"><span className="muted" title="Timed on another machine than the newest sweep; pick this row's game data to see its time">–</span></td>;
   const low = speed!.per_fight_low_ns ?? null;
   const high = speed!.per_fight_high_ns ?? null;
   const t = speed!.timed;

@@ -54,7 +54,7 @@ function group(over: Partial<GroupSummary> & { party: string; enemy: string; est
 const row = (g: GroupSummary, label: string): LeaderRow => ({
   group: g, label, policy: g.party_policy.id, tuning: null,
   estimate: g.win_rate?.estimate ?? null, low: g.win_rate?.low ?? null, high: g.win_rate?.high ?? null,
-  cells: g.cells, fights: g.fights, rating: null,
+  cells: g.cells, fights: g.fights, rating: null, timeShown: false,
 });
 
 describe('the cell map', () => {

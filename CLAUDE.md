@@ -94,8 +94,9 @@ evals, no reported numbers from elsewhere.
   per-fight ratios are never put on one axis. The 2x line is GachaGameKMP's limit.
 - Time per fight (Rio asked for it on 22 December 2026, because the ratio alone read as a speedup)
   is the raw time beside the ratio: all the nanoseconds over all the fights, on the machine that ran
-  the sweep. It is never compared across machines; the board warns when its rows were timed on more
-  than one. balance-cli times a job, so the sweep cuts each cell into `TIMING_PARTS` jobs
+  the sweep. It is never compared across machines: the board shows the times of the rows timed on the
+  newest timed row's machine and hides the rest with a note (`keepOneMachine`). The ratio column is
+  labelled "Time vs Axion", not "Speed", so it is not read as a speedup. balance-cli times a job, so the sweep cuts each cell into `TIMING_PARTS` jobs
   (`scripts/sweep-plan.ts`); the seeds, answers and run ids do not change with the cut. Its range
   (`stats/speed.ts`) is a 95% bootstrap that keeps every cell and redraws each cell's timed parts,
   seeded `<group id>/time`; cells are not redrawn, since the cell set is fixed and a redrawn mix of
