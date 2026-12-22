@@ -102,6 +102,16 @@ evals, no reported numbers from elsewhere.
   seeded `<group id>/time`; cells are not redrawn, since the cell set is fixed and a redrawn mix of
   slow and fast cells says nothing about the policy. A run timed as one job per cell has a time and no
   range, and a summary written before the time existed takes it from the index (`withIndexTimes`).
+- Kotlin against Rust (`npm run engines`, the `engines` workflow, by hand) builds balance-cli from
+  two GachaGameKMP commits on the same game data, by default 4.37.1's last commit (`ccf4f5a`, the
+  last Kotlin engine) and `main`. Each runs as one long-lived `rollout --jobs - --out -` process on one
+  thread, so the JVM stays warm; every (arm, cell) job starting at trial 0 is fought once on each
+  first, untimed, then the two take turns job by job. The Kotlin checkout ships its networks as
+  `.json`, so missing `.safetensors` paths fall back to them and Fluxion's former routing hash is
+  accepted (`formerArtifacts`). Each engine's time has time per fight's range; Rust over Kotlin's
+  range redraws each cell's pairs of parts (the same job on both) together (`stats/engines.ts`).
+  Fights that end differently are counted and shown, never dropped. The comparisons live in
+  `engines/index.json` on the data branch, newest first; the Speed page shows the newest.
 - A summary's `outcomes` holds the round-limit and every-hero-dead shares of a fight run, each
   bootstrapped like the win rate (seeded `<group id>/outcome/<kind>`); null for a count run. A summary
   written before it has none, and the site then shows those shares from `scores` with no interval.

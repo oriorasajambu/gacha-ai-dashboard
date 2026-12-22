@@ -54,6 +54,11 @@ export interface SweepOptions {
   readGame: (path: string) => Promise<Uint8Array>;
   /** Run ids already stored: a stored setup is not fought again. */
   stored: Set<string>;
+  /**
+   * Also accept a version's `former_artifacts`: for an older game checkout that still ships the same
+   * networks in their earlier encoding, as the engine timing's Kotlin side does (scripts/engines.ts).
+   */
+  formerArtifacts?: boolean;
 }
 
 function versionOf(policy: PolicyDef, asked: string | undefined, name: string): string {
@@ -71,7 +76,7 @@ async function artifactHash(policy: PolicyDef, version: string, opts: SweepOptio
   if (!policy.artifact) throw new SweepError(`${policy.id} is learned but names no artifact file to check`);
   const bytes = await opts.readGame(policy.artifact.file.replace('{game}/', ''));
   const found = policy.artifact.digest === 'embedded' ? embeddedSha256(bytes) : await sha256Hex(canonicalJson(JSON.parse(utf8(bytes))));
-  if (found !== expected) {
+  if (found !== expected && !(opts.formerArtifacts && policy.formerArtifacts?.[version]?.includes(found))) {
     throw new SweepError(`the game ships ${policy.id} with artifact ${found}, but version ${version} is registered as ${String(expected)}; register the new network as a new version`);
   }
   return expected;

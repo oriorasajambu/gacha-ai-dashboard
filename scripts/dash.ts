@@ -25,7 +25,7 @@ const TYPES: Record<string, string> = {
 };
 
 /** The two data folders the site reads; everything else comes from the build. */
-const DATA_ROOTS = ['runs', 'needs_fixing'];
+const DATA_ROOTS = ['runs', 'needs_fixing', 'engines'];
 
 export interface DashOptions {
   data: string;

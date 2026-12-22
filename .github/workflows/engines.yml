@@ -1,0 +1,147 @@
+# Times the last Kotlin battle engine against the Rust one on one machine (scripts/engines.ts): builds
+# balance-cli from two read-only GachaGameKMP checkouts, fights the same jobs on both, taking turns, and
+# adds the comparison to engines/index.json on the data branch. By hand only.
+#
+# Needs the repository secret GAME_READ_TOKEN, as the sweep does.
+name: Engines
+
+on:
+  workflow_dispatch:
+    inputs:
+      kotlin_ref:
+        description: "GachaGameKMP commit on the Kotlin engine (default 4.37.1's last commit, before the Rust engine)"
+        default: ccf4f5afafe0a0ec19526410ad9dab45045e8dd3
+        required: true
+      rust_ref:
+        description: GachaGameKMP commit or branch on the Rust engine
+        default: main
+        required: true
+      cell_set:
+        description: Rollout cell set in registry/cellsets.yaml
+        default: ladder
+        required: true
+      party:
+        description: Party policies, comma-separated (empty for the cell set's own list)
+        required: false
+      enemies:
+        description: Enemy policies, comma-separated (empty for the cell set's own list)
+        default: axion@1
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+jobs:
+  engines:
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.publish.outcome == 'success' }}
+    timeout-minutes: 340
+    steps:
+      - name: The game token is set
+        env:
+          GAME_READ_TOKEN: ${{ secrets.GAME_READ_TOKEN }}
+        run: |
+          if [ -z "$GAME_READ_TOKEN" ]; then
+            echo "::error::Add the repository secret GAME_READ_TOKEN: a fine-grained token with read-only Contents access to GachaGameKMP."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Check the Kotlin engine's GachaGameKMP out, read-only
+        uses: actions/checkout@v5
+        with:
+          repository: oriorasajambu/GachaGameKMP
+          ref: ${{ inputs.kotlin_ref }}
+          token: ${{ secrets.GAME_READ_TOKEN }}
+          path: game-kotlin
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check the Rust engine's GachaGameKMP out, read-only
+        uses: actions/checkout@v5
+        with:
+          repository: oriorasajambu/GachaGameKMP
+          ref: ${{ inputs.rust_ref }}
+          token: ${{ secrets.GAME_READ_TOKEN }}
+          path: game-rust
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Only the Rust checkout builds the game's Rust library; the Kotlin one has none.
+      - name: The Rust engine's toolchain
+        working-directory: game-rust/rust
+        run: |
+          rustup toolchain install
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+          cargo --version
+
+      # One more try after a minute: Maven Central answers a burst of downloads with 429 now and then.
+      - name: Build both balance-cli
+        run: |
+          for game in game-kotlin game-rust; do
+            (cd "$game" && { ./gradlew :tools:balance-cli:installDist --quiet || {
+              echo "::warning::$game's build failed once; trying again in 60 s."
+              sleep 60
+              ./gradlew :tools:balance-cli:installDist --quiet
+            }; })
+          done
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Check the data branch out
+        run: |
+          git fetch --quiet --no-tags --depth 1 origin data
+          git worktree add --detach .data FETCH_HEAD
+
+      - name: Time both engines
+        env:
+          CELL_SET: ${{ inputs.cell_set }}
+          PARTY: ${{ inputs.party }}
+          ENEMIES: ${{ inputs.enemies }}
+        run: |
+          args=(--kotlin game-kotlin --rust game-rust --cell-set "$CELL_SET" --threads 1 --data .data --out engines-out/comparison.json)
+          [ -n "$PARTY" ] && args+=(--party "$PARTY")
+          [ -n "$ENEMIES" ] && args+=(--enemies "$ENEMIES")
+          npm run --silent engines -- "${args[@]}" | tee engines.log
+
+      - name: Publish the data branch
+        id: publish
+        run: scripts/publish-data.sh .data "Engines ${{ inputs.cell_set }}, workflow run ${{ github.run_id }}/${{ github.run_attempt }}"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Kotlin against Rust on ${{ inputs.cell_set }}"
+            echo ""
+            [ -f engines.log ] && echo '```' && tail -n 20 engines.log && echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  pages:
+    needs: engines
+    if: always() && needs.engines.outputs.published == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

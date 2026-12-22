@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "ingest": "node scripts/ingest.ts",
     "sweep": "node scripts/sweep.ts",
+    "engines": "node scripts/engines.ts",
     "stamp": "node scripts/stamp.ts",
     "summarize": "node scripts/summarize.ts",
     "calibrate": "node scripts/calibrate.ts",
