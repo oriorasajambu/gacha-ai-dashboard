@@ -87,7 +87,7 @@ export interface Filters {
   enemy: string;
   search: string;
   tuning: Tuning | 'all';
-  /** A game data hash, or 'all'. */
+  /** A game data hash, 'all', or NEWEST_DATA for whichever is the board's newest. */
   dataHash: string;
   /** A cell family, or 'all' for every cell. */
   family: string;
@@ -95,10 +95,17 @@ export interface Filters {
   descending: boolean;
 }
 
+/**
+ * The game data filter that follows the board's newest. A rating or win rate on older game data is not
+ * comparable with one on the newest, so a board that opened on all of them could name an old run as its
+ * top row after new content had been swept.
+ */
+export const NEWEST_DATA = 'newest';
+
 export const DEFAULT_FILTERS: Omit<Filters, 'cellSet' | 'enemy'> = {
   search: '',
   tuning: 'all',
-  dataHash: 'all',
+  dataHash: NEWEST_DATA,
   family: 'all',
   // Rating first, as the plan has it; a board with no rated row falls back to win rate (Board.sort).
   sort: 'rating',
@@ -137,7 +144,10 @@ export interface Board {
   /** Rows the filters hid, so the page can say so rather than look empty. */
   hidden: number;
   families: string[];
+  /** Newest first. */
   dataHashes: DataHashOption[];
+  /** The game data shown: a hash, or 'all'. NEWEST_DATA is resolved to the hash it stands for. */
+  dataHash: string;
   warnings: string[];
   /** The order actually used: rating falls back to win rate while no row has a rating. */
   sort: SortKey;
@@ -209,16 +219,37 @@ export function groupLabels(groups: readonly GroupSummary[], catalog: Catalog): 
   return out;
 }
 
+const onBoardOf = (groups: readonly GroupSummary[], f: Pick<Filters, 'cellSet' | 'enemy'>): GroupSummary[] =>
+  groups.filter((g) => cellSetKey(g) === f.cellSet && g.enemy_policy.id === f.enemy);
+
+/**
+ * The game data the board's groups were fought on, newest first: by content version, not by run date, so
+ * sweeping old content again does not make it the newest. The last run decides only between data of one
+ * content version; data with no version comes last.
+ */
+function dataHashOptions(onBoard: readonly GroupSummary[]): DataHashOption[] {
+  const byHash = new Map<string, DataHashOption & { last: string }>();
+  for (const g of onBoard) {
+    const h = byHash.get(g.data_hash) ?? { hash: g.data_hash, content_version: g.content_version, groups: 0, last: '' };
+    h.groups++;
+    if (g.created_at > h.last) h.last = g.created_at;
+    byHash.set(g.data_hash, h);
+  }
+  return [...byHash.values()]
+    .sort((a, b) => (b.content_version ?? -1) - (a.content_version ?? -1) || b.last.localeCompare(a.last) || a.hash.localeCompare(b.hash))
+    .map(({ hash, content_version, groups }) => ({ hash, content_version, groups }));
+}
+
+/** The hash, or 'all', that the game data filter stands for on this board. */
+export function shownDataHash(groups: readonly GroupSummary[], f: Pick<Filters, 'cellSet' | 'enemy' | 'dataHash'>): string {
+  return f.dataHash === NEWEST_DATA ? (dataHashOptions(onBoardOf(groups, f))[0]?.hash ?? 'all') : f.dataHash;
+}
+
 export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filters, ratings: RatingsFile | null = null): Board {
-  const onBoard = groups.filter((g) => cellSetKey(g) === f.cellSet && g.enemy_policy.id === f.enemy);
+  const onBoard = onBoardOf(groups, f);
   const names = groupLabels(onBoard, catalog);
   const families = [...new Set(onBoard.flatMap((g) => Object.keys(g.by_family)))].sort();
-  const hashes = new Map<string, DataHashOption>();
-  for (const g of onBoard) {
-    const h = hashes.get(g.data_hash) ?? { hash: g.data_hash, content_version: g.content_version, groups: 0 };
-    h.groups++;
-    hashes.set(g.data_hash, h);
-  }
+  const dataHash = shownDataHash(groups, f);
   const search = f.search.trim().toLowerCase();
   const rows: LeaderRow[] = [];
   for (const g of onBoard) {
@@ -226,7 +257,7 @@ export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filt
     const label = names.get(g.group_id)!;
     if (search && !`${label} ${g.party_policy.id} ${g.run_id}`.toLowerCase().includes(search)) continue;
     if (f.tuning !== 'all' && tuning !== f.tuning) continue;
-    if (f.dataHash !== 'all' && g.data_hash !== f.dataHash) continue;
+    if (dataHash !== 'all' && g.data_hash !== dataHash) continue;
     const part = f.family === 'all' ? g.win_rate && { ...g.win_rate, cells: g.cells, fights: g.fights } : g.by_family[f.family];
     if (f.family !== 'all' && !part) continue;
     rows.push({
@@ -273,7 +304,8 @@ export function board(groups: readonly GroupSummary[], catalog: Catalog, f: Filt
     rows,
     hidden: onBoard.length - rows.length,
     families,
-    dataHashes: [...hashes.values()].sort((a, b) => (b.content_version ?? -1) - (a.content_version ?? -1) || a.hash.localeCompare(b.hash)),
+    dataHashes: dataHashOptions(onBoard),
+    dataHash,
     warnings,
     sort,
   };

@@ -60,7 +60,8 @@ policies.
 | Ratings | Bradley-Terry ratings on the Elo scale with a difficulty term per cell, anchored to the scripted enemies: each policy's rating, 95% range, fights against the anchors and why an unrated one has no number, per game data | 4 |
 
 The cell-set picker lists holdout sets first; a calibration set carries a note that policies were
-tuned on it. Rows fought on different game data or against different enemy versions are shown with
+tuned on it. The leaderboard opens on the newest game data; its Game data filter picks an older version
+or all of them. Rows fought on different game data or against different enemy versions are shown with
 a warning; different cell sets or enemy policies are never on one board.
 
 ## Repository layout

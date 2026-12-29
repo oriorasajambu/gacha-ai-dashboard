@@ -176,6 +176,9 @@ evals, no reported numbers from elsewhere.
 - Chart tooltips use Plot's pointer `tip` (it answers a tap too), never a bare SVG `title`. Tables sit
   in a `.table-scroll` box so a phone scrolls the table, not the page. Run details open in a side
   panel (`Drawer`, a modal `<dialog>`).
+- The leaderboard opens on its newest game data (`NEWEST_DATA`, the highest content version on that
+  board), so an older run never tops it once new content is swept. Win rate vs speed follows the same
+  filter.
 - The leaderboard shows one chart at a time (`BOARD_CHARTS`): win rate, the cell map (`model/cells.ts`,
   from each summary's `scores`), cell spread (`cellSpread`: each policy's per-cell rates as a box from
   its first to third quartile, a range rather than a bar from zero, with every cell as a dot and the mean

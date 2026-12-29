@@ -6,7 +6,7 @@
 import type { GroupSummary } from '../../../stats/summary.ts';
 import type { Tuning } from '../../../ingest/registry.ts';
 import { policyName, type Catalog } from './catalog.ts';
-import { cellSetKey, type Filters } from './leaderboard.ts';
+import { cellSetKey, shownDataHash, type Filters } from './leaderboard.ts';
 import { shortHash } from './format.ts';
 
 export interface EnemyColumn {
@@ -49,9 +49,10 @@ const enemyKey = (g: GroupSummary) => `${g.enemy_policy.id}@${g.enemy_policy.ver
  */
 export function enemyShift(groups: readonly GroupSummary[], catalog: Catalog, f: Filters): EnemyShift {
   const search = f.search.trim().toLowerCase();
+  const dataHash = shownDataHash(groups, f);
   const on = groups.filter((g) => {
     if (cellSetKey(g) !== f.cellSet || !g.win_rate) return false;
-    if (f.dataHash !== 'all' && g.data_hash !== f.dataHash) return false;
+    if (dataHash !== 'all' && g.data_hash !== dataHash) return false;
     const tuning: Tuning | null = catalog.policies.get(g.party_policy.id)?.tuning ?? null;
     if (f.tuning !== 'all' && tuning !== f.tuning) return false;
     const name = `${policyName(catalog, g.party_policy.id)} ${g.party_policy.version} ${g.party_policy.id}`.toLowerCase();

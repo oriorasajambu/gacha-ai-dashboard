@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadSite, type Site } from './data/site.ts';
 import { EMPTY_CATALOG, type Catalog } from './model/catalog.ts';
-import { cellSetKey, cellSetOptions, DEFAULT_FILTERS, enemyOptions, type Filters } from './model/leaderboard.ts';
+import { cellSetKey, cellSetOptions, DEFAULT_FILTERS, enemyOptions, NEWEST_DATA, type Filters } from './model/leaderboard.ts';
 import { TopBar } from './components/TopBar.tsx';
 import { LeaderboardPage } from './pages/Leaderboard.tsx';
 import { SpeedPage } from './pages/Speed.tsx';
@@ -74,12 +74,12 @@ export function App() {
     const wantEnemy = route.params.get('enemy') ?? filters.enemy;
     const enemy = enemies.some((e) => e.id === wantEnemy) ? wantEnemy : (enemies[0]?.id ?? '');
     if (cellSet !== filters.cellSet || enemy !== filters.enemy) {
-      setFilters((f) => ({ ...f, cellSet, enemy, family: 'all', dataHash: 'all' }));
+      setFilters((f) => ({ ...f, cellSet, enemy, family: 'all', dataHash: NEWEST_DATA }));
     }
   }, [sets, groups, catalog, route, filters.cellSet, filters.enemy]);
 
   const pick = (next: Pick<Filters, 'cellSet' | 'enemy'>) => {
-    setFilters((f) => ({ ...f, ...next, family: 'all', dataHash: 'all' }));
+    setFilters((f) => ({ ...f, ...next, family: 'all', dataHash: NEWEST_DATA }));
     // A new board drops the head-to-head pair; run history keeps its policy where the new board has it.
     const keep: Record<string, string> = route.page === 'history' && route.params.get('policy') ? { policy: route.params.get('policy')! } : {};
     history.replaceState(null, '', href(route.page, next, keep));
