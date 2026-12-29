@@ -149,7 +149,7 @@ export function LeaderboardPage({ site, catalog, filters, setFilters, hrefTo = p
         </label>
         <label>
           Game data
-          <select value={filters.dataHash} onChange={(e) => set({ dataHash: e.target.value })}>
+          <select value={view.dataHash} onChange={(e) => set({ dataHash: e.target.value })}>
             <option value="all">All ({view.dataHashes.length})</option>
             {view.dataHashes.map((h) => (
               <option key={h.hash} value={h.hash}>

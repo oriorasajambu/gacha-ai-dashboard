@@ -130,7 +130,7 @@ describe('each enemy', () => {
 
   it('labels rows by game data when the cell set mixes versions of it', () => {
     const newer = group({ party: 'fluxion', enemy: 'axion', est: 0.75, data_hash: 'e'.repeat(64), content_version: 183 });
-    const v = enemyShift([...groups, newer], catalog, f);
+    const v = enemyShift([...groups, newer], catalog, { ...f, dataHash: 'all' });
     expect(v.rows.map((r) => r.label)).toContain('Fluxion 1 · game 183');
   });
 });

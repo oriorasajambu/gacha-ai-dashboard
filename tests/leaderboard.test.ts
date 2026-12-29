@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ingest, NEEDS_FIXING_INDEX, type NeedsFixingIndex } from '../ingest/core.ts';
 import { SUMMARIES_PATH, type Summaries } from '../stats/summary.ts';
-import { board, CALIBRATION_NOTE, cellSetOptions, DEFAULT_FILTERS, enemyOptions, familyPoints, type Filters } from '../app/src/model/leaderboard.ts';
+import { board, CALIBRATION_NOTE, cellSetOptions, DEFAULT_FILTERS, enemyOptions, familyPoints, NEWEST_DATA, type Filters } from '../app/src/model/leaderboard.ts';
+import { enemyShift } from '../app/src/model/enemies.ts';
+import { overview } from '../app/src/model/overview.ts';
 import { fixingItems } from '../app/src/model/fixing.ts';
 import { speedView, SPEED_LIMIT, withIndexTimes } from '../app/src/model/speed.ts';
 import type { RunIndex } from '../ingest/types.ts';
@@ -119,13 +121,44 @@ describe('the leaderboard', () => {
     const { registry, groups } = await fixtureSummaries();
     const axion = groups.find((g) => g.cell_set.id === 'rollout-mini' && g.party_policy.id === 'axion')!;
     const twin: GroupSummary = { ...axion, group_id: 'twin', data_hash: 'e'.repeat(64), content_version: 183 };
-    const view = board([...groups, twin], registry, filtersFor(groups, 'rollout-mini', 'hybrid'));
+    const view = board([...groups, twin], registry, filtersFor(groups, 'rollout-mini', 'hybrid', { dataHash: 'all' }));
     expect(view.rows.filter((r) => r.label.startsWith('Axion 1')).map((r) => r.label).sort()).toEqual(['Axion 1 · game 182', 'Axion 1 · game 183']);
     expect(view.warnings.join(' ')).toMatch(/2 versions of the game data/);
     expect(view.dataHashes.map((h) => h.content_version)).toEqual([183, 182]);
     const pinned = board([...groups, twin], registry, filtersFor(groups, 'rollout-mini', 'hybrid', { dataHash: 'e'.repeat(64) }));
     expect(pinned.rows).toHaveLength(1);
     expect(pinned.warnings).toEqual([]);
+  });
+
+  it('opens on the newest game data, with every older version one pick away', async () => {
+    const { registry, groups } = await fixtureSummaries();
+    const mini = groups.filter((g) => g.cell_set.id === 'rollout-mini' && g.enemy_policy.id === 'hybrid');
+    // Content 183, on which every policy does worse than its best on 182, so 'all' would name an old row.
+    const swept = mini.map((g): GroupSummary => ({
+      ...g, group_id: `${g.group_id}/183`, data_hash: 'e'.repeat(64), content_version: 183, win_rate: { ...g.win_rate!, estimate: g.win_rate!.estimate / 2 },
+    }));
+    // 182 swept again after 183: the content version decides, not the run date.
+    const again = mini.map((g): GroupSummary => ({ ...g, created_at: '2027-01-01T00:00:00.000Z' }));
+    const both = [...again, ...swept];
+    const filters = filtersFor(groups, 'rollout-mini', 'hybrid');
+    expect(filters.dataHash).toBe(NEWEST_DATA);
+
+    const opened = board(both, registry, filters);
+    expect(opened.dataHash).toBe('e'.repeat(64));
+    expect(new Set(opened.rows.map((r) => r.group.content_version))).toEqual(new Set([183]));
+    expect(opened.rows).toHaveLength(mini.length);
+    expect(opened.hidden).toBe(mini.length);
+    expect(opened.warnings).toEqual([]);
+    expect(overview(opened.rows).best!.label).toContain('game 183');
+    expect(enemyShift(both, registry, filters).rows.every((r) => !r.label.includes('game'))).toBe(true);
+
+    expect(opened.dataHashes.map((h) => h.content_version)).toEqual([183, 182]);
+    const older = board(both, registry, { ...filters, dataHash: mini[0]!.data_hash });
+    expect(new Set(older.rows.map((r) => r.group.content_version))).toEqual(new Set([182]));
+    const all = board(both, registry, { ...filters, dataHash: 'all' });
+    expect(all.rows).toHaveLength(2 * mini.length);
+    expect(overview(all.rows).best!.label).toContain('game 182');
+    expect(board([], registry, filters).dataHash).toBe('all');
   });
 
   it('warns when rows face different versions of the enemy', async () => {
